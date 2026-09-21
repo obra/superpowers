@@ -10,3 +10,6 @@ resume the loop at the next round. A ledger whose first line names a
 different plan file — or a stray ledger at the old flat path
 `.superpowers/sdd/progress.md` — is another plan's progress: leave it in
 place and start your own, fresh.
+
+A `Checkpoint:` line is not progress. It records where you shed context;
+the completion lines alone decide which tasks are done.
