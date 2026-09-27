@@ -17,7 +17,8 @@ whole-branch review. A shorter plan has no checkpoint: keep going.
 Checkpoint only at a task boundary: the completion line appended, no fix
 round open, no implementer live.
 
-To checkpoint, append `Checkpoint: after Task <N>` to the ledger, print the
+To checkpoint, append `Checkpoint: after Task <N>` (or `Checkpoint: before
+final review`) to the ledger, print the
 compaction line on its own, tell your human partner to re-invoke this skill,
 and stop:
 
@@ -30,6 +31,6 @@ This is not the check-in or the progress summary SKILL.md's Continuous
 execution forbids. You are not asking whether to go on. You are dropping
 context the ledger already holds, and Setup's ledger check
 ([resuming.md](resuming.md)) resumes at the first task without a completion
-line. If your harness has no compaction command, use its equivalent (a
-fresh session resumed from the ledger); if it has none, skip the checkpoint
-and keep going.
+line, or at the Final Review when every task has one. If your harness has
+no compaction command, use its equivalent (a fresh session resumed from the
+ledger); if it has none, skip the checkpoint and keep going.
