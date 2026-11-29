@@ -10,6 +10,7 @@ const repoRoot = resolve(__dirname, '../..');
 const packageJsonPath = resolve(repoRoot, 'package.json');
 const extensionPath = resolve(repoRoot, '.pi/extensions/superpowers.ts');
 const piToolsPath = resolve(repoRoot, 'skills/using-superpowers/references/pi-tools.md');
+const leadingSystem = { role: 'system', content: '', sections: { instructions: 'Initial instructions' }, timestamp: 0 };
 
 async function readPackageJson() {
   return JSON.parse(await readFile(packageJsonPath, 'utf8'));
@@ -63,49 +64,47 @@ test('extension leaves package skill discovery to Pi and registers lifecycle hoo
   const { handlers } = await loadExtension();
 
   assert.equal((handlers.get('resources_discover') ?? []).length, 0, 'extension must not bypass package skill filters');
-  for (const event of ['session_start', 'session_compact', 'context']) {
+  for (const event of ['session_start', 'session_compact', 'context_with_system']) {
     assert.equal((handlers.get(event) ?? []).length, 1, `missing ${event} handler`);
   }
+  assert.equal((handlers.get('context') ?? []).length, 0, 'context would fold system updates into the leading message');
   assert.equal((handlers.get('session_before_compact') ?? []).length, 0);
 });
 
-test('startup context injects the bootstrap as one user message', async () => {
+test('bootstrap preserves the leading system message and later updates in place', async () => {
   const { handlers } = await loadExtension();
-  const sessionStart = firstHandler(handlers, 'session_start');
-  const context = firstHandler(handlers, 'context');
-
-  await sessionStart({ type: 'session_start', reason: 'startup' }, {});
-
-  const originalMessages = [
-    { role: 'user', content: [{ type: 'text', text: 'Let us make a react todo list' }], timestamp: 1 },
-  ];
-  const result = await context({ type: 'context', messages: originalMessages }, {});
-
-  assert.equal(result.messages.length, 2);
-  assert.equal(result.messages[0].role, 'user');
-  assert.match(textOf(result.messages[0]), /You have superpowers/);
-  assert.match(textOf(result.messages[0]), /Pi tool mapping/);
-  assert.equal(result.messages[1], originalMessages[0]);
-
-  const repeatedProviderRequest = await context({ type: 'context', messages: originalMessages }, {});
-  assert.equal(repeatedProviderRequest.messages.length, 2);
-  assert.match(textOf(repeatedProviderRequest.messages[0]), /You have superpowers/);
-
-  const alreadyInjected = await context({ type: 'context', messages: result.messages }, {});
-  assert.equal(alreadyInjected, undefined, 'bootstrap should not duplicate when already present');
-});
-
-// pi emits agent_start/agent_end around every user prompt, not once per
-// session, and the messages a context handler returns are never written back
-// to session history. So every provider request of every prompt needs the
-// bootstrap injected again (#2083).
-test('every provider request of every prompt in a session carries the bootstrap', async () => {
-  const { handlers } = await loadExtension();
-  const context = firstHandler(handlers, 'context');
+  const context = firstHandler(handlers, 'context_with_system');
 
   await emit(handlers, 'session_start', { reason: 'startup' });
 
-  const history = [];
+  const history = [
+    { role: 'user', content: [{ type: 'text', text: 'First prompt' }], timestamp: 1 },
+    { role: 'assistant', content: [{ type: 'text', text: 'First reply' }], timestamp: 2 },
+    { role: 'system', content: '', sections: { instructions: 'Updated instructions' }, timestamp: 3 },
+    { role: 'user', content: [{ type: 'text', text: 'Second prompt' }], timestamp: 4 },
+  ];
+  const result = await context({ type: 'context_with_system', messages: [leadingSystem, ...history] }, {});
+  const [system, bootstrap, ...retainedHistory] = result.messages;
+
+  assert.equal(system, leadingSystem);
+  assert.equal(bootstrap.role, 'user');
+  assert.match(textOf(bootstrap), /You have superpowers/);
+  assert.match(textOf(bootstrap), /Pi tool mapping/);
+  assert.deepEqual(retainedHistory, history);
+
+  const alreadyInjected = await context({ type: 'context_with_system', messages: result.messages }, {});
+  assert.equal(alreadyInjected, undefined, 'bootstrap should not duplicate when already present');
+});
+
+// Pi sends the injected message to the provider but does not store it in
+// session history, so every request still needs the bootstrap (#2083).
+test('every provider request of every prompt in a session carries the bootstrap', async () => {
+  const { handlers } = await loadExtension();
+  const context = firstHandler(handlers, 'context_with_system');
+
+  await emit(handlers, 'session_start', { reason: 'startup' });
+
+  const history = [leadingSystem];
   const prompts = [
     { text: 'first prompt', providerRequests: 1 },
     { text: 'second prompt with a tool call', providerRequests: 2 },
@@ -116,11 +115,11 @@ test('every provider request of every prompt in a session carries the bootstrap'
     await emit(handlers, 'agent_start', {});
     for (let request = 1; request <= prompt.providerRequests; request += 1) {
       await emit(handlers, 'turn_start', {});
-      const result = await context({ type: 'context', messages: structuredClone(history) }, {});
+      const result = await context({ type: 'context_with_system', messages: structuredClone(history) }, {});
       const label = `prompt ${promptIndex + 1}, provider request ${request}`;
       assert.ok(result, `${label}: bootstrap missing`);
       assert.equal(result.messages.length, history.length + 1, `${label}: expected exactly one bootstrap message`);
-      assert.match(textOf(result.messages[0]), /You have superpowers/, `${label}: bootstrap not first`);
+      assert.match(textOf(result.messages[1]), /You have superpowers/, `${label}: expected bootstrap after the system message`);
       history.push({ role: 'assistant', content: [{ type: 'text', text: 'ok' }], timestamp: promptIndex });
       await emit(handlers, 'turn_end', {});
     }
@@ -132,19 +131,21 @@ test('every provider request of every prompt in a session carries the bootstrap'
 test('session_compact injects bootstrap after compaction summaries, not before compaction', async () => {
   const { handlers } = await loadExtension();
   const sessionCompact = firstHandler(handlers, 'session_compact');
-  const context = firstHandler(handlers, 'context');
+  const context = firstHandler(handlers, 'context_with_system');
 
   await sessionCompact({ type: 'session_compact', compactionEntry: {}, fromExtension: false }, {});
 
   const summary = { role: 'compactionSummary', summary: 'Prior work summary', tokensBefore: 123, timestamp: 1 };
   const user = { role: 'user', content: [{ type: 'text', text: 'Continue' }], timestamp: 2 };
-  const result = await context({ type: 'context', messages: [summary, user] }, {});
+  const result = await context({ type: 'context_with_system', messages: [leadingSystem, summary, user] }, {});
+  const [system, retainedSummary, bootstrap, retainedUser] = result.messages;
 
-  assert.equal(result.messages.length, 3);
-  assert.equal(result.messages[0], summary);
-  assert.equal(result.messages[1].role, 'user');
-  assert.match(textOf(result.messages[1]), /You have superpowers/);
-  assert.equal(result.messages[2], user);
+  assert.equal(result.messages.length, 4);
+  assert.equal(system, leadingSystem);
+  assert.equal(retainedSummary, summary);
+  assert.equal(bootstrap.role, 'user');
+  assert.match(textOf(bootstrap), /You have superpowers/);
+  assert.equal(retainedUser, user);
 });
 
 test('pi tools reference documents pi-specific mappings', async () => {
