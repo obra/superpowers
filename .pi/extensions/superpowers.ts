@@ -24,10 +24,9 @@ export default function superpowersPiExtension(pi: ExtensionAPI) {
 		injectBootstrap = true;
 	});
 
-	// Messages returned from a context handler are sent to the provider but never
-	// written to session history, so the bootstrap has to be injected into every
-	// provider request, on every prompt, for the whole session.
-	pi.on("context", async (event) => {
+	// Inject on each request because the bootstrap is not saved in session history.
+	// The plain context hook folds system updates into the leading prompt, invalidating earlier reasoning.
+	pi.on("context_with_system", async (event) => {
 		if (!injectBootstrap) return;
 		if (event.messages.some(messageContainsBootstrap)) return;
 
@@ -40,7 +39,7 @@ export default function superpowersPiExtension(pi: ExtensionAPI) {
 			timestamp: Date.now(),
 		};
 
-		const insertAt = firstNonCompactionSummaryIndex(event.messages);
+		const insertAt = bootstrapInsertionIndex(event.messages);
 		return {
 			messages: [
 				...event.messages.slice(0, insertAt),
@@ -107,8 +106,8 @@ function messageContainsBootstrap(message: unknown): boolean {
 	});
 }
 
-function firstNonCompactionSummaryIndex(messages: unknown[]): number {
-	let index = 0;
+function bootstrapInsertionIndex(messages: unknown[]): number {
+	let index = (messages[0] as { role?: unknown } | undefined)?.role === "system" ? 1 : 0;
 	while ((messages[index] as { role?: unknown } | undefined)?.role === "compactionSummary") {
 		index += 1;
 	}
