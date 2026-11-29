@@ -17,6 +17,11 @@ whole-branch review. A shorter plan has no checkpoint: keep going.
 Checkpoint only at a task boundary: the completion line appended, no fix
 round open, no implementer live.
 
+Never checkpoint twice in a row. When the task you just completed is the
+plan's last, this checkpoint is the one before the final review: write
+`Checkpoint: before final review`. When the ledger's last line is already a
+`Checkpoint:` line, the context was just shed: go on.
+
 To checkpoint, append `Checkpoint: after Task <N>` (or `Checkpoint: before
 final review`) to the ledger, print the
 compaction line on its own, tell your human partner to re-invoke this skill,

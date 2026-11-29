@@ -3,9 +3,10 @@
 Part of superpowers:subagent-driven-development. Every task in the plan is
 complete.
 
-Checkpoint first ([checkpoint.md](checkpoint.md)): the final reviewer is the
-most expensive dispatch of the run, and its findings are the last thing you
-want to carry on top of every task that came before.
+Checkpoint first ([checkpoint.md](checkpoint.md)), unless the ledger's last
+line is already a `Checkpoint:` line: the final reviewer is the most
+expensive dispatch of the run, and its findings are the last thing you want
+to carry on top of every task that came before.
 
 The final whole-branch review gets a package too: run
 `bash scripts/review-package PLAN_FILE MERGE_BASE HEAD` by its absolute path,
