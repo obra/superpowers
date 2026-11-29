@@ -3,6 +3,11 @@
 Part of superpowers:subagent-driven-development. Every task in the plan is
 complete.
 
+Checkpoint first ([checkpoint.md](checkpoint.md)), unless the ledger's last
+line is already a `Checkpoint:` line: the final reviewer is the most
+expensive dispatch of the run, and its findings are the last thing you want
+to carry on top of every task that came before.
+
 The final whole-branch review gets a package too: run
 `bash scripts/review-package PLAN_FILE MERGE_BASE HEAD` by its absolute path,
 from the working tree you're executing in (MERGE_BASE = the commit the
@@ -11,12 +16,15 @@ printed path in the final review dispatch, so the final reviewer reads
 one file instead of re-deriving the branch diff with git commands. Dispatch
 on the most capable available model (see SKILL.md's Model Selection), using
 superpowers:requesting-code-review's
-[code-reviewer.md](../../requesting-code-review/code-reviewer.md). Point it at
+[code-reviewer.md](../../requesting-code-review/code-reviewer.md), and name it
+a review file (`<workspace>/final-review.md`) as its `[REVIEW_FILE]` so the
+whole-branch report lands on disk and you get the verdict block. Point it at
 the ledger's deferred-minor and parked lines so it can triage which must be
 fixed before merge.
 
 If the final whole-branch review returns findings, dispatch ONE fix subagent
-with the complete findings list — not one fixer per finding.
+with the review file path and the ids of every finding to fix — not one
+fixer per finding.
 Per-finding fixers each rebuild context and re-run suites; a real
 session's final-review fix wave cost more than all its tasks combined.
 Then run exactly one scoped re-review of the fix wave
