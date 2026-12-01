@@ -238,7 +238,7 @@ if [[ -n "$PROJECT_DIR" ]]; then
     [[ -f "$orphan_pid_file" ]] || continue
     orphan_state_dir="$(dirname "$orphan_pid_file")"
     # The stable dir's own state was handled by the kill block above.
-    [[ "$orphan_state_dir" == "$SESSION_DIR" ]] && continue
+    [[ "$orphan_state_dir" == "$STATE_DIR" ]] && continue
     orphan_pid="$(cat "$orphan_pid_file" 2>/dev/null || true)"
     [[ "$orphan_pid" =~ ^[0-9]+$ ]] || continue
     if is_companion_server "$orphan_pid" "${orphan_state_dir}/server-instance-id"; then
