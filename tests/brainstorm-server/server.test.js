@@ -443,6 +443,51 @@ async function runTests() {
       ws.close();
     });
 
+    await test('choice-shaped events persist with a choice field', async () => {
+      // Drain in-flight watcher events: a late new-screen event would clear
+      // state/events out from under this test (see settleWatcher above).
+      await settleWatcher();
+      const eventsFile = path.join(STATE_DIR, 'events');
+      if (fs.existsSync(eventsFile)) fs.unlinkSync(eventsFile);
+
+      // The events file may not exist before the first persisted event.
+      const countLines = () => fs.existsSync(eventsFile)
+        ? fs.readFileSync(eventsFile, 'utf-8').trim().split('\n').filter(Boolean).length
+        : 0;
+
+      const ws = new WebSocket(`ws://127.0.0.1:${TEST_PORT}/?key=${TOKEN}`);
+      await new Promise(resolve => ws.on('open', resolve));
+
+      // brainstorm.choice() sends {type:'choice', value} with no choice field.
+      ws.send(JSON.stringify({ type: 'choice', value: 'blue', timestamp: Date.now() }));
+      await sleep(300);
+
+      assert(fs.existsSync(eventsFile), 'state/events should exist after a choice-shaped event');
+      let lines = fs.readFileSync(eventsFile, 'utf-8').trim().split('\n');
+      assert.strictEqual(lines.length, 1, 'the choice event should be the only line so far');
+      const choiceEvent = JSON.parse(lines[0]);
+      assert.strictEqual(choiceEvent.type, 'choice');
+      assert.strictEqual(choiceEvent.value, 'blue');
+      assert.strictEqual(choiceEvent.choice, 'blue', 'server should mirror value into choice');
+
+      // Plain-click events keep their existing shape.
+      ws.send(JSON.stringify({ type: 'click', text: 'Opt', choice: 'bottom', id: null }));
+      await sleep(300);
+
+      lines = fs.readFileSync(eventsFile, 'utf-8').trim().split('\n');
+      assert.strictEqual(lines.length, 2, 'the click event should append one line');
+      const clickEvent = JSON.parse(lines[1]);
+      assert.strictEqual(clickEvent.type, 'click');
+      assert.strictEqual(clickEvent.choice, 'bottom');
+
+      // Non-choice noise must not be persisted.
+      ws.send(JSON.stringify({ type: 'noise' }));
+      await sleep(300);
+
+      assert.strictEqual(countLines(), 2, 'noise event must not add a line');
+      ws.close();
+    });
+
     await test('handles multiple concurrent WebSocket clients', async () => {
       const ws1 = new WebSocket(`ws://localhost:${TEST_PORT}/?key=${TOKEN}`);
       const ws2 = new WebSocket(`ws://localhost:${TEST_PORT}/?key=${TOKEN}`);
