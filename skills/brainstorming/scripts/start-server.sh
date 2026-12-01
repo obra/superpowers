@@ -226,6 +226,37 @@ if [[ -f "$PID_FILE" ]]; then
   rm -f "$PID_FILE" "$SERVER_ID_FILE"
 fi
 
+# --- Orphan sweep (upgrade transition) ---
+# Servers started by pre-fix code kept their state under per-invocation
+# <pid>-<epoch> dirs, which the stable-dir kill block above cannot see. On
+# the first post-upgrade restart such a live orphan holds the preferred port
+# and the new server silently falls back (issue #2725's symptom, once).
+# Stop every live pre-fix server we can prove from its own state dir; never
+# signal a pid we cannot prove, never delete directories.
+if [[ -n "$PROJECT_DIR" ]]; then
+  for orphan_pid_file in "${PROJECT_DIR}/.superpowers/brainstorm/"*/state/server.pid; do
+    [[ -f "$orphan_pid_file" ]] || continue
+    orphan_state_dir="$(dirname "$orphan_pid_file")"
+    # The stable dir's own state was handled by the kill block above.
+    [[ "$orphan_state_dir" == "$SESSION_DIR" ]] && continue
+    orphan_pid="$(cat "$orphan_pid_file" 2>/dev/null || true)"
+    [[ "$orphan_pid" =~ ^[0-9]+$ ]] || continue
+    if is_companion_server "$orphan_pid" "${orphan_state_dir}/server-instance-id"; then
+      kill "$orphan_pid" 2>/dev/null || true
+      # Wait for graceful shutdown (up to ~2s), mirroring the kill block.
+      for _ in {1..20}; do
+        kill -0 "$orphan_pid" 2>/dev/null || break
+        sleep 0.1
+      done
+      if kill -0 "$orphan_pid" 2>/dev/null; then
+        kill -9 "$orphan_pid" 2>/dev/null || true
+        sleep 0.1
+      fi
+      rm -f "$orphan_pid_file" "${orphan_state_dir}/server-instance-id"
+    fi
+  done
+fi
+
 # Write the new instance id only AFTER the kill block above: the proof must
 # read the id the OLD server was started with, not the one we're about to use.
 printf '%s\n' "$SERVER_ID" > "$SERVER_ID_FILE"

@@ -376,6 +376,147 @@ else
 fi
 
 echo ""
+echo "--- start-server.sh orphan sweep stops live pre-fix servers ---"
+
+# Fresh project: the unrelated-process section left stub state behind.
+rm -rf "$TEST_DIR/project"
+mkdir -p "$TEST_DIR/project"
+
+ORPHAN_SESSION_DIR="$TEST_DIR/project/.superpowers/brainstorm/12345-1700000000"
+ORPHAN_STATE_DIR="$ORPHAN_SESSION_DIR/state"
+ORPHAN_ID="bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+
+cat > "$TEST_DIR/fake-bin/node" <<'EOF'
+#!/usr/bin/env bash
+echo "STUB_SERVER_STARTED"
+exit 0
+EOF
+chmod +x "$TEST_DIR/fake-bin/node"
+
+# A decoy that survives until signalled and carries the instance id on its
+# command line, exactly like a real pre-fix server. Must be real node: the
+# fake stub exits at once and would make the ownership proof impossible.
+launch_decoy() {
+  # Invoked via command substitution on purpose: the substitution subshell
+  # parents the decoy and exits at once, so the decoy is reparented to
+  # launchd and reaped the moment it dies. A direct child of this test shell
+  # could linger as a zombie instead, and `kill -0` succeeds on zombies,
+  # which would break the dead/alive assertions below.
+  # The `--` separator makes node treat the id as script argv (newer node
+  # rejects unknown options) while the raw command line still carries
+  # --brainstorm-server-id=<id>, which is all the ownership proof reads.
+  node -e 'setInterval(()=>{},60000)' -- --brainstorm-server-id="$1" > /dev/null 2>&1 &
+  echo $!
+}
+
+wait_for_decoy_argv() {
+  local pid="$1" id="$2"
+  for _ in {1..50}; do
+    if ps -ww -p "$pid" -o command= 2>/dev/null | grep -q -- "--brainstorm-server-id=$id"; then
+      return 0
+    fi
+    sleep 0.1
+  done
+  return 1
+}
+
+plant_orphan_state() {
+  local pid="$1"
+  mkdir -p "$ORPHAN_STATE_DIR"
+  printf '{"type":"click","choice":"keepme"}\n' > "$ORPHAN_STATE_DIR/events"
+  printf '%s\n' "$pid" > "$ORPHAN_STATE_DIR/server.pid"
+  printf '%s\n' "$ORPHAN_ID" > "$ORPHAN_STATE_DIR/server-instance-id"
+}
+
+DECOY="$(launch_decoy "$ORPHAN_ID")"
+SERVER_PIDS+=("$DECOY")
+
+decoy_ready="no"
+wait_for_decoy_argv "$DECOY" "$ORPHAN_ID" && decoy_ready="yes"
+
+if [[ "$decoy_ready" != "yes" ]]; then
+  kill -9 "$DECOY" 2>/dev/null || true
+  fail "orphan sweep stops a live pre-fix server" \
+       "decoy $DECOY never showed the orphan id on its command line"
+else
+  plant_orphan_state "$DECOY"
+  captured=$(
+    PATH="$TEST_DIR/fake-bin:$PATH" \
+      MSYSTEM="" \
+      bash "$START_SCRIPT" --project-dir "$TEST_DIR/project" --foreground 2>/dev/null || true
+  )
+
+  decoy_alive="no"
+  kill -0 "$DECOY" 2>/dev/null && decoy_alive="yes"
+
+  if [[ "$decoy_alive" == "no" ]] \
+       && [[ ! -f "$ORPHAN_STATE_DIR/server.pid" ]] \
+       && [[ ! -f "$ORPHAN_STATE_DIR/server-instance-id" ]] \
+       && echo "$captured" | grep -q "STUB_SERVER_STARTED"; then
+    pass "orphan sweep stops a live pre-fix server"
+  else
+    fail "orphan sweep stops a live pre-fix server" \
+         "decoy alive: $decoy_alive; pid file now: '$(cat "$ORPHAN_STATE_DIR/server.pid" 2>/dev/null || true)'; id file now: '$(cat "$ORPHAN_STATE_DIR/server-instance-id" 2>/dev/null || true)'; output: $captured"
+  fi
+
+  if [[ -d "$ORPHAN_SESSION_DIR" ]] \
+       && grep -q "keepme" "$ORPHAN_STATE_DIR/events" 2>/dev/null; then
+    pass "orphan sweep preserves the orphan directory and its events"
+  else
+    fail "orphan sweep preserves the orphan directory and its events" \
+         "dir exists: $([[ -d "$ORPHAN_SESSION_DIR" ]] && echo yes || echo no); events: $(cat "$ORPHAN_STATE_DIR/events" 2>/dev/null || true)"
+  fi
+
+  # Leave nothing running even if an assertion above failed.
+  if [[ "$decoy_alive" == "yes" ]]; then
+    kill -9 "$DECOY" 2>/dev/null || true
+  fi
+fi
+
+# Same orphan state, but the live process behind the pid carries a foreign
+# id on its command line: the proof must fail closed and the sweep must not
+# signal it or touch its state files.
+FOREIGN_DECOY="$(launch_decoy "OTHER")"
+SERVER_PIDS+=("$FOREIGN_DECOY")
+
+captured=""
+foreign_alive="no"
+foreign_ready="no"
+wait_for_decoy_argv "$FOREIGN_DECOY" "OTHER" && foreign_ready="yes"
+
+if [[ "$foreign_ready" != "yes" ]]; then
+  kill -9 "$FOREIGN_DECOY" 2>/dev/null || true
+  fail "orphan sweep leaves provably-foreign pids alone" \
+       "foreign decoy $FOREIGN_DECOY never showed its id on the command line"
+else
+  plant_orphan_state "$FOREIGN_DECOY"
+  captured=$(
+    PATH="$TEST_DIR/fake-bin:$PATH" \
+      MSYSTEM="" \
+      bash "$START_SCRIPT" --project-dir "$TEST_DIR/project" --foreground 2>/dev/null || true
+  )
+
+  kill -0 "$FOREIGN_DECOY" 2>/dev/null && foreign_alive="yes"
+  pid_kept="$(tr -d '[:space:]' < "$ORPHAN_STATE_DIR/server.pid" 2>/dev/null || true)"
+  id_kept="$(tr -d '[:space:]' < "$ORPHAN_STATE_DIR/server-instance-id" 2>/dev/null || true)"
+
+  if [[ "$foreign_alive" == "yes" \
+        && "$pid_kept" == "$FOREIGN_DECOY" \
+        && "$id_kept" == "$ORPHAN_ID" ]] \
+       && echo "$captured" | grep -q "STUB_SERVER_STARTED"; then
+    pass "orphan sweep leaves provably-foreign pids alone"
+  else
+    fail "orphan sweep leaves provably-foreign pids alone" \
+         "foreign decoy alive: $foreign_alive; pid file now: '$pid_kept' (planted $FOREIGN_DECOY); id file now: '$id_kept' (planted $ORPHAN_ID); output: $captured"
+  fi
+
+  # Leave nothing running even if an assertion above failed.
+  if [[ "$foreign_alive" == "yes" ]]; then
+    kill -9 "$FOREIGN_DECOY" 2>/dev/null || true
+  fi
+fi
+
+echo ""
 echo "--- Results: $passed passed, $failed failed ---"
 if [[ $failed -gt 0 ]]; then
   exit 1
