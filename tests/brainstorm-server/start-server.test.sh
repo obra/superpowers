@@ -10,7 +10,15 @@ TEST_DIR="${TMPDIR:-/tmp}/brainstorm-start-test-$$"
 passed=0
 failed=0
 
+# Real servers started by the integration section (nohup'd by start-server.sh,
+# so not children of this shell) get killed here as a backstop.
+SERVER_PIDS=()
+
 cleanup() {
+  local pid
+  for pid in ${SERVER_PIDS[@]+"${SERVER_PIDS[@]}"}; do
+    kill -9 "$pid" 2>/dev/null || true
+  done
   rm -rf "$TEST_DIR"
 }
 trap cleanup EXIT
@@ -268,6 +276,104 @@ while IFS= read -r dir; do
   [[ -z "$dir" ]] && continue
   rm -rf "$dir"
 done <<< "$new_tmp_dirs"
+
+echo ""
+echo "--- start-server.sh ownership-proven kill on restart (real server) ---"
+
+json_num_field() {
+  printf '%s\n' "$1" | grep -o "\"$2\":[0-9][0-9]*" | head -1 | sed "s/\"$2\"://"
+}
+
+json_str_field() {
+  printf '%s\n' "$1" | grep -o "\"$2\":\"[^\"]*\"" | head -1 | sed "s/\"$2\":\"//; s/\"\$//"
+}
+
+# Fresh project: earlier sections left stub-run state behind.
+rm -rf "$TEST_DIR/project"
+mkdir -p "$TEST_DIR/project"
+real_state_dir="$TEST_DIR/project/.superpowers/brainstorm/server/state"
+
+run_real_server() {
+  MSYSTEM="" bash "$START_SCRIPT" --project-dir "$TEST_DIR/project" 2>/dev/null
+}
+
+first_json="$(run_real_server)"
+first_port="$(json_num_field "$first_json" port)"
+first_screen_dir="$(json_str_field "$first_json" screen_dir)"
+first_pid="$(tr -d '[:space:]' < "$real_state_dir/server.pid" 2>/dev/null || true)"
+
+# Second start while the first server is still live: the start script must
+# prove the pid in server.pid is really its server, kill it, and wait for it
+# to die BEFORE starting the replacement — otherwise the replacement falls
+# back to a random port because the old one still holds the preferred port.
+second_json="$(run_real_server)"
+second_port="$(json_num_field "$second_json" port)"
+second_screen_dir="$(json_str_field "$second_json" screen_dir)"
+second_pid="$(tr -d '[:space:]' < "$real_state_dir/server.pid" 2>/dev/null || true)"
+if [[ -n "$second_pid" ]]; then
+  SERVER_PIDS+=("$second_pid")
+fi
+
+# Leave nothing running even if an assertion below fails.
+if [[ -n "$second_pid" ]] && kill -0 "$second_pid" 2>/dev/null; then
+  kill "$second_pid" 2>/dev/null || true
+fi
+
+if [[ -n "$first_pid" && -n "$first_port" && -n "$first_screen_dir" ]] \
+     && ! kill -0 "$first_pid" 2>/dev/null \
+     && [[ "$second_port" == "$first_port" ]] \
+     && [[ "$second_screen_dir" == "$first_screen_dir" ]]; then
+  pass "restarting kills the previous live server and reuses its port"
+else
+  fail "restarting kills the previous live server and reuses its port" \
+       "first pid '$first_pid' (alive: $(kill -0 "$first_pid" 2>/dev/null && echo yes || echo no)), first port '$first_port', second port '$second_port', screen_dir equal: $([[ "$first_screen_dir" == "$second_screen_dir" ]] && echo yes || echo no); JSONs: [$first_json] [$second_json]"
+fi
+
+echo ""
+echo "--- start-server.sh does not kill an unrelated process ---"
+
+# Fresh project again: the real-server section left a real (now dead) pid behind.
+rm -rf "$TEST_DIR/project"
+mkdir -p "$TEST_DIR/project"
+state_dir="$TEST_DIR/project/.superpowers/brainstorm/server/state"
+mkdir -p "$state_dir"
+
+sleep 600 &
+UNRELATED=$!
+SERVER_PIDS+=("$UNRELATED")
+printf '%s\n' "$UNRELATED" > "$state_dir/server.pid"
+STALE_ID="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+printf '%s\n' "$STALE_ID" > "$state_dir/server-instance-id"
+
+# The start legitimately rewrites both state files for the new server, so
+# "the stale files were removed" is observable as: their current content no
+# longer holds the stale values we planted.
+cat > "$TEST_DIR/fake-bin/node" <<'EOF'
+#!/usr/bin/env bash
+echo "STUB_SERVER_STARTED"
+exit 0
+EOF
+chmod +x "$TEST_DIR/fake-bin/node"
+
+captured=$(
+  PATH="$TEST_DIR/fake-bin:$PATH" \
+    MSYSTEM="" \
+    bash "$START_SCRIPT" --project-dir "$TEST_DIR/project" --foreground 2>/dev/null || true
+)
+
+unrelated_alive="no"
+kill -0 "$UNRELATED" 2>/dev/null && unrelated_alive="yes"
+pid_after="$(tr -d '[:space:]' < "$state_dir/server.pid" 2>/dev/null || true)"
+id_after="$(tr -d '[:space:]' < "$state_dir/server-instance-id" 2>/dev/null || true)"
+
+if [[ "$unrelated_alive" == "yes" \
+      && "$pid_after" != "$UNRELATED" \
+      && "$id_after" != "$STALE_ID" ]]; then
+  pass "does not kill an unrelated process"
+else
+  fail "does not kill an unrelated process" \
+       "unrelated alive=$unrelated_alive, pid file now '$pid_after' (stale was $UNRELATED), id file now '$id_after' (stale was $STALE_ID); output: $captured"
+fi
 
 echo ""
 echo "--- Results: $passed passed, $failed failed ---"

@@ -140,6 +140,58 @@ PID_FILE="${STATE_DIR}/server.pid"
 LOG_FILE="${STATE_DIR}/server.log"
 SERVER_ID_FILE="${STATE_DIR}/server-instance-id"
 
+# --- Ownership proof for a pid recorded in this session's state dir ---
+# Same idiom as stop-server.sh, inlined so restarts (and the upcoming orphan
+# sweep) can prove a pid before signalling it.
+
+read_instance_id() {
+  [[ -f "$1" ]] || return 1
+  local id
+  id="$(tr -d '\r\n' < "$1" 2>/dev/null || true)"
+  [[ "$id" =~ ^[A-Za-z0-9_-]{32,64}$ ]] || return 1
+  printf '%s\n' "$id"
+}
+
+command_line_for_pid() {
+  local pid="$1"
+  if [[ -r "/proc/$pid/cmdline" ]]; then
+    tr '\0' '\n' < "/proc/$pid/cmdline" 2>/dev/null || true
+    return 0
+  fi
+  ps -ww -p "$pid" -o command= 2>/dev/null || ps -f -p "$pid" 2>/dev/null | sed '1d' || true
+}
+
+command_has_server_id() {
+  local pid="$1"
+  local expected="$2"
+  local expected_arg="--brainstorm-server-id=$expected"
+  if [[ -r "/proc/$pid/cmdline" ]]; then
+    local arg
+    while IFS= read -r -d '' arg || [[ -n "$arg" ]]; do
+      [[ "$arg" == "$expected_arg" ]] && return 0
+    done < "/proc/$pid/cmdline"
+    return 1
+  fi
+  local command_line
+  command_line="$(command_line_for_pid "$pid")"
+  [[ -n "$command_line" ]] || return 1
+  case " $command_line " in
+    *" $expected_arg "*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+# Exit 0 iff the pid is alive AND its command line carries the instance id
+# recorded in the given state file. Ambiguous or legacy metadata fails closed.
+is_companion_server() {
+  local pid="$1"
+  local instance_id_file="$2"
+  kill -0 "$pid" 2>/dev/null || return 1
+  local expected_id
+  expected_id="$(read_instance_id "$instance_id_file")" || return 1
+  command_has_server_id "$pid" "$expected_id"
+}
+
 # Create fresh session directory with content and state peers
 mkdir -p "${SESSION_DIR}/content" "$STATE_DIR"
 
@@ -150,15 +202,34 @@ fi
 if ! [[ "$SERVER_ID" =~ ^[A-Za-z0-9_-]{32,64}$ ]]; then
   SERVER_ID="$(printf '%08x%08x%08x%08x' "$$" "$(date +%s)" "${RANDOM:-0}" "${RANDOM:-0}")"
 fi
+
+# Kill any existing server — but only with ownership proof. The stable
+# project-mode state dir keeps server.pid across restarts, so it can point at
+# an unrelated process (PID reuse after a reboot). An unprovable or dead pid
+# gets its stale state files removed and no signal.
+if [[ -f "$PID_FILE" ]]; then
+  old_pid="$(cat "$PID_FILE" 2>/dev/null || true)"
+  if [[ -n "$old_pid" ]] && is_companion_server "$old_pid" "$SERVER_ID_FILE"; then
+    kill "$old_pid" 2>/dev/null || true
+    # Wait for graceful shutdown (up to ~2s) so the preferred-port bind below
+    # doesn't race the dying process.
+    for _ in {1..20}; do
+      kill -0 "$old_pid" 2>/dev/null || break
+      sleep 0.1
+    done
+    if kill -0 "$old_pid" 2>/dev/null; then
+      kill -9 "$old_pid" 2>/dev/null || true
+      sleep 0.1
+    fi
+  fi
+  # Clear the previous run's pid/instance state; the new start writes its own.
+  rm -f "$PID_FILE" "$SERVER_ID_FILE"
+fi
+
+# Write the new instance id only AFTER the kill block above: the proof must
+# read the id the OLD server was started with, not the one we're about to use.
 printf '%s\n' "$SERVER_ID" > "$SERVER_ID_FILE"
 chmod 600 "$SERVER_ID_FILE" 2>/dev/null || true
-
-# Kill any existing server
-if [[ -f "$PID_FILE" ]]; then
-  old_pid=$(cat "$PID_FILE")
-  kill "$old_pid" 2>/dev/null
-  rm -f "$PID_FILE"
-fi
 
 cd "$SCRIPT_DIR" || exit 1
 
