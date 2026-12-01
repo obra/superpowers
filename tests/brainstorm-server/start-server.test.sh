@@ -155,6 +155,121 @@ for relative_dir in "." "new project dir"; do
 done
 
 echo ""
+echo "--- start-server.sh stable project session dir ---"
+
+# Fresh project: earlier sections left per-invocation session dirs behind.
+rm -rf "$TEST_DIR/project"
+mkdir -p "$TEST_DIR/project"
+
+cat > "$TEST_DIR/fake-bin/node" <<'EOF'
+#!/usr/bin/env bash
+echo "STUB_SERVER_STARTED"
+exit 0
+EOF
+chmod +x "$TEST_DIR/fake-bin/node"
+
+run_stub_server() {
+  PATH="$TEST_DIR/fake-bin:$PATH" \
+    MSYSTEM="" \
+    bash "$START_SCRIPT" --project-dir "$TEST_DIR/project" --foreground >/dev/null 2>&1 || true
+}
+
+brainstorm_root="$TEST_DIR/project/.superpowers/brainstorm"
+state_dir="$brainstorm_root/server/state"
+
+# First start with --project-dir: must land in the stable server/ dir.
+run_stub_server
+
+if [[ -f "$state_dir/server.pid" ]]; then
+  pass "project mode uses a stable session dir (server/state/server.pid written)"
+else
+  fail "project mode uses a stable session dir (server/state/server.pid written)" \
+       "expected $state_dir/server.pid to exist"
+fi
+
+# Simulate a previous run's shutdown marker and accumulated event history.
+mkdir -p "$state_dir"
+printf '{"reason":"idle timeout","timestamp":1}\n' > "$state_dir/server-stopped"
+printf '{"type":"click","choice":"keepme"}\n' > "$state_dir/events"
+
+# Restart: must reuse the same dir and clear the shutdown marker.
+run_stub_server
+
+stale_dirs=$(find "$brainstorm_root" -maxdepth 1 -type d -name '*-*' | wc -l | tr -d ' ')
+if [[ "$stale_dirs" == "0" ]]; then
+  pass "project mode reuses the stable session dir on restart (no <pid>-<epoch> dirs)"
+else
+  fail "project mode reuses the stable session dir on restart (no <pid>-<epoch> dirs)" \
+       "expected 0 per-invocation dirs under $brainstorm_root, found $stale_dirs"
+fi
+
+if [[ ! -e "$state_dir/server-stopped" ]]; then
+  pass "server-stopped marker is cleared on restart"
+else
+  fail "server-stopped marker is cleared on restart" \
+       "$state_dir/server-stopped still exists after a successful restart"
+fi
+
+if grep -q "keepme" "$state_dir/events" 2>/dev/null; then
+  pass "event history survives a restart in project mode"
+else
+  fail "event history survives a restart in project mode" \
+       "expected 'keepme' to survive in $state_dir/events"
+fi
+
+echo ""
+echo "--- start-server.sh tmp mode keeps per-invocation dirs ---"
+
+# The /tmp branch hardcodes its base, so snapshot the real /tmp/brainstorm-*
+# dirs around two stub runs and require exactly two new, distinct,
+# <pid>-<epoch>-shaped dirs to appear.
+tmp_before_file="$TEST_DIR/tmp-brainstorm-dirs.before"
+tmp_after_file="$TEST_DIR/tmp-brainstorm-dirs.after"
+find /tmp/ -maxdepth 1 -type d -name 'brainstorm-*' | sort > "$tmp_before_file"
+
+run_stub_server_tmp() {
+  PATH="$TEST_DIR/fake-bin:$PATH" \
+    MSYSTEM="" \
+    bash "$START_SCRIPT" --foreground >/dev/null 2>&1 || true
+}
+run_stub_server_tmp
+run_stub_server_tmp
+
+find /tmp/ -maxdepth 1 -type d -name 'brainstorm-*' | sort > "$tmp_after_file"
+new_tmp_dirs=$(comm -13 "$tmp_before_file" "$tmp_after_file")
+
+new_tmp_count=0
+tmp_pattern_ok="true"
+while IFS= read -r dir; do
+  [[ -z "$dir" ]] && continue
+  new_tmp_count=$((new_tmp_count + 1))
+  base="$(basename "$dir")"
+  if ! [[ "$base" =~ ^brainstorm-[0-9]+-[0-9]+$ ]]; then
+    tmp_pattern_ok="false"
+  fi
+done <<< "$new_tmp_dirs"
+
+if [[ "$new_tmp_count" == "2" ]]; then
+  pass "tmp mode keeps per-invocation dirs (two new dirs after two runs)"
+else
+  fail "tmp mode keeps per-invocation dirs (two new dirs after two runs)" \
+       "expected 2 new /tmp/brainstorm-* dirs, found $new_tmp_count: $new_tmp_dirs"
+fi
+
+if [[ "$tmp_pattern_ok" == "true" ]]; then
+  pass "tmp mode dirs follow the brainstorm-<pid>-<epoch> shape"
+else
+  fail "tmp mode dirs follow the brainstorm-<pid>-<epoch> shape" \
+       "unexpected dir names: $new_tmp_dirs"
+fi
+
+# Remove only the dirs this test created.
+while IFS= read -r dir; do
+  [[ -z "$dir" ]] && continue
+  rm -rf "$dir"
+done <<< "$new_tmp_dirs"
+
+echo ""
 echo "--- Results: $passed passed, $failed failed ---"
 if [[ $failed -gt 0 ]]; then
   exit 1

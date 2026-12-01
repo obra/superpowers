@@ -110,7 +110,9 @@ fi
 # keep everything this script and the server create owner-only.
 umask 077
 
-# Generate unique session directory
+# Session directory id: unique per invocation (used by the /tmp branch
+# below); the --project-dir branch overrides it with a stable id so
+# restarts reuse one session dir.
 SESSION_ID="$$-$(date +%s)"
 
 if [[ -n "$PROJECT_DIR" ]]; then
@@ -121,6 +123,9 @@ if [[ -n "$PROJECT_DIR" ]]; then
     echo "{\"error\": \"Cannot create or enter --project-dir\"}"
     exit 1
   fi
+  # Stable session dir: a restart reuses the same state (event history,
+  # persisted port/token) instead of stacking a new <pid>-<epoch> dir.
+  SESSION_ID="server"
   SESSION_DIR="${PROJECT_DIR}/.superpowers/brainstorm/${SESSION_ID}"
   # Persist the bound port and key per project so a restart reuses them and an
   # already-open browser tab reconnects to the same URL with a valid cookie.
@@ -178,6 +183,8 @@ if [[ "$FOREGROUND" == "true" ]]; then
   env BRAINSTORM_DIR="$SESSION_DIR" BRAINSTORM_HOST="$BIND_HOST" BRAINSTORM_URL_HOST="$URL_HOST" BRAINSTORM_OWNER_PID="$OWNER_PID" node server.cjs "--brainstorm-server-id=$SERVER_ID" &
   SERVER_PID=$!
   echo "$SERVER_PID" > "$PID_FILE"
+  # A new server is up: clear any previous run's shutdown marker.
+  rm -f "${STATE_DIR}/server-stopped"
   wait "$SERVER_PID"
   exit $?
 fi
@@ -188,6 +195,8 @@ nohup env BRAINSTORM_DIR="$SESSION_DIR" BRAINSTORM_HOST="$BIND_HOST" BRAINSTORM_
 SERVER_PID=$!
 disown "$SERVER_PID" 2>/dev/null
 echo "$SERVER_PID" > "$PID_FILE"
+# A new server is up: clear any previous run's shutdown marker.
+rm -f "${STATE_DIR}/server-stopped"
 
 # Wait for server-started message (check log file)
 for _ in {1..50}; do
