@@ -510,9 +510,10 @@ function handleMessage(text) {
   }
   touchActivity();
   console.log(JSON.stringify({ source: 'user-event', ...event }));
-  if (event && event.choice) {
+  if (event && (event.choice || (event.type === 'choice' && event.value))) {
     const eventsFile = path.join(STATE_DIR, 'events');
-    fs.appendFileSync(eventsFile, JSON.stringify(event) + '\n');
+    const persisted = event.choice ? event : { ...event, choice: event.value };
+    fs.appendFileSync(eventsFile, JSON.stringify(persisted) + '\n');
   }
 }
 
