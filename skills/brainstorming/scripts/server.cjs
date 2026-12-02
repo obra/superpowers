@@ -429,8 +429,9 @@ function handleRequest(req, res) {
     }
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+    const body = fs.readFileSync(filePath); // read before writeHead so a failure still becomes a 500
     res.writeHead(200, securityHeaders({ 'Content-Type': contentType }));
-    res.end(fs.readFileSync(filePath));
+    res.end(body);
   } else {
     res.writeHead(404, securityHeaders());
     res.end('Not found');
@@ -510,9 +511,13 @@ function handleMessage(text) {
   }
   touchActivity();
   console.log(JSON.stringify({ source: 'user-event', ...event }));
-  if (event && event.choice) {
+  if (event && event.choice !== undefined && event.choice !== null) {
     const eventsFile = path.join(STATE_DIR, 'events');
-    fs.appendFileSync(eventsFile, JSON.stringify(event) + '\n');
+    try {
+      fs.appendFileSync(eventsFile, JSON.stringify(event) + '\n');
+    } catch (e) {
+      console.error('Failed to record event:', e.message);
+    }
   }
 }
 
@@ -584,7 +589,16 @@ function startServer() {
     fs.readdirSync(CONTENT_DIR).filter(f => !f.startsWith('.') && f.endsWith('.html'))
   );
 
-  const server = http.createServer(handleRequest);
+  // A failing fs call (file replaced mid-read, unreadable screen) must answer 500, not kill the server.
+  const server = http.createServer((req, res) => {
+    try {
+      handleRequest(req, res);
+    } catch (e) {
+      console.error('Request failed:', e.message);
+      if (!res.headersSent) res.writeHead(500, securityHeaders());
+      res.end('Internal error');
+    }
+  });
   server.on('upgrade', handleUpgrade);
 
   const watcher = fs.watch(CONTENT_DIR, (eventType, filename) => {
@@ -601,7 +615,11 @@ function startServer() {
       if (!knownFiles.has(filename)) {
         knownFiles.add(filename);
         const eventsFile = path.join(STATE_DIR, 'events');
-        if (fs.existsSync(eventsFile)) fs.unlinkSync(eventsFile);
+        try {
+          if (fs.existsSync(eventsFile)) fs.unlinkSync(eventsFile);
+        } catch (e) {
+          console.error('Failed to clear events:', e.message);
+        }
         console.log(JSON.stringify({ type: 'screen-added', file: filePath }));
         maybeOpenBrowser();
       } else {
