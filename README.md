@@ -129,6 +129,37 @@ Superpowers is available via the [official Codex plugin marketplace](https://git
 
 - Or search for "superpowers" in the plugin marketplace.
 
+#### Workaround for Cursor Desktop on Windows
+
+Cursor Desktop (Windows) ignores the plugin manifest's `hooks` field and only reads `~/.cursor/hooks.json`. To work around this:
+
+1. Run the superpowers workaround script (you can run it anytime; subsequent runs keep the same file):
+
+   ```bash
+   scripts/cursor-fix.sh
+   ```
+
+2. The script creates or updates `~/.cursor/hooks.json` with the same sessionStart hook used by the plugin.
+
+   The file contains:
+
+   ```json
+   {
+     "version": 1,
+     "hooks": {
+       "sessionStart": [
+         {
+           "command": "./hooks/run-hook.cmd session-start"
+         }
+       ]
+     }
+   }
+   ```
+
+   If you need to customize the command, edit the file at `~/.cursor/hooks.json`.
+
+   This workaround ensures superpowers' **brainstorming** skill triggers automatically even when Cursor Desktop doesn't honor the plugin manifest. (Other platforms already work with the manifest.)
+
 ### Devin CLI
 
 - Install the plugin from this repository:
