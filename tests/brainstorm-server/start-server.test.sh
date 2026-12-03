@@ -155,6 +155,43 @@ for relative_dir in "." "new project dir"; do
 done
 
 echo ""
+echo "--- start-server.sh --project-dir self-ignoring .gitignore ---"
+
+cat > "$TEST_DIR/fake-bin/node" <<'EOF'
+#!/usr/bin/env bash
+exit 0
+EOF
+chmod +x "$TEST_DIR/fake-bin/node"
+
+# Session files (the key in .last-token, logs, pid, mockups) must stay out of
+# `git status` so an agent's `git add -A` cannot commit them.
+repo="$TEST_DIR/git-project"
+rm -rf "$repo"
+mkdir -p "$repo"
+git -C "$repo" init -q
+PATH="$TEST_DIR/fake-bin:$PATH" MSYSTEM="" \
+  bash "$START_SCRIPT" --project-dir "$repo" --foreground >/dev/null 2>&1 || true
+touch "$repo/.superpowers/brainstorm/.last-token"
+untracked="$(git -C "$repo" status --porcelain --untracked-files=all)"
+if [[ -z "$untracked" ]] && git -C "$repo" check-ignore -q .superpowers/brainstorm/.last-token; then
+  pass "--project-dir keeps .superpowers/brainstorm/ out of git status"
+else
+  fail "--project-dir keeps .superpowers/brainstorm/ out of git status" \
+       "untracked: $untracked"
+fi
+
+# Create-only: a .gitignore the project already put there is left alone.
+printf '*\n!keep.html\n' > "$repo/.superpowers/brainstorm/.gitignore"
+PATH="$TEST_DIR/fake-bin:$PATH" MSYSTEM="" \
+  bash "$START_SCRIPT" --project-dir "$repo" --foreground >/dev/null 2>&1 || true
+if [[ "$(cat "$repo/.superpowers/brainstorm/.gitignore")" == "$(printf '*\n!keep.html')" ]]; then
+  pass "--project-dir leaves an existing .superpowers/brainstorm/.gitignore unchanged"
+else
+  fail "--project-dir leaves an existing .superpowers/brainstorm/.gitignore unchanged" \
+       "got: $(cat "$repo/.superpowers/brainstorm/.gitignore")"
+fi
+
+echo ""
 echo "--- Results: $passed passed, $failed failed ---"
 if [[ $failed -gt 0 ]]; then
   exit 1
