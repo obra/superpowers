@@ -138,6 +138,13 @@ SERVER_ID_FILE="${STATE_DIR}/server-instance-id"
 # Create fresh session directory with content and state peers
 mkdir -p "${SESSION_DIR}/content" "$STATE_DIR"
 
+# Self-ignoring .gitignore, as sdd-workspace writes for .superpowers/sdd/: keeps
+# the key, logs and mockups out of `git status` and out of accidental commits
+# without modifying any tracked file. Create-only, so a repo's own copy stays.
+if [[ -n "$PROJECT_DIR" ]]; then
+  [[ -e "${PROJECT_DIR}/.superpowers/brainstorm/.gitignore" ]] || printf '*\n' > "${PROJECT_DIR}/.superpowers/brainstorm/.gitignore"
+fi
+
 SERVER_ID=""
 if [[ -r /dev/urandom ]]; then
   SERVER_ID="$(od -An -N24 -tx1 /dev/urandom 2>/dev/null | tr -d ' \n' || true)"
