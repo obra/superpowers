@@ -139,21 +139,12 @@ Cursor Desktop (Windows) ignores the plugin manifest's `hooks` field and only re
    scripts/cursor-fix.sh
    ```
 
-2. The script creates or updates `~/.cursor/hooks.json` with the same sessionStart hook used by the plugin.
+2. The script adds the same sessionStart hook the plugin declares to `~/.cursor/hooks.json`. An existing file is merged rather than replaced: other keys and other hooks stay as they are, and the superpowers entry is added or updated. The file is created if it does not exist. Merging needs `jq`; without it the script saves the previous file as `~/.cursor/hooks.json.bak` and writes the entry in its place.
 
-   The file contains:
+   The entry it adds:
 
    ```json
-   {
-     "version": 1,
-     "hooks": {
-       "sessionStart": [
-         {
-           "command": "./hooks/run-hook.cmd session-start"
-         }
-       ]
-     }
-   }
+   {"command": "./hooks/run-hook.cmd session-start"}
    ```
 
    If you need to customize the command, edit the file at `~/.cursor/hooks.json`.
