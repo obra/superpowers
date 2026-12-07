@@ -172,49 +172,12 @@ Your hook logic goes in the extensionless script file. A few portable patterns:
 
 ### Example: JSON escaping without external tools
 
-```sh
-nl='
-'
-tab='	'
-if [ -n "${BASH_VERSION:-}" ]; then
-  # shellcheck disable=SC3045 # bash builtin avoids a subshell fork (#2081)
-  printf -v cr '\r'
-else
-  cr=$(printf '\r' 2>/dev/null || true)
-fi
-
-replace_all() {
-  rest=$1
-  out=""
-  while :; do
-    case "$rest" in
-      *"$2"*)
-        out="${out}${rest%%"$2"*}$3"
-        rest=${rest#*"$2"}
-        ;;
-      *)
-        escaped="${out}${rest}"
-        break
-        ;;
-    esac
-  done
-}
-
-escape_for_json() {
-  escaped=$1
-  replace_all "$escaped" '\' '\\'
-  replace_all "$escaped" '"' '\"'
-  [ -z "$cr" ] || replace_all "$escaped" "$cr" '\r'
-  replace_all "$escaped" "$nl" '\n'
-  replace_all "$escaped" "$tab" '\t'
-  using_superpowers_escaped=$escaped
-}
-
-# The result is left in a variable instead of printed, because capturing
-# output with $(...) forks. Call the function, then read the variable:
-#   escape_for_json "$content"
-#   json=$using_superpowers_escaped
-```
+See `escape_for_json` in `hooks/session-start`. It leaves the escaped result in
+a variable rather than printing to stdout so callers avoid a `$(...)` subshell
+fork, using `${s//...}` parameter substitution on `bash` 4+ and a POSIX `case`
+loop (`replace_all`) on `sh`, `dash`, `ash`, `zsh`, and `bash` 3.2 (where
+multibyte `${s//...}` is quadratic). Read `hooks/session-start` directly rather
+than copying an implementation from this document.
 
 ## Troubleshooting
 
