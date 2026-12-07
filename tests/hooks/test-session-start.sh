@@ -282,11 +282,12 @@ assert_command_output \
     CLAUDE_PLUGIN_ROOT="$REPO_ROOT" \
     "$bash_bin" "$WRAPPER_UNDER_TEST" session-start
 
-# On a Unix system with zsh but no bash (#2503), the harness can't honour
-# shell:"bash" and runs run-hook.cmd with zsh or sh. $BASH is unset there, so
-# the wrapper must find zsh, which runs session-start unchanged. sh only
-# counts when it isn't bash (Git Bash's and macOS's sh are bash, which sets
-# $BASH and never reaches the fallback).
+# On a Unix system with zsh on PATH and no bash (#2503), the harness can't
+# honour shell:"bash" and runs run-hook.cmd with zsh or sh. $BASH is unset
+# there, so the wrapper prefers zsh ahead of sh (the next block tests sh-only
+# systems without zsh). A runner sh only counts when it isn't bash or zsh
+# (Git Bash's and macOS's sh are bash, which sets $BASH and never reaches the
+# fallback).
 posix_sh=""
 for candidate in dash ash sh; do
     if cand_bin="$(command -v "$candidate" 2>/dev/null)" \
@@ -301,7 +302,7 @@ if zsh_bin="$(command -v zsh)"; then
     ln -s "$zsh_bin" "$no_bash_bin/zsh"
     for runner_bin in "$zsh_bin" ${posix_sh:+"$posix_sh"}; do
         assert_command_output \
-            "run-hook.cmd run by ${runner_bin##*/} without bash dispatches session-start through zsh" \
+            "run-hook.cmd run by ${runner_bin##*/} with zsh (and no bash) on PATH dispatches session-start through zsh" \
             "nested" \
             "" \
             "" \
@@ -311,7 +312,7 @@ if zsh_bin="$(command -v zsh)"; then
             "$runner_bin" "$WRAPPER_UNDER_TEST" session-start
     done
 else
-    echo "  [SKIP] run-hook.cmd without bash: zsh not installed"
+    echo "  [SKIP] run-hook.cmd with zsh (and no bash) on PATH: zsh not installed"
 fi
 
 # On sh/ash/dash-only systems (neither bash nor zsh installed), run-hook.cmd
@@ -382,6 +383,31 @@ for tricky_sh in ${posix_sh:+"$posix_sh"} "$BASH" ${zsh_bin:+"$zsh_bin"}; do
         fail "${tricky_sh##*/} round-trips backslashes, quotes, tabs, globs, and CRLF in JSON (rc=$tricky_rc)"
     fi
 done
+
+# Stock macOS /bin/bash is 3.2 (takes the replace_all fallback) while Linux and
+# Git Bash on Windows are 5.x (take the ${s//...} fast path). Force both
+# BASH_VERSION branches in-process so every host exercises both and verifies
+# their stdout is byte-identical.
+tricky_bash3_rc=0
+tricky_bash3_json="$(env -i PATH="" HOME="$(make_home tricky-bash3)" CLAUDE_PLUGIN_ROOT="$tricky_root" \
+    "$bash_bin" -c 'BASH_VERSION=3.2.57; . "$0"' "$tricky_root/hooks/session-start")" || tricky_bash3_rc=$?
+tricky_bash5_rc=0
+tricky_bash5_json="$(env -i PATH="" HOME="$(make_home tricky-bash5)" CLAUDE_PLUGIN_ROOT="$tricky_root" \
+    "$bash_bin" -c 'BASH_VERSION=5.2.0; . "$0"' "$tricky_root/hooks/session-start")" || tricky_bash5_rc=$?
+if [[ "$tricky_bash3_rc" -eq 0 && "$tricky_bash5_rc" -eq 0 && "$tricky_bash5_json" == "$tricky_bash3_json" && "$tricky_bash5_json" == "$tricky_json" ]] && node -e '
+    const fs = require("fs");
+    const raw = fs.readFileSync(process.argv[1], "utf8").replace(/\n+$/, "");
+    const parsed = JSON.parse(process.argv[2]);
+    const ctx = parsed && parsed.hookSpecificOutput && parsed.hookSpecificOutput.additionalContext;
+    if (!ctx || !ctx.includes(raw)) {
+        console.error("tricky bash 4+ roundtrip mismatch");
+        process.exit(1);
+    }
+' "$tricky_root/skills/using-superpowers/SKILL.md" "$tricky_bash5_json"; then
+    pass "bash 4+ fast-path and bash 3.x replace_all emit byte-identical JSON"
+else
+    fail "bash 4+ fast-path and bash 3.x replace_all emit byte-identical JSON (rc3=$tricky_bash3_rc, rc5=$tricky_bash5_rc)"
+fi
 
 # Run by bare filename from inside hooks/ ($0 has no slash), the plugin root
 # must still resolve.
