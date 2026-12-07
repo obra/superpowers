@@ -66,6 +66,11 @@ for required in [
     "plain assistant text",
 ]:
     assert_present(instructions, required, "skillInstructions")
+assert_present(
+    instructions,
+    "do not render those choices as plain assistant text",
+    "skillInstructions",
+)
 
 readme_kimi = (manifest_path.parents[1] / "docs" / "README.kimi.md").read_text(
     encoding="utf-8"
