@@ -296,10 +296,24 @@ for candidate in dash ash sh; do
         break
     fi
 done
+# On MSYS2 (Git for Windows), ln -s copies .exe binaries away from
+# /usr/bin/msys-2.0.dll, so running the copy with a restricted PATH fails
+# DLL lookup (rc=127). When ln -s does not produce a real symlink, write an
+# exec wrapper pointing at the original binary path instead.
+link_shell_bin() {
+    local target="$1" dest="$2"
+    ln -s "$target" "$dest" 2>/dev/null || true
+    if [[ ! -L "$dest" ]]; then
+        rm -f "$dest" "$dest.exe"
+        printf '#!%s\nexec "%s" "$@"\n' "$target" "$target" > "$dest"
+        chmod +x "$dest"
+    fi
+}
+
 no_bash_bin="$TEST_ROOT/no-bash/bin"
 mkdir -p "$no_bash_bin"
 if zsh_bin="$(command -v zsh)"; then
-    ln -s "$zsh_bin" "$no_bash_bin/zsh"
+    link_shell_bin "$zsh_bin" "$no_bash_bin/zsh"
     for runner_bin in "$zsh_bin" ${posix_sh:+"$posix_sh"}; do
         assert_command_output \
             "run-hook.cmd run by ${runner_bin##*/} with zsh (and no bash) on PATH dispatches session-start through zsh" \
@@ -321,7 +335,7 @@ fi
 if [[ -n "$posix_sh" ]]; then
     sh_only_bin="$TEST_ROOT/sh-only/bin"
     mkdir -p "$sh_only_bin"
-    ln -s "$posix_sh" "$sh_only_bin/sh"
+    link_shell_bin "$posix_sh" "$sh_only_bin/sh"
     assert_command_output \
         "run-hook.cmd with only sh (${posix_sh##*/}) dispatches session-start" \
         "nested" \
