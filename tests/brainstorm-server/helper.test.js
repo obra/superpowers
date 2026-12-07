@@ -356,5 +356,16 @@ test('ignores keydown on native controls and editable descendants', () => {
   assert.strictEqual(c.sentEvents.length, 0);
 });
 
+test('frame-template.html defines theme-aware :focus-visible outline for .option, .card, and [data-choice]', () => {
+  const template = fs.readFileSync(
+    path.join(__dirname, '../../skills/brainstorming/scripts/frame-template.html'),
+    'utf-8'
+  );
+  assert(
+    /\.option:focus-visible,\s*\.card:focus-visible,\s*\[data-choice\]:focus-visible\s*\{[^}]*outline:\s*2px\s+solid\s+var\(--accent\)/i.test(template),
+    'frame-template.html should define a theme-aware :focus-visible outline for .option, .card, and [data-choice]'
+  );
+});
+
 console.log(`\n--- Results: ${passed} passed, ${failed} failed ---`);
 if (failed > 0) process.exit(1);

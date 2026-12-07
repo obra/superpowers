@@ -94,8 +94,8 @@ bash scripts/start-server.sh --project-dir /path/to/project --open --foreground
 ```bash
 # Cursor reaps detached processes. The script auto-detects Cursor and switches
 # to foreground mode. Set block_until_ms: 0 on the Shell tool call so the
-# server survives across turns, then take state_dir from the command's output
-# (or the session under .superpowers/brainstorm/ that has state/server-info).
+# server survives across turns, then read <project>/.superpowers/brainstorm/<session>/state/server-info
+# on the next turn (or capture server-started JSON if already emitted) for url, screen_dir, and state_dir.
 bash scripts/start-server.sh --project-dir /path/to/project --open
 ```
 
@@ -299,7 +299,8 @@ If `$STATE_DIR/events` doesn't exist, the user didn't interact with the browser 
 ## Cleaning Up
 
 ```bash
-bash scripts/stop-server.sh "${STATE_DIR%/state}"
+# Pass the session directory (the parent of state_dir from server-info):
+bash scripts/stop-server.sh /path/to/project/.superpowers/brainstorm/12345-1706000000
 ```
 
 If the session used `--project-dir`, mockup files persist in `.superpowers/brainstorm/` for later reference. Only `/tmp` sessions get deleted on stop.
