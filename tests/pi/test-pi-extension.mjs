@@ -255,3 +255,25 @@ test('bootstrap message keeps one timestamp per session and refreshes on session
     'same-module extension instances must not share bootstrapTimestamp state',
   );
 });
+
+test('context before session_start still emits a stable finite numeric timestamp', async () => {
+  const { handlers } = await loadExtension();
+  const context = firstHandler(handlers, 'context');
+
+  const messages = [
+    { role: 'user', content: [{ type: 'text', text: 'Hot-loaded extension prompt' }], timestamp: 1 },
+  ];
+  const res1 = await context({ type: 'context', messages }, {});
+  assert.ok(res1, 'bootstrap should inject even before session_start fires');
+  assert.equal(typeof res1.messages[0].timestamp, 'number');
+  assert.ok(Number.isFinite(res1.messages[0].timestamp));
+
+  await new Promise((r) => setTimeout(r, 15));
+
+  const res2 = await context({ type: 'context', messages }, {});
+  assert.equal(
+    res2.messages[0].timestamp,
+    res1.messages[0].timestamp,
+    'pre-session_start timestamp must stay stable across context calls',
+  );
+});
