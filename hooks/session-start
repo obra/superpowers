@@ -31,21 +31,26 @@ fi
 
 # Read using-superpowers content with the read builtin (no cat, for the same
 # PATH-independence reason, and no $(< file) subshell). read returns 1 at end
-# of file, hence || [ -n "$line" ]; the loop drops trailing newlines as
-# $(< file) did.
+# of file, hence || true (or || [ -n "$line" ] in the POSIX line loop); the
+# loop drops trailing newlines as $(< file) did.
 skill_md="${PLUGIN_ROOT}/skills/using-superpowers/SKILL.md"
 using_superpowers_content="Error reading using-superpowers skill"
 if [ -r "$skill_md" ]; then
-  using_superpowers_content=""
-  first_line=1
-  while IFS= read -r line || [ -n "$line" ]; do
-    if [ "$first_line" -eq 1 ]; then
-      using_superpowers_content=$line
-      first_line=0
-    else
-      using_superpowers_content="${using_superpowers_content}${nl}${line}"
-    fi
-  done < "$skill_md"
+  if [ -n "${BASH_VERSION:-}" ]; then
+    # shellcheck disable=SC3045 # bash builtin reads the whole file in one call
+    IFS= read -r -d '' using_superpowers_content < "$skill_md" || true
+  else
+    using_superpowers_content=""
+    first_line=1
+    while IFS= read -r line || [ -n "$line" ]; do
+      if [ "$first_line" -eq 1 ]; then
+        using_superpowers_content=$line
+        first_line=0
+      else
+        using_superpowers_content="${using_superpowers_content}${nl}${line}"
+      fi
+    done < "$skill_md"
+  fi
   while :; do
     case "$using_superpowers_content" in
       *"$nl") using_superpowers_content=${using_superpowers_content%"$nl"} ;;
@@ -54,34 +59,52 @@ if [ -r "$skill_md" ]; then
   done
 fi
 
-# Escape string for JSON embedding using POSIX parameter substitution
-# (no subshell, works in sh/ash/dash/bash/zsh).
-replace_all() {
-  rest=$1
-  out=""
-  while :; do
-    case "$rest" in
-      *"$2"*)
-        out="${out}${rest%%"$2"*}$3"
-        rest=${rest#*"$2"}
-        ;;
-      *)
-        escaped="${out}${rest}"
-        break
-        ;;
-    esac
-  done
-}
+# Escape string for JSON embedding without a $(...) subshell.
+case "${BASH_VERSION:-}" in
+  [4-9].*|[1-9][0-9].*)
+    # Fast C-level passes on bash 4+ (Linux and Git Bash on Windows).
+    # Stock macOS /bin/bash is 3.2, whose pat_subst is quadratic on
+    # multibyte strings, so 3.x uses replace_all below.
+    # shellcheck disable=SC3060
+    escape_for_json() {
+      s=$1
+      s="${s//\\/\\\\}"
+      s="${s//\"/\\\"}"
+      [ -z "$cr" ] || s="${s//"$cr"/\\r}"
+      s="${s//"$nl"/\\n}"
+      s="${s//"$tab"/\\t}"
+      using_superpowers_escaped=$s
+    }
+    ;;
+  *)
+    replace_all() {
+      rest=$1
+      out=""
+      while :; do
+        case "$rest" in
+          *"$2"*)
+            out="${out}${rest%%"$2"*}$3"
+            rest=${rest#*"$2"}
+            ;;
+          *)
+            escaped="${out}${rest}"
+            break
+            ;;
+        esac
+      done
+    }
 
-escape_for_json() {
-  escaped=$1
-  replace_all "$escaped" '\' '\\'
-  replace_all "$escaped" '"' '\"'
-  [ -z "$cr" ] || replace_all "$escaped" "$cr" '\r'
-  replace_all "$escaped" "$nl" '\n'
-  replace_all "$escaped" "$tab" '\t'
-  using_superpowers_escaped=$escaped
-}
+    escape_for_json() {
+      escaped=$1
+      replace_all "$escaped" '\' '\\'
+      replace_all "$escaped" '"' '\"'
+      [ -z "$cr" ] || replace_all "$escaped" "$cr" '\r'
+      replace_all "$escaped" "$nl" '\n'
+      replace_all "$escaped" "$tab" '\t'
+      using_superpowers_escaped=$escaped
+    }
+    ;;
+esac
 
 escape_for_json "$using_superpowers_content"
 session_context="<EXTREMELY_IMPORTANT>\nYou have superpowers.\n\n**Below is the full content of your 'superpowers:using-superpowers' skill - your introduction to using skills. For all other skills, use the 'Skill' tool:**\n\n${using_superpowers_escaped}\n</EXTREMELY_IMPORTANT>"
@@ -94,7 +117,7 @@ session_context="<EXTREMELY_IMPORTANT>\nYou have superpowers.\n\n**Below is the 
 # deduplication, so we must emit only the field the current platform consumes.
 # Muse sets MUSE_PLUGIN_ROOT and gets the nested hookSpecificOutput form.
 #
-# Uses printf instead of heredoc to work around bash 5.1+ heredoc hang.
+# Uses printf instead of heredoc to work around bash 5.3+ heredoc hang.
 # See: https://github.com/obra/superpowers/issues/571
 #
 # emit_json absorbs EPIPE without a pipe through `cat`. On Windows + Git
