@@ -124,12 +124,13 @@ Use words an agent would search for:
 
 ### 4. Token Efficiency (Critical)
 
-**Problem:** Every token in `SKILL.md` competes with conversation history once the skill loads. After a compaction, Claude Code re-attaches each invoked skill cut to 20,000 characters; anything past the cut is gone from context unless the agent re-reads the file.
+**Problem:** Skills injected at session start load into every conversation, and every token in an on-demand `SKILL.md` competes with conversation history once loaded. After a compaction, Claude Code re-attaches each invoked skill cut to 20,000 characters; anything past the cut is gone from context unless the agent re-reads the file.
 
 **Size limits:**
-- Keep `SKILL.md` under 20,000 bytes (`wc -c path/to/skill/SKILL.md`). In the Superpowers repository, `tests/skill-size/test-skill-size.sh` enforces this for every skill.
-- Move heavy reference material or conditional workflows into `references/` so the agent reads them fresh from disk only at the step that needs them
-- Write only what the agent would not know or do without being told. Frequently-loaded skills pay for every extra line in every session that loads them.
+- **Every-session / bootstrap skills:** Aim for `<500 words` (`wc -w path/to/skill/SKILL.md`) — they load into every conversation, so every line pays rent on every session.
+- **On-demand `SKILL.md` files:** Keep under 20,000 bytes (`wc -c path/to/skill/SKILL.md`). In the Superpowers repository, `tests/skill-size/test-skill-size.sh` enforces this ceiling for every skill.
+- Move heavy reference material or conditional workflows into `references/` so the agent reads them fresh from disk only at the step that needs them.
+- Write only what the agent would not know or do without being told.
 
 **Techniques:**
 
@@ -172,6 +173,9 @@ You: Searching...
 
 **Verification:**
 ```bash
+# Every-session / bootstrap skills: aim for <500 words
+wc -w path/to/bootstrap-skill/SKILL.md
+
 # Every SKILL.md must stay under 20,000 bytes
 wc -c path/to/skill/SKILL.md
 

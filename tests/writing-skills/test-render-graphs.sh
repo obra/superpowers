@@ -108,7 +108,7 @@ else
 fi
 
 # Stub dot binaries for deterministic CRLF and render-failure checks (work even without system dot)
-mkdir -p "$TEST_ROOT/fake-dot" "$TEST_ROOT/fail-dot"
+mkdir -p "$TEST_ROOT/fake-dot" "$TEST_ROOT/fail-dot" "$TEST_ROOT/selective-dot"
 cat >"$TEST_ROOT/fake-dot/dot" <<'EOF'
 #!/usr/bin/env bash
 case "${1:-}" in
@@ -143,6 +143,28 @@ case "${1:-}" in
 esac
 EOF
 chmod +x "$TEST_ROOT/fail-dot/dot"
+
+cat >"$TEST_ROOT/selective-dot/dot" <<'EOF'
+#!/usr/bin/env bash
+case "${1:-}" in
+  -V)
+    exit 0
+    ;;
+  -Tsvg)
+    input="$(cat)"
+    if printf '%s' "$input" | grep -Fq "good_graph"; then
+      printf '<svg xmlns="http://www.w3.org/2000/svg"><g/></svg>\n'
+      exit 0
+    fi
+    echo "Error: <stdin>: syntax error" >&2
+    exit 1
+    ;;
+  *)
+    exit 1
+    ;;
+esac
+EOF
+chmod +x "$TEST_ROOT/selective-dot/dot"
 
 # 1. CRLF SKILL.md extraction
 crlf_fixture="$TEST_ROOT/crlf-skill"
@@ -204,6 +226,57 @@ if [[ "$broken_combine_status" -ne 0 ]]; then
 else
   fail "broken DOT exits non-zero in --combine mode"
   printf '%s\n' "$broken_combine_output"
+fi
+
+# 3. Mixed invalid + valid DOT blocks: continues rendering valid blocks and still exits non-zero
+mixed_fixture="$TEST_ROOT/mixed-skill"
+mkdir -p "$mixed_fixture"
+cat >"$mixed_fixture/SKILL.md" <<'EOF'
+---
+name: mixed-skill
+---
+
+# Mixed Skill
+
+```dot
+digraph bad_graph { -> ; }
+```
+
+```dot
+digraph good_graph {
+  a -> b;
+}
+```
+EOF
+
+mixed_dot_path="$TEST_ROOT/selective-dot:$PATH"
+if command -v dot >/dev/null 2>&1; then
+  mixed_dot_path="$PATH"
+fi
+
+mixed_output="$(PATH="$mixed_dot_path" "$NODE_BIN" "$SCRIPT_UNDER_TEST" "$mixed_fixture" 2>&1)"
+mixed_status=$?
+
+if [[ "$mixed_status" -ne 0 ]]; then
+  pass "mixed DOT exits non-zero in normal mode"
+else
+  fail "mixed DOT exits non-zero in normal mode"
+  printf '%s\n' "$mixed_output"
+fi
+
+assert_contains "$mixed_output" "Failed: bad_graph" "mixed DOT reports failed block"
+assert_contains "$mixed_output" "Rendered: good_graph.svg" "mixed DOT continues and renders valid block"
+
+if [[ -f "$mixed_fixture/diagrams/good_graph.svg" ]] && grep -Fq "<svg" "$mixed_fixture/diagrams/good_graph.svg"; then
+  pass "mixed DOT writes valid SVG for good_graph"
+else
+  fail "mixed DOT writes valid SVG for good_graph"
+fi
+
+if [[ ! -e "$mixed_fixture/diagrams/bad_graph.svg" ]]; then
+  pass "mixed DOT does not write SVG for bad_graph"
+else
+  fail "mixed DOT does not write SVG for bad_graph"
 fi
 
 echo
