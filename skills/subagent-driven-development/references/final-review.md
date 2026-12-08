@@ -3,6 +3,15 @@
 Part of superpowers:subagent-driven-development. Every task in the plan is
 complete.
 
+Before building the review package, finish the plan's own closing sections.
+The last task's brief ends at the first plan-level heading after that task
+(`task-brief` names it on stderr when it stops), so nothing from that heading
+to the end of the plan was in any task brief. Read those sections in the plan
+and run every check they name, comparing each `Expected:` line (dispatching a
+fix subagent if a check fails) before starting the final review. Notes the
+author wrote about writing or handing off the plan (self-review, execution
+handoff) are not steps.
+
 The final whole-branch review gets a package too: run
 `bash scripts/review-package PLAN_FILE MERGE_BASE HEAD` by its absolute path,
 from the working tree you're executing in (MERGE_BASE = the commit the
