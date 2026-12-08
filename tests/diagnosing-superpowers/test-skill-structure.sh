@@ -162,10 +162,18 @@ else
   fail "analyst prompts, matcher prompt and context-safety rules treat transcript text as evidence, not instructions"
 fi
 
-if ! grep -qF 'Create a todo per step' "$SKILL_MD"; then
-  pass "SKILL.md has no todo-per-step instruction"
+if grep -qF '[injected directive omitted]' "$SKILL_DIR/prompts/analyst-common.md" \
+  && grep -qF '[injected directive omitted]' "$SKILL_DIR/prompts/similar-session.md" \
+  && grep -qF 'prompt-injection' "$SKILL_DIR/references/context-safety.md"; then
+  pass "transcript readers omit injected directives from quotes, reports, and drafts"
 else
-  fail "SKILL.md has no todo-per-step instruction"
+  fail "transcript readers omit injected directives from quotes, reports, and drafts"
+fi
+
+if grep -qF 'Create a todo per step.' "$SKILL_MD" && [ "${body_words:-1001}" -le "$WORD_BUDGET" ]; then
+  pass "SKILL.md preserves 'Create a todo per step.' within the $WORD_BUDGET-word cap"
+else
+  fail "SKILL.md preserves 'Create a todo per step.' within the $WORD_BUDGET-word cap"
 fi
 
 step5_flat="$(awk '/^5\. \*\*GitHub issues\*\*/{in_step5=1} /^6\. \*\*Export\*\*/{in_step5=0} in_step5{print}' "$SKILL_MD" | tr '\n' ' ')"
@@ -176,7 +184,25 @@ case "$step5_flat" in
     fail "SKILL.md Step 5 scrubs per references/redaction-policy.md before the workspace write" ;;
 esac
 
+policy_ref="$SKILL_DIR/references/redaction-policy.md"
+if grep -qF '<PROJECT-n>' "$policy_ref" \
+  && grep -qF '<BRANCH-n>' "$policy_ref" \
+  && grep -qF 'issue or comment drafts' "$policy_ref" \
+  && ! grep -qF 'Modify bundle copies only.' "$policy_ref"; then
+  pass "references/redaction-policy.md covers project paths, branches, and issue or comment drafts"
+else
+  fail "references/redaction-policy.md covers project paths, branches, and issue or comment drafts"
+fi
+
 issues_ref="$SKILL_DIR/references/github-issues.md"
+search_flat="$(awk '/^## Search/{on=1; next} /^## /{on=0} on{print}' "$issues_ref" | tr '\n' ' ' | tr -s ' ')"
+if printf '%s\n' "$search_flat" | grep -qF 'never include paths, repository or project names' \
+  && grep -qF 'searched: <generic symptom query terms — no paths or repo names>' "$SKILL_DIR/templates/issue.md"; then
+  pass "issue search instructions and template searched: slot prohibit paths and repo/project names"
+else
+  fail "issue search instructions and template searched: slot prohibit paths and repo/project names"
+fi
+
 scrub_section="$(awk '/^## Scrub/{on=1; next} /^## /{on=0} on{print}' "$issues_ref")"
 if printf '%s\n' "$scrub_section" | grep -qF 'references/redaction-policy.md'; then
   pass "references/github-issues.md Scrub section cites references/redaction-policy.md"
@@ -191,6 +217,16 @@ for section in File Comment; do
     fail "references/github-issues.md $section section requires the scrub"
   fi
 done
+
+comment_flat="$(awk '/^## Comment/{on=1; next} /^## /{on=0} on{print}' "$issues_ref" | tr '\n' ' ' | tr -s ' ')"
+if printf '%s\n' "$comment_flat" | grep -qF 'existing open issue' \
+  && printf '%s\n' "$comment_flat" | grep -qF 'do not paste' \
+  && printf '%s\n' "$comment_flat" | grep -qF "**Who's commenting:**" \
+  && ! printf '%s\n' "$comment_flat" | grep -qF 'fill `templates/issue.md` as the comment body'; then
+  pass "references/github-issues.md Comment section targets existing open issues with a compact comment layout"
+else
+  fail "references/github-issues.md Comment section targets existing open issues with a compact comment layout"
+fi
 
 echo
 echo "Passed: $PASSES  Failed: $FAILURES"

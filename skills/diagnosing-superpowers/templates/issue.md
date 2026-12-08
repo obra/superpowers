@@ -1,6 +1,6 @@
 Title: <skill or symptom>: <one-line observable> (<harness>)
 
-- [x] I searched existing issues and this is not a duplicate (searched: <query terms>; closest: <#n title, or "none">)
+- [x] I searched existing issues and this is not a duplicate (searched: <generic symptom query terms — no paths or repo names>; closest: <#n title, or "none">)
 
 ## Who's filing this report? (required)
 
