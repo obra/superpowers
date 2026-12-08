@@ -236,16 +236,17 @@ history):
 
 <file list>
 
-1. Commit them to <branch>, then I remove the worktree
-2. Move them into <main repo root>, then I remove the worktree
-3. Delete them permanently
-4. Leave the worktree as it is
+a. Commit them to <branch>, then I remove the worktree
+b. Move them into <main repo root>, then I remove the worktree
+c. Delete them permanently
+d. Leave the worktree as it is
 
 Which?
 ```
 
-Act only on the option they pick. No answer means option 4. Never pick
-option 3 for them, and never describe deleted files as recoverable.
+Act only on the choice they pick. No answer means (d), leave the
+worktree. Never pick (c), delete, for them, and never describe deleted
+files as recoverable.
 
 Directories under `.superpowers/` are local scratch and mockups, not
 branch commits — move them into `<main repo root>`, delete them, or leave
