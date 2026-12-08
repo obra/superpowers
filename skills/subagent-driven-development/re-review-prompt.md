@@ -27,15 +27,16 @@ Subagent (general-purpose):
 
     ## The Fix
 
-    Read the implementer's report (fix reports are appended at the end):
-    [REPORT_FILE]
+    Read the frozen fix report (fix reports are appended at the end, and
+    this is a snapshot of the file at dispatch): [REPORT_FILE]
 
     **Fix base:** [FIX_BASE_SHA] (the head the previous review saw)
     **Head:** [HEAD_SHA]
-    **Diff file:** [DIFF_FILE]
+    **Diff file:** [DIFF_FILE] (frozen at dispatch)
 
-    Read the diff file once — it contains the fix commits, a stat summary,
-    and the fix diff with surrounding context. Do not re-run git commands.
+    Read the diff file once — it contains only the fix commits, a stat
+    summary, and the fix diff with surrounding context. Do not re-run git
+    commands.
     If the diff file is missing, fetch the diff yourself:
     `git diff --stat [FIX_BASE_SHA]..[HEAD_SHA]` and
     `git diff [FIX_BASE_SHA]..[HEAD_SHA]`.
@@ -106,10 +107,14 @@ Subagent (general-purpose):
 - `[BRIEF_FILE]` — the task brief file (same file the implementer worked from)
 - `[FINDINGS]` — the Critical/Important findings and spec gaps from the
   previous review, copied verbatim, one per bullet
-- `[REPORT_FILE]` — the implementer's report file (fix reports appended)
+- `[REPORT_FILE]` — the frozen report path `bash scripts/review-snapshot
+  PLAN_FILE FIX_BASE HEAD REPORT_FILE` printed (fix reports appended before
+  the freeze)
 - `[FIX_BASE_SHA]` — the head the previous review saw
 - `[HEAD_SHA]` — current commit
-- `[DIFF_FILE]` — the path `bash scripts/review-package PLAN_FILE FIX_BASE HEAD` printed
+- `[DIFF_FILE]` — the frozen diff path the same `review-snapshot` call
+  printed; because FIX_BASE is the head the previous review saw, it holds
+  the fix commits only
 
 **Re-reviewer returns:** per-finding verdicts (ADDRESSED / NOT ADDRESSED),
 new breakage in the fix diff, out-of-scope observations, and a round verdict.

@@ -3,11 +3,14 @@
 Part of superpowers:subagent-driven-development. Every task in the plan is
 complete.
 
-The final whole-branch review gets a package too: run
-`bash scripts/review-package PLAN_FILE MERGE_BASE HEAD` (MERGE_BASE = the commit the
-branch started from, e.g. `git merge-base main HEAD`) and include the
-printed path in the final review dispatch, so the final reviewer reads
-one file instead of re-deriving the branch diff with git commands. Dispatch
+The final whole-branch review gets frozen inputs too: run
+`bash scripts/review-snapshot PLAN_FILE MERGE_BASE HEAD <workspace>/progress.md`
+(MERGE_BASE = the commit the branch started from, e.g.
+`git merge-base main HEAD`; `<workspace>` is the plan's workspace) and
+dispatch with the printed frozen diff and frozen ledger paths, so the final
+reviewer reads one diff file instead of re-deriving the branch diff with git
+commands, and the parked/deferred rulings cannot change under it. Run
+`review-snapshot --verify MANIFEST` after the review returns. Dispatch
 on the most capable available model (see SKILL.md's Model Selection), using
 superpowers:requesting-code-review's
 [code-reviewer.md](../../requesting-code-review/code-reviewer.md). Point it at
@@ -19,8 +22,9 @@ with the complete findings list — not one fixer per finding.
 Per-finding fixers each rebuild context and re-run suites; a real
 session's final-review fix wave cost more than all its tasks combined.
 Then run exactly one scoped re-review of the fix wave
-(`bash scripts/review-package PLAN_FILE FIX_BASE HEAD` over the fix range,
-[re-review-prompt.md](../re-review-prompt.md)).
+(`bash scripts/review-snapshot PLAN_FILE FIX_BASE HEAD <workspace>/progress.md`
+over the fix range, [re-review-prompt.md](../re-review-prompt.md)); its
+frozen diff holds the fix commits only.
 Adjudicate any residual findings as in the fix loop's breaker
 (references/fix-loop.md): park with rulings, or rule on the load-bearing
 ones and ledger what you decided. Only the four things that stop a running

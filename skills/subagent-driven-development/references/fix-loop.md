@@ -41,10 +41,12 @@ output; dispatch the re-review once all three are present. Name the
 covering test files in the fix message — a one-line fix does not need the
 whole suite.
 
-**The re-review is scoped.** Run `bash scripts/review-package PLAN_FILE FIX_BASE HEAD`
-where FIX_BASE is the head the previous review saw, and dispatch
-[re-review-prompt.md](../re-review-prompt.md) with the findings list, the
-brief, the report file, and the printed diff path. The re-reviewer verdicts
+**The re-review is scoped.** Run `bash scripts/review-snapshot PLAN_FILE FIX_BASE HEAD REPORT_FILE`
+where FIX_BASE is the head the previous review saw: the diff then holds only
+the fix commits, and the frozen report is what the re-reviewer reads.
+Dispatch [re-review-prompt.md](../re-review-prompt.md) with the findings
+list, the brief, the frozen report, and the printed diff path; run
+`review-snapshot --verify MANIFEST` after it returns. The re-reviewer verdicts
 each finding ADDRESSED or NOT ADDRESSED and flags new breakage in the fix
 diff only. New Critical/Important breakage in the fix diff joins the open
 findings list. Out-of-scope observations go to the ledger as deferred

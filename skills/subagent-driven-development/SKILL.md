@@ -238,7 +238,14 @@ Template: [implementer-prompt.md](implementer-prompt.md)
 
 Implementer subagents report one of four statuses. Handle each appropriately:
 
-**DONE:** Generate the review package (`bash scripts/review-package PLAN_FILE BASE HEAD`, from this skill's directory — it prints the unique file path it wrote; BASE is the commit you recorded before dispatching the implementer — never `HEAD~1`, which silently drops all but the last commit of a multi-commit task), then dispatch the task reviewer with the printed path.
+**DONE:** Freeze the review inputs: run this skill's
+`bash scripts/review-snapshot PLAN_FILE BASE HEAD REPORT_FILE` — it writes
+an immutable copy of the report beside a diff pinned by hash, all under the
+plan's workspace, and prints their paths. BASE is the commit you recorded
+before dispatching the implementer — never `HEAD~1`, which silently drops
+all but the last commit of a multi-commit task. Dispatch the task reviewer
+with the frozen report and diff paths, not the live report: the implementer
+still owns that file and may be appending to it.
 
 **Any other status** (DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED): read
 [references/handling-reports.md](references/handling-reports.md) and follow
@@ -256,18 +263,23 @@ report missing either verdict — spec compliance AND task quality are both
 required. Implementer self-review never replaces the task review; both are
 needed.
 
-- Hand the reviewer its diff as a file: run this skill's
-  `bash scripts/review-package PLAN_FILE BASE HEAD` and pass the reviewer the file path
-  it prints (or, without bash: `git log --oneline`, `git diff --stat`,
-  and `git diff -U10` for the range, redirected to one uniquely named
-  file). The output never enters your own context, and the reviewer sees
-  the commit list, stat summary, and full diff with context in one Read
-  call. Use the BASE you recorded before dispatching the implementer —
-  never `HEAD~1`, which silently truncates multi-commit tasks. Never
-  dispatch a task reviewer without a diff file.
+- Hand the reviewer a frozen diff and report: pass the paths
+  `review-snapshot` printed (or, without bash: copy the report yourself,
+  then `git log --oneline`, `git diff --stat`, and `git diff -U10` for the
+  range, redirected to one uniquely named file). The output never enters
+  your own context, and the reviewer sees the commit list, stat summary,
+  and full diff with context in one Read call. Use the BASE you recorded
+  before dispatching the implementer — never `HEAD~1`, which silently
+  truncates multi-commit tasks. Never dispatch a task reviewer without a
+  diff file.
 - **Reviewer inputs:** the task reviewer gets three paths — the same brief
-  file, the report file, and the review package — plus the global
+  file, the frozen report, and the frozen diff — plus the global
   constraints that bind the task.
+- After the review returns, run `bash scripts/review-snapshot --verify
+  MANIFEST`. Exit 4 means a frozen file or the live report changed after
+  the freeze: the reviewer judged other bytes, so treat the verdict as
+  stale, check the delta, and re-dispatch against a fresh freeze if it
+  matters.
 - The global-constraints block you hand the reviewer is its attention
   lens. Copy the binding requirements verbatim from the plan's Global
   Constraints section or the spec: exact values, exact formats, and the

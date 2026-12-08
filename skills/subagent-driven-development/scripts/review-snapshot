@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# Freeze one review's inputs: the diff package and a copy of the
+# implementer's report, plus a hash manifest the controller verifies after
+# the review.
+#
+# The implementer owns its report file and may still be appending to it when
+# a review is dispatched. Giving the reviewer a live path means it can read a
+# moving target, and the verdict no longer says which bytes it judged. The
+# reviewer reads the frozen copy instead; --verify re-hashes the frozen files
+# and the live report, so a report edited after the freeze is detected rather
+# than silently invalidating the verdict.
+#
+# For a scoped re-review, pass FIX_BASE (the head the previous review saw):
+# the diff then covers only the fix commits, never the already-reviewed task.
+#
+# Usage: review-snapshot PLAN_FILE BASE HEAD REPORT_FILE
+#        review-snapshot --verify MANIFEST
+# Exit: 0 ok, 2 bad arguments, 3 range already frozen, 4 inputs changed.
+set -euo pipefail
+
+hash_file() {
+  git hash-object --no-filters -- "$1"
+}
+
+verify() {
+  manifest=$1
+  [ -f "$manifest" ] || { echo "no such manifest: $manifest" >&2; exit 2; }
+  dir=$(CDPATH='' cd -- "$(dirname "$manifest")" && pwd -P)
+  rc=0
+  while IFS='|' read -r kind want path; do
+    case $kind in
+      sha256)
+        file="$dir/$path"
+        if [ ! -f "$file" ]; then
+          echo "CHANGED $path (missing)" >&2
+          rc=4
+        elif [ "$(hash_file "$file")" != "$want" ]; then
+          echo "CHANGED $path" >&2
+          rc=4
+        fi
+        ;;
+      source)
+        if [ ! -f "$path" ]; then
+          echo "CHANGED $path (missing)" >&2
+          rc=4
+        elif [ "$(hash_file "$path")" != "$want" ]; then
+          echo "CHANGED $path" >&2
+          rc=4
+        fi
+        ;;
+      '') ;;
+      *)
+        echo "bad manifest line: $kind" >&2
+        rc=4
+        ;;
+    esac
+  done < "$manifest"
+  if [ "$rc" -eq 0 ]; then
+    echo "verified $manifest"
+  fi
+  exit "$rc"
+}
+
+if [ $# -eq 2 ] && [ "$1" = "--verify" ]; then
+  verify "$2"
+fi
+
+if [ $# -ne 4 ]; then
+  echo "usage: review-snapshot PLAN_FILE BASE HEAD REPORT_FILE" >&2
+  echo "       review-snapshot --verify MANIFEST" >&2
+  exit 2
+fi
+
+plan=$1
+base=$2
+head=$3
+report=$4
+[ -f "$plan" ] || { echo "no such plan file: $plan" >&2; exit 2; }
+[ -f "$report" ] || { echo "no such report file: $report" >&2; exit 2; }
+git rev-parse --verify --quiet "$base" >/dev/null || { echo "bad BASE: $base" >&2; exit 2; }
+git rev-parse --verify --quiet "$head" >/dev/null || { echo "bad HEAD: $head" >&2; exit 2; }
+
+# Invoke via bash rather than direct exec: some extractors (Python zipfile)
+# strip Unix exec bits when unpacking marketplace packages (#2040).
+scripts=$(CDPATH='' cd -- "$(dirname "$0")" && pwd)
+dir=$("${BASH:-bash}" "$scripts/sdd-workspace" "$plan")
+range="$(git rev-parse --short "$base")..$(git rev-parse --short "$head")"
+diff="$dir/review-$range.diff"
+snapshot="$dir/review-$range.report.md"
+manifest="$dir/review-$range.sha256"
+
+# A frozen range is the record of what a reviewer judged; refreezing would
+# replace it under that reviewer. A fix round adds commits and so a new range.
+if [ -e "$manifest" ]; then
+  echo "range already frozen: $manifest" >&2
+  exit 3
+fi
+
+"${BASH:-bash}" "$scripts/review-package" "$plan" "$base" "$head" "$diff" >/dev/null
+
+report_abs=$(CDPATH='' cd -- "$(dirname "$report")" && pwd -P)/$(basename "$report")
+cp -- "$report" "$snapshot"
+chmod a-w "$snapshot"
+
+{
+  printf 'sha256|%s|%s\n' "$(hash_file "$snapshot")" "$(basename "$snapshot")"
+  printf 'sha256|%s|%s\n' "$(hash_file "$diff")" "$(basename "$diff")"
+  printf 'source|%s|%s\n' "$(hash_file "$report_abs")" "$report_abs"
+} > "$manifest"
+
+echo "froze $manifest: diff $diff report $snapshot"

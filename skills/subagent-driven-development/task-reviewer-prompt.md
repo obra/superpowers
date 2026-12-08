@@ -27,7 +27,7 @@ Subagent (general-purpose):
 
     ## What the Implementer Claims They Built
 
-    Read the implementer's report: [REPORT_FILE]
+    Read the implementer's report as frozen at dispatch: [REPORT_FILE]
 
     ## Diff Under Review
 
@@ -195,13 +195,13 @@ Subagent (general-purpose):
   the plan's Global Constraints section or the spec: exact values, formats,
   and stated relationships between components (not process rules — those
   are already in this template)
-- `[REPORT_FILE]` — REQUIRED: the file the implementer wrote its detailed
-  report to
+- `[REPORT_FILE]` — REQUIRED: the frozen report path
+  `bash scripts/review-snapshot PLAN_FILE BASE HEAD REPORT_FILE` printed —
+  never the implementer's live report file
 - `[BASE_SHA]` — commit before this task
 - `[HEAD_SHA]` — current commit
-- `[DIFF_FILE]` — REQUIRED: the path the controller wrote the review
-  package to (`bash scripts/review-package PLAN_FILE BASE HEAD` prints the unique
-  path it wrote; the package never enters the controller's context)
+- `[DIFF_FILE]` — REQUIRED: the frozen diff path `review-snapshot` printed
+  (the package never enters the controller's context)
 
 **Reviewer returns:** Spec Compliance verdict (✅/❌/⚠️), Strengths, Issues
 (Critical/Important/Minor), Task quality verdict
