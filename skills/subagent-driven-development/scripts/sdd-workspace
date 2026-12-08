@@ -12,9 +12,10 @@
 # vs docs/beta/plan.md), so each workspace records its owning plan's path in
 # a plan-path marker (repo-relative in-repo, absolute outside). A workspace
 # owned by a different plan is skipped and the slug disambiguated with the
-# plan's parent-directory name, then a counter up to 100. Claims run under a
-# mkdir lock at .superpowers/sdd/.lock holding the claimant's PID; a dead
-# holder's lock is reclaimed. A workspace with no marker
+# plan's parent-directory name, then a counter up to 100. Each candidate is
+# claimed lock-free by staging a populated .plan-path.<pid> file and atomically
+# linking it to plan-path (falling back to noclobber creation on filesystems
+# without hardlinks). A workspace with no marker
 # predates the marker scheme and is adopted for the current plan so in-flight
 # workspaces keep resolving — which means the first collision on such a
 # legacy workspace adopts instead of detecting; acceptable, marker-less
@@ -57,11 +58,6 @@ plan=$1
 slug=$(basename "$plan" .md)
 [ -n "$slug" ] && [ "$slug" != "." ] && [ "$slug" != ".." ] \
   || { echo "cannot derive a workspace name from: $plan" >&2; exit 2; }
-# .lock and .lock.* (any case) belong to the claim lock below, not a workspace.
-slug_lc=$(printf '%s' "$slug" | tr '[:upper:]' '[:lower:]')
-case "$slug_lc" in
-  .lock|.lock.*) slug="plan-${slug#.}" ;;
-esac
 
 # Physical path, spelled the way pwd -P spells the plan path below: on Git
 # Bash, rev-parse prints C:/Users/... while pwd prints /c/Users/..., and the
@@ -174,61 +170,52 @@ fi
 mkdir -p "$base" 2>/dev/null && [ -d "$base" ] && [ -w "$base" ] \
   || { echo "sdd-workspace: $base is not a writable directory" >&2; exit 2; }
 
-locked=0
-cleanup_lock() { [ "$locked" -eq 1 ] && rm -rf "$base/.lock"; }
-trap cleanup_lock EXIT
-
-tries=0
-empty_polls=0
-while ! mkdir "$base/.lock" 2>/dev/null; do
-  if [ -f "$base/.lock/pid" ]; then
-    lpid=$(cat "$base/.lock/pid" 2>/dev/null || true)
-    empty_polls=0
-    if [ -n "$lpid" ] && ! kill -0 "$lpid" 2>/dev/null; then
-      if mv "$base/.lock" "$base/.lock.stale.$$" 2>/dev/null; then
-        rm -rf "$base/.lock.stale.$$"
-        continue
-      fi
-    fi
-  else
-    empty_polls=$((empty_polls + 1))
-    if [ "$empty_polls" -ge 50 ] && mv "$base/.lock" "$base/.lock.stale.$$" 2>/dev/null; then
-      rm -rf "$base/.lock.stale.$$"
-      empty_polls=0
-      continue
-    fi
-  fi
-  tries=$((tries + 1))
-  [ "$tries" -lt 1000 ] || { echo "sdd-workspace: timed out waiting for $base/.lock" >&2; exit 2; }
-  sleep 0.02 2>/dev/null || sleep 1
-done
-locked=1
-{ printf '%s\n' "$$" > "$base/.lock/pid"; } 2>/dev/null || true
-
 # Create-only: a repo may commit its own .gitignore here (e.g. to version
 # progress.md ledgers); overwriting it would revert that on every run.
-[ -e "$base/.gitignore" ] || printf '*\n' > "$base/.gitignore"
+[ -e "$base/.gitignore" ] || (set -C; printf '*\n' > "$base/.gitignore") 2>/dev/null || true
+
+tmp_marker=""
+cleanup_marker() {
+  if [ -n "$tmp_marker" ]; then
+    rm -f -- "$tmp_marker"
+  fi
+}
+trap cleanup_marker EXIT
 
 # True when the workspace at $1 is (or becomes) this plan's: an existing
 # marker must name this plan; a missing marker means a new workspace or a
-# pre-marker legacy one, and either way the plan claims it by writing one.
+# pre-marker legacy one, and either way the plan claims it atomically by
+# staging a populated marker file and linking it into place.
 claim_candidate() {
   local cand=$1
-  if [ ! -e "$cand" ]; then
-    mkdir -p "$cand"
-    printf '%s\n' "$plan_id" > "$cand/plan-path"
+  if [ -e "$cand" ] && [ ! -d "$cand" ]; then
+    return 1
+  fi
+  mkdir -p "$cand" 2>/dev/null || return 1
+  if [ -f "$cand/plan-path" ]; then
+    [ "$(cat "$cand/plan-path")" = "$plan_id" ] && { dir=$cand; return 0; }
+    return 1
+  fi
+  tmp_marker="$cand/.plan-path.$$"
+  { printf '%s\n' "$plan_id" > "$tmp_marker"; } 2>/dev/null || { rm -f -- "$tmp_marker"; tmp_marker=""; return 1; }
+  if ln "$tmp_marker" "$cand/plan-path" 2>/dev/null; then
+    rm -f -- "$tmp_marker"
+    tmp_marker=""
     dir=$cand
     return 0
   fi
-  if [ -d "$cand" ]; then
-    if [ -f "$cand/plan-path" ]; then
-      [ "$(cat "$cand/plan-path")" = "$plan_id" ] && { dir=$cand; return 0; }
-    else
-      printf '%s\n' "$plan_id" > "$cand/plan-path"
-      dir=$cand
-      return 0
-    fi
+  rm -f -- "$tmp_marker"
+  tmp_marker=""
+  if [ -f "$cand/plan-path" ]; then
+    [ "$(cat "$cand/plan-path")" = "$plan_id" ] && { dir=$cand; return 0; }
+    return 1
   fi
+  # Fallback only if the filesystem forbids hardlinks (e.g. FAT32) and plan-path still does not exist:
+  if (set -C; printf '%s\n' "$plan_id" > "$cand/plan-path") 2>/dev/null; then
+    dir=$cand
+    return 0
+  fi
+  [ -f "$cand/plan-path" ] && [ "$(cat "$cand/plan-path")" = "$plan_id" ] && { dir=$cand; return 0; }
   return 1
 }
 

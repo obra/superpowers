@@ -510,8 +510,8 @@ PLAN
         echo "    first line: $(head -n 1 "$qonly_out")"
     fi
 
-    # Chunked plan: the header is labelled and ends at its --- rule, so Chunk 1's
-    # heading and intro stay out of a task that sits under Chunk 2
+    # Chunked plan: the header is labelled and stops before phase/chunk headings,
+    # even when --- rules appear both above and below ## Global Constraints (#2493)
     cat > "$repo/plan-chunked.md" <<'PLAN'
 # Chunked Plan
 
@@ -551,6 +551,67 @@ PLAN
     else
         fail "chunked plan: Task 3's brief has the labelled plan header and not Chunk 1"
         sed 's/^/      /' "$chunk_out" 2>/dev/null || true
+    fi
+
+    # --- Preamble keeps ## Global Constraints placed below a --- divider (#2493) ---
+    cat > "$repo/plan-rule-before-constraints.md" <<'PLAN'
+# Rule Before Constraints Plan
+
+**Goal:** Survive header horizontal rule
+
+---
+
+## Global Constraints
+
+- Never use external deps
+
+## Task 1: First
+
+FIRST-AFTER-RULE-BODY
+PLAN
+    cat > "$repo/plan-rule-constraints-chunked.md" <<'PLAN'
+# Rule Before Constraints Chunked Plan
+
+**Goal:** Survive two horizontal rules before chunks
+
+---
+
+## Global Constraints
+
+- Never use external deps
+
+---
+
+## Chunk 1: Storage
+
+Chunk 1 intro prose that applies only to storage.
+
+### Task 1: Store
+
+CHUNKED-STORE-BODY
+
+## Chunk 2: CLI
+
+### Task 2: Run
+
+CHUNKED-RUN-BODY
+PLAN
+    local rbc_out="$TEST_ROOT/rbc-t1.md" rcc_out="$TEST_ROOT/rcc-t2.md"
+    (cd "$repo" && "$SDD_SCRIPTS/task-brief" plan-rule-before-constraints.md 1 "$rbc_out" >/dev/null)
+    (cd "$repo" && "$SDD_SCRIPTS/task-brief" plan-rule-constraints-chunked.md 2 "$rcc_out" >/dev/null)
+    if grep -q '^## Global Constraints$' "$rbc_out" \
+        && grep -q '^- Never use external deps$' "$rbc_out" \
+        && grep -q 'FIRST-AFTER-RULE-BODY' "$rbc_out" \
+        && grep -q '^## Global Constraints$' "$rcc_out" \
+        && grep -q '^- Never use external deps$' "$rcc_out" \
+        && grep -q 'CHUNKED-RUN-BODY' "$rcc_out" \
+        && ! grep -q 'Chunk 1' "$rcc_out" \
+        && ! grep -q 'Chunk 1 intro' "$rcc_out"; then
+        pass "task-brief keeps ## Global Constraints after --- while excluding Chunk 1 from Task 2"
+    else
+        fail "task-brief keeps ## Global Constraints after --- while excluding Chunk 1 from Task 2"
+        echo "    rbc_out:"; sed 's/^/      /' "$rbc_out" 2>/dev/null || true
+        echo "    rcc_out:"; sed 's/^/      /' "$rcc_out" 2>/dev/null || true
     fi
 
     # --- Final-task boundary (#2406), nested fences, ~~~ fences, and CRLF ---
@@ -823,6 +884,51 @@ EOF
     else
         fail "task-brief rejects directory OUTFILE in both normal and cached paths without leaving temp files"
         echo "    rc_dir_norm: $rc_dir_norm, rc_dir_fb: $rc_dir_fb, contents: $(ls -A "$dir_out_target")"
+    fi
+
+    # Missing OUTFILE parent directory exits 2 with a clean diagnostic in both normal and cached paths
+    local missing_parent_out="$TEST_ROOT/no-such-parent/brief.md"
+    local rc_mp_norm=0 rc_mp_fb=0 err_mp_norm="" err_mp_fb=""
+    err_mp_norm="$(cd "$repo" && "$SDD_SCRIPTS/task-brief" plan-a.md 1 "$missing_parent_out" 2>&1 >/dev/null)" || rc_mp_norm=$?
+    err_mp_fb="$(cd "$repo" && bash "$fb_bin/task-brief" deleted-plan.md 1 "$missing_parent_out" 2>&1 >/dev/null)" || rc_mp_fb=$?
+    if [[ "$rc_mp_norm" -eq 2 && "$rc_mp_fb" -eq 2 \
+        && "$err_mp_norm" == *"task-brief: output directory does not exist: $TEST_ROOT/no-such-parent"* \
+        && "$err_mp_fb" == *"task-brief: output directory does not exist: $TEST_ROOT/no-such-parent"* \
+        && "$err_mp_norm" != *"mktemp"* && "$err_mp_fb" != *"mktemp"* ]]; then
+        pass "task-brief exits 2 with a clear message when OUTFILE parent directory does not exist"
+    else
+        fail "task-brief exits 2 with a clear message when OUTFILE parent directory does not exist"
+        echo "    rc_norm: $rc_mp_norm, err_norm: $err_mp_norm"
+        echo "    rc_fb:   $rc_mp_fb, err_fb:   $err_mp_fb"
+    fi
+
+    # Umask-respecting permissions on written briefs (0666 & ~umask instead of mktemp's 0600)
+    local perm_probe="$TEST_ROOT/perm-probe"
+    : > "$perm_probe"
+    chmod 0600 "$perm_probe" 2>/dev/null || true
+    if [[ "$(ls -ld "$perm_probe" | awk '{print substr($1,1,10)}')" != "-rw-------" ]]; then
+        echo "  [SKIP] task-brief umask permission check (filesystem does not track POSIX mode bits)"
+    else
+        local perm_out="$TEST_ROOT/umask-022-brief.md" perm_fb_out="$TEST_ROOT/umask-022-cached.md" perm_strict="$TEST_ROOT/umask-077-brief.md"
+        local perm_ws_brief="$repo/.superpowers/sdd/plan-a/task-1-brief.md"
+        rm -f "$perm_ws_brief"
+        (umask 022 && cd "$repo" && "$SDD_SCRIPTS/task-brief" plan-a.md 1 "$perm_out" >/dev/null)
+        (umask 022 && cd "$repo" && "$SDD_SCRIPTS/task-brief" plan-a.md 1 >/dev/null)
+        (umask 022 && cd "$repo" && bash "$fb_bin/task-brief" deleted-plan.md 1 "$perm_fb_out" >/dev/null 2>&1)
+        (umask 077 && cd "$repo" && "$SDD_SCRIPTS/task-brief" plan-a.md 1 "$perm_strict" >/dev/null)
+        local m_out m_ws m_fb m_strict
+        m_out="$(ls -ld "$perm_out" | awk '{print substr($1,1,10)}')"
+        m_ws="$(ls -ld "$perm_ws_brief" | awk '{print substr($1,1,10)}')"
+        m_fb="$(ls -ld "$perm_fb_out" | awk '{print substr($1,1,10)}')"
+        m_strict="$(ls -ld "$perm_strict" | awk '{print substr($1,1,10)}')"
+        if [[ -r "$perm_out" && -r "$perm_ws_brief" && -r "$perm_fb_out" \
+            && "$m_out" == "-rw-r--r--" && "$m_ws" == "-rw-r--r--" && "$m_fb" == "-rw-r--r--" \
+            && "$m_strict" == "-rw-------" ]]; then
+            pass "task-brief writes briefs with umask-respecting permissions (0644 under 022, 0600 under 077)"
+        else
+            fail "task-brief writes briefs with umask-respecting permissions (0644 under 022, 0600 under 077)"
+            echo "    022 explicit: $m_out, 022 default: $m_ws, 022 cached: $m_fb, 077: $m_strict"
+        fi
     fi
 
     # A FIFO OUTFILE is refused before anything is staged: renaming the brief
@@ -1297,9 +1403,11 @@ PLAN
         echo "    rc: $rc, elapsed: ${blocked_elapsed}s"
     fi
 
-    # --- Concurrent sdd-workspace claims (#2619) & stale-PID lock break ---
+    # --- Concurrent sdd-workspace claims (#2619) across 5 rounds of 60 processes ---
     local conc="$TEST_ROOT/concurrent"
     git init -q -b main "$conc"
+    conc="$(cd "$conc" && git rev-parse --show-toplevel)"
+    conc="$(physical_path "$conc")"
     mkdir -p "$conc/docs/a" "$conc/docs/b" "$conc/docs/same"
     printf '# A\n\n## Task 1: A\n\nA.\n' > "$conc/docs/a/plan.md"
     printf '# B\n\n## Task 1: B\n\nB.\n' > "$conc/docs/b/plan.md"
@@ -1307,36 +1415,45 @@ PLAN
     (cd "$conc" && git add -A && git "${git_id[@]}" commit -qm init)
 
     local conc_out="$TEST_ROOT/conc-out"
-    mkdir -p "$conc_out"
-    local i pids=()
-    for i in $(seq 1 20); do
-        (cd "$conc" && "$SDD_SCRIPTS/sdd-workspace" docs/a/plan.md > "$conc_out/a-$i") &
-        pids+=($!)
-        (cd "$conc" && "$SDD_SCRIPTS/sdd-workspace" docs/b/plan.md > "$conc_out/b-$i") &
-        pids+=($!)
-        (cd "$conc" && "$SDD_SCRIPTS/sdd-workspace" docs/same/unique.md > "$conc_out/same-$i") &
-        pids+=($!)
+    local round i p conc_rc=0 conc_ok=1
+    local uniq_a="" uniq_b="" uniq_same="" fail_round=0
+    for round in $(seq 1 5); do
+        rm -rf "$conc/.superpowers" "$conc_out"
+        mkdir -p "$conc_out"
+        local pids=()
+        for i in $(seq 1 20); do
+            (cd "$conc" && "$SDD_SCRIPTS/sdd-workspace" docs/a/plan.md > "$conc_out/a-$i") &
+            pids+=($!)
+            (cd "$conc" && "$SDD_SCRIPTS/sdd-workspace" docs/b/plan.md > "$conc_out/b-$i") &
+            pids+=($!)
+            (cd "$conc" && "$SDD_SCRIPTS/sdd-workspace" docs/same/unique.md > "$conc_out/same-$i") &
+            pids+=($!)
+        done
+        for p in "${pids[@]}"; do
+            wait "$p" || conc_rc=1
+        done
+        uniq_a="$(sort -u "$conc_out"/a-*)"
+        uniq_b="$(sort -u "$conc_out"/b-*)"
+        uniq_same="$(sort -u "$conc_out"/same-*)"
+        if [[ "$conc_rc" -ne 0 \
+            || "$(printf '%s\n' "$uniq_a" | wc -l | tr -d ' ')" -ne 1 \
+            || "$(printf '%s\n' "$uniq_b" | wc -l | tr -d ' ')" -ne 1 \
+            || "$(printf '%s\n' "$uniq_same" | wc -l | tr -d ' ')" -ne 1 \
+            || "$uniq_a" == "$uniq_b" \
+            || "$(cat "$uniq_a/plan-path" 2>/dev/null)" != "docs/a/plan.md" \
+            || "$(cat "$uniq_b/plan-path" 2>/dev/null)" != "docs/b/plan.md" \
+            || "$(cat "$uniq_same/plan-path" 2>/dev/null)" != "docs/same/unique.md" \
+            || -e "$conc/.superpowers/sdd/.lock" ]]; then
+            conc_ok=0
+            fail_round=$round
+            break
+        fi
     done
-    local conc_rc=0 p
-    for p in "${pids[@]}"; do
-        wait "$p" || conc_rc=1
-    done
-    local uniq_a uniq_b uniq_same
-    uniq_a="$(sort -u "$conc_out"/a-*)"
-    uniq_b="$(sort -u "$conc_out"/b-*)"
-    uniq_same="$(sort -u "$conc_out"/same-*)"
-    if [[ "$conc_rc" -eq 0 \
-        && "$(printf '%s\n' "$uniq_a" | wc -l | tr -d ' ')" -eq 1 \
-        && "$(printf '%s\n' "$uniq_b" | wc -l | tr -d ' ')" -eq 1 \
-        && "$(printf '%s\n' "$uniq_same" | wc -l | tr -d ' ')" -eq 1 \
-        && "$uniq_a" != "$uniq_b" \
-        && "$(cat "$uniq_a/plan-path" 2>/dev/null)" == "docs/a/plan.md" \
-        && "$(cat "$uniq_b/plan-path" 2>/dev/null)" == "docs/b/plan.md" \
-        && "$(cat "$uniq_same/plan-path" 2>/dev/null)" == "docs/same/unique.md" ]]; then
-        pass "20 concurrent colliding and identical sdd-workspace invocations converge cleanly"
+    if [[ "$conc_ok" -eq 1 ]]; then
+        pass "5 rounds of 60 concurrent colliding and identical sdd-workspace invocations converge cleanly"
     else
-        fail "20 concurrent colliding and identical sdd-workspace invocations converge cleanly"
-        echo "    rc: $conc_rc"
+        fail "5 rounds of 60 concurrent colliding and identical sdd-workspace invocations converge cleanly"
+        echo "    round: $fail_round, rc: $conc_rc"
         echo "    uniq_a: $uniq_a"
         echo "    uniq_b: $uniq_b"
         echo "    uniq_same: $uniq_same"
@@ -1355,16 +1472,19 @@ PLAN
         echo "    got: $after_backup_dir, want: $stale_dir"
     fi
 
-    # Stale .lock left by a dead PID is recovered automatically
-    mkdir -p "$conc/.superpowers/sdd/.lock"
-    printf '999999\n' > "$conc/.superpowers/sdd/.lock/pid"
-    local stale_lock_rc=0 stale_lock_dir=""
-    stale_lock_dir="$(cd "$conc" && "$SDD_SCRIPTS/sdd-workspace" stale.md 2>/dev/null)" || stale_lock_rc=$?
-    if [[ "$stale_lock_rc" -eq 0 && "$stale_lock_dir" == "$stale_dir" && ! -d "$conc/.superpowers/sdd/.lock" ]]; then
-        pass "sdd-workspace recovers stale .lock left by dead PID"
+    # Leftover stale .plan-path.999999 staging file inside an unclaimed candidate does not block claiming
+    printf '# Staged\n\n## Task 1: Staged\n\nStaged.\n' > "$conc/staged.md"
+    mkdir -p "$conc/.superpowers/sdd/staged"
+    printf 'aborted/staged.md\n' > "$conc/.superpowers/sdd/staged/.plan-path.999999"
+    local staged_claim_rc=0 staged_claim_dir=""
+    staged_claim_dir="$(cd "$conc" && "$SDD_SCRIPTS/sdd-workspace" staged.md 2>/dev/null)" || staged_claim_rc=$?
+    if [[ "$staged_claim_rc" -eq 0 \
+        && "$staged_claim_dir" == "$conc/.superpowers/sdd/staged" \
+        && "$(cat "$staged_claim_dir/plan-path" 2>/dev/null)" == "staged.md" ]]; then
+        pass "leftover stale .plan-path.<pid> staging file does not block claiming candidate"
     else
-        fail "sdd-workspace recovers stale .lock left by dead PID"
-        echo "    rc: $stale_lock_rc, dir: $stale_lock_dir"
+        fail "leftover stale .plan-path.<pid> staging file does not block claiming candidate"
+        echo "    rc: $staged_claim_rc, dir: $staged_claim_dir, marker: $(cat "$staged_claim_dir/plan-path" 2>/dev/null)"
     fi
 
     # Counter bound: disambiguation stops at 100 and exits 2
@@ -1504,7 +1624,15 @@ PLAN
         echo "    dir: $hidden_dir, rc: $rc, after: $hidden_after, tb_rc: $hidden_tb_rc, tb_out: $hidden_tb_out"
     fi
 
-    # --- Reserved control slugs (.lock.md, .LOCK.md) never collide with $base files ---
+    # --- Plan named .gitignore.md skips regular file $base/.gitignore without overwriting it ---
+    cat > "$repo/.gitignore.md" <<'PLAN'
+# Gitignore Plan
+
+### Task 1: Gitignore task
+
+GITIGNORE-PLAN-1
+PLAN
+    # Also ensure .lock.md is no longer rewritten to plan-lock now that .lock is gone
     cat > "$repo/.lock.md" <<'PLAN'
 # Lock Plan
 
@@ -1512,25 +1640,20 @@ PLAN
 
 LOCK-PLAN-1
 PLAN
-    cat > "$repo/.LOCK.md" <<'PLAN'
-# Upper Lock Plan
-
-### Task 1: Upper lock task
-
-UPPER-LOCK-PLAN-1
-PLAN
-    local lock_slug_dir="" upper_lock_dir=""
-    local lock_slug_rc=0 upper_lock_rc=0
+    local gi_slug_dir="" gi_slug_rc=0 lock_slug_dir="" lock_slug_rc=0
+    gi_slug_dir="$(cd "$repo" && "$SDD_SCRIPTS/sdd-workspace" .gitignore.md 2>/dev/null)" || gi_slug_rc=$?
     lock_slug_dir="$(cd "$repo" && "$SDD_SCRIPTS/sdd-workspace" .lock.md 2>/dev/null)" || lock_slug_rc=$?
-    upper_lock_dir="$(cd "$repo" && "$SDD_SCRIPTS/sdd-workspace" .LOCK.md 2>/dev/null)" || upper_lock_rc=$?
-    if [[ "$lock_slug_rc" -eq 0 && "$upper_lock_rc" -eq 0 \
-        && "$lock_slug_dir" == "$repo/.superpowers/sdd/plan-lock" \
+    if [[ "$gi_slug_rc" -eq 0 \
+        && "$gi_slug_dir" == "$repo/.superpowers/sdd/.gitignore-repo" \
+        && "$(cat "$gi_slug_dir/plan-path" 2>/dev/null)" == ".gitignore.md" \
+        && -f "$repo/.superpowers/sdd/.gitignore" \
         && "$(cat "$repo/.superpowers/sdd/.gitignore")" == "*" \
-        && -d "$upper_lock_dir" ]]; then
-        pass "plans named .lock.md and .LOCK.md reserve the lock name case-insensitively"
+        && "$lock_slug_rc" -eq 0 \
+        && "$lock_slug_dir" == "$repo/.superpowers/sdd/.lock" ]]; then
+        pass "plan named .gitignore.md skips .superpowers/sdd/.gitignore and disambiguates cleanly"
     else
-        fail "plans named .lock.md and .LOCK.md reserve the lock name case-insensitively"
-        echo "    lock_rc: $lock_slug_rc ($lock_slug_dir), upper_rc: $upper_lock_rc ($upper_lock_dir)"
+        fail "plan named .gitignore.md skips .superpowers/sdd/.gitignore and disambiguates cleanly"
+        echo "    gi_rc: $gi_slug_rc ($gi_slug_dir), lock_rc: $lock_slug_rc ($lock_slug_dir), gitignore: $(cat "$repo/.superpowers/sdd/.gitignore" 2>/dev/null)"
     fi
 
     # --- review-package rejects non-commit objects (#2620) and includes commit bodies (#2298) ---
