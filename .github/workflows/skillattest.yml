@@ -1,0 +1,39 @@
+# SkillAttest: security-scan and certify the agent skills in this repository.
+#
+# What it does: scans every skill for prompt injection, leaked secrets,
+# dangerous shell commands and similar problems, then issues a certificate
+# signed with this repository's own GitHub identity (Sigstore keyless).
+# No secrets or keys are needed. It only reads the checkout; nothing is
+# uploaded except the certificate to the public Sigstore transparency log.
+#
+# Anyone can verify the certificate with:
+#   pip install skillattest
+#   skillattest verify <skill-folder> --github-repo obra/superpowers
+#
+# Docs: https://saqibmehdi123.github.io/SkillAttest/
+name: SkillAttest
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  certify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # keyless signing with this repository's identity; no secrets
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: SaqibMehdi123/SkillAttest@5890313c35018256a2cbc8d368b1accaa0ece741  # v0.5.1
+        with:
+          path: .
+          fail-on: high
+          upload-sarif: 'false'
