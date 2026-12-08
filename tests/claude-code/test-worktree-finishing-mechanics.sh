@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Runs the git snippets the worktree skills give an agent, in throwaway
+# Runs the shell snippets the worktree skills give an agent, in throwaway
 # repositories. Each case extracts its snippet from the skill's fenced block,
-# so it tests the commands an agent copies, not a retyped version of them.
+# so it tests the exact commands an agent copies, with no post-filtering.
 # To add a case, write a function that reports through pass and fail, and
 # call it with run_case.
 set -euo pipefail
@@ -29,7 +29,7 @@ fail() {
 }
 
 # Print the body of the first bash fence after the first line of FILE that
-# starts with MARKER (a heading, or a paragraph's bold lead-in). Print nothing
+# starts with MARKER (a heading, or a paragraph's lead-in). Print nothing
 # if the marker is missing or a heading comes before the fence.
 skill_fence() {
     local file="$1"
@@ -68,11 +68,13 @@ run_case() {
     "$name"
 }
 
-# #2515: the check covers only the directory that Directory Selection chose,
-# and its trailing slash lets a directory-only pattern such as `.worktrees/`
-# match before the directory exists.
+# #2515: Safety Verification checks only the project-local directory selected
+# above, with a trailing slash so directory-only patterns such as `.worktrees/`
+# match before the directory exists on disk. Paths outside the repository exit
+# 128 (not 1), which is why Safety Verification skips external paths and keys
+# .gitignore edits on exit 1.
 ignore_check_uses_selected_dir() {
-    local check repo rc
+    local check repo outside out rc
     check="$(skill_fence "$USING_SKILL" '#### Safety Verification (project-local directories only)')"
     if [[ -z "$check" ]]; then
         fail "no bash fence under Safety Verification"
@@ -86,52 +88,37 @@ ignore_check_uses_selected_dir() {
     mkdir "$repo/.worktrees" "$repo/worktrees"
     printf 'worktrees/\n' >"$repo/.gitignore"
     rc=0
-    (cd "$repo" && LOCATION=.worktrees bash -c "$check") || rc=$?
-    if [[ "$rc" -ne 0 ]]; then
-        pass "only worktrees/ is ignored: the check on .worktrees fails"
+    out="$(cd "$repo" && bash -c "${check//"<project-local-worktree-dir>"/.worktrees}" 2>&1)" || rc=$?
+    if [[ "$rc" -eq 1 && -z "$out" ]]; then
+        pass "only worktrees/ is ignored: checking .worktrees exits 1"
     else
-        fail "only worktrees/ is ignored: the check on .worktrees fails (it exited 0)"
+        fail "only worktrees/ is ignored: checking .worktrees exits 1 (got exit $rc, out '$out')"
     fi
 
     repo="$CASE_DIR/selected-dir-not-created"
     git init -q -b main "$repo"
+    git -C "$repo" config core.excludesFile /dev/null
     printf '.worktrees/\n' >"$repo/.gitignore"
     rc=0
-    (cd "$repo" && LOCATION=.worktrees bash -c "$check") || rc=$?
-    if [[ "$rc" -eq 0 ]]; then
-        pass ".worktrees/ is ignored and not created yet: the check passes"
+    out="$(cd "$repo" && bash -c "${check//"<project-local-worktree-dir>"/.worktrees}" 2>&1)" || rc=$?
+    if [[ "$rc" -eq 0 && -z "$out" ]]; then
+        pass ".worktrees/ is ignored and not created yet: checking .worktrees exits 0"
     else
-        fail ".worktrees/ is ignored and not created yet: the check passes (it exited $rc)"
-    fi
-}
-
-# A shell variable set in one tool call is gone in the next, so an agent can
-# run the check with LOCATION unset. Unguarded, it then checks `/` and exits
-# 128 even where .worktrees/ is ignored, which an agent can read as "not
-# ignored". The check must stop with a message that says to set LOCATION.
-ignore_check_needs_location() {
-    local check repo err rc
-    check="$(skill_fence "$USING_SKILL" '#### Safety Verification (project-local directories only)')"
-    if [[ -z "$check" ]]; then
-        fail "no bash fence under Safety Verification"
-        return
+        fail ".worktrees/ is ignored and not created yet: checking .worktrees exits 0 (got exit $rc, out '$out')"
     fi
 
-    repo="$CASE_DIR/repo"
-    git init -q -b main "$repo"
-    printf '.worktrees/\n' >"$repo/.gitignore"
+    outside="$CASE_DIR/outside-worktrees"
     rc=0
-    err="$(cd "$repo" && env -u LOCATION bash -c "$check" 2>&1 >/dev/null)" || rc=$?
-    if [[ "$rc" -ne 0 && "$err" == *"set LOCATION to the directory you selected above"* ]]; then
-        pass "LOCATION unset: the check fails and says to set LOCATION"
+    out="$(cd "$repo" && bash -c "${check//"<project-local-worktree-dir>"/$outside}" 2>&1)" || rc=$?
+    if [[ "$rc" -eq 128 ]]; then
+        pass "path outside the repository: git check-ignore exits 128, not 1"
     else
-        fail "LOCATION unset: the check fails and says to set LOCATION (exit $rc)"
-        echo "    got: $err"
+        fail "path outside the repository: git check-ignore exits 128, not 1 (got exit $rc, out '$out')"
     fi
 }
 
 # Run the Step 1a base check in WORKTREE, with <START_HEAD> replaced by START.
-base_check_output() {
+run_base_check() {
     local check="$1"
     local worktree="$2"
     local start="$3"
@@ -139,11 +126,11 @@ base_check_output() {
 }
 
 # #2245: a native tool may create the worktree from origin's default branch.
-# The Step 1a check, run in the new worktree, tells apart the four states the
-# skill's bullets act on. <START_HEAD> and <START_BRANCH> are the values the
-# Step 0 snippet printed in the checkout the work started from.
+# Running the Step 1a fence in the new worktree leaves an equal or ahead
+# worktree alone, fast-forwards a behind worktree to <START_HEAD>, and prints
+# DIVERGED: without resetting when HEAD and <START_HEAD> diverged.
 base_check_states() {
-    local step0 check seed origin user a b c step0_out start_a start_b branch out
+    local step0 check seed origin user a b c step0_out start_a start_b branch out rc
     step0="$(skill_fence "$USING_SKILL" '## Step 0: Detect Existing Isolation')"
     check="$(skill_fence "$USING_SKILL" '**Verify the base commit before Step 2.**')"
     if [[ -z "$check" ]]; then
@@ -186,42 +173,39 @@ base_check_states() {
     git -C "$user" worktree add -q -b ahead "$CASE_DIR/wt-ahead" "$c"
     git -C "$user" worktree add -q -b diverged "$CASE_DIR/wt-diverged" "$c"
 
-    out="$(base_check_output "$check" "$CASE_DIR/wt-at" "$start_a")"
-    if has_line "$out" start-ahead && has_line "$out" worktree-ahead; then
-        pass "at the start commit: prints both start-ahead and worktree-ahead"
+    rc=0
+    out="$(run_base_check "$check" "$CASE_DIR/wt-at" "$start_a" 2>&1)" || rc=$?
+    if [[ "$rc" -eq 0 && -z "$out" && "$(git -C "$CASE_DIR/wt-at" rev-parse HEAD)" == "$a" ]]; then
+        pass "at the start commit: exits 0, prints nothing, HEAD stays at A"
     else
-        fail "at the start commit: prints both start-ahead and worktree-ahead"
+        fail "at the start commit: exits 0, prints nothing, HEAD stays at A (exit $rc)"
         echo "    got: $out"
     fi
 
-    out="$(base_check_output "$check" "$CASE_DIR/wt-behind" "$start_b")"
-    if has_line "$out" start-ahead && ! has_line "$out" worktree-ahead; then
-        pass "behind the start commit: prints start-ahead only"
+    rc=0
+    out="$(run_base_check "$check" "$CASE_DIR/wt-behind" "$start_b" 2>&1)" || rc=$?
+    if [[ "$rc" -eq 0 && "$(git -C "$CASE_DIR/wt-behind" rev-parse HEAD)" == "$b" ]]; then
+        pass "behind the start commit: fast-forwards HEAD to B"
     else
-        fail "behind the start commit: prints start-ahead only"
-        echo "    got: $out"
-    fi
-    if git -C "$CASE_DIR/wt-behind" merge -q --ff-only "$start_b" &&
-        [[ "$(git -C "$CASE_DIR/wt-behind" rev-parse HEAD)" == "$b" ]]; then
-        pass "behind the start commit: git merge --ff-only <START_HEAD> brings it to the start commit"
-    else
-        fail "behind the start commit: git merge --ff-only <START_HEAD> brings it to the start commit"
-    fi
-
-    out="$(base_check_output "$check" "$CASE_DIR/wt-ahead" "$start_a")"
-    if ! has_line "$out" start-ahead && has_line "$out" worktree-ahead &&
-        [[ "${out##*$'\n'}" == "origin/$branch" ]]; then
-        pass "ahead of the start commit: prints worktree-ahead only, and origin/<START_BRANCH> last"
-    else
-        fail "ahead of the start commit: prints worktree-ahead only, and origin/<START_BRANCH> last"
+        fail "behind the start commit: fast-forwards HEAD to B (exit $rc)"
         echo "    got: $out"
     fi
 
-    out="$(base_check_output "$check" "$CASE_DIR/wt-diverged" "$start_b")"
-    if ! has_line "$out" start-ahead && ! has_line "$out" worktree-ahead; then
-        pass "diverged from the start commit: prints neither marker"
+    rc=0
+    out="$(run_base_check "$check" "$CASE_DIR/wt-ahead" "$start_a" 2>&1)" || rc=$?
+    if [[ "$rc" -eq 0 && -z "$out" && "$(git -C "$CASE_DIR/wt-ahead" rev-parse HEAD)" == "$c" ]]; then
+        pass "ahead of the start commit: exits 0, prints nothing, HEAD stays at C"
     else
-        fail "diverged from the start commit: prints neither marker"
+        fail "ahead of the start commit: exits 0, prints nothing, HEAD stays at C (exit $rc)"
+        echo "    got: $out"
+    fi
+
+    rc=0
+    out="$(run_base_check "$check" "$CASE_DIR/wt-diverged" "$start_b" 2>&1)" || rc=$?
+    if [[ "$rc" -eq 0 && "$out" == DIVERGED:* && "$(git -C "$CASE_DIR/wt-diverged" rev-parse HEAD)" == "$c" ]]; then
+        pass "diverged from the start commit: exits 0, prints DIVERGED:, leaves HEAD at C"
+    else
+        fail "diverged from the start commit: exits 0, prints DIVERGED:, leaves HEAD at C (exit $rc)"
         echo "    got: $out"
     fi
 }
@@ -314,13 +298,11 @@ poetry_install_only_for_poetry_projects() {
     fi
 }
 
-# The two Step 2 listings in finishing-a-development-branch, by the line that
-# leads into each: untracked and changed files, then ignored files.
-UNTRACKED_LISTING='If `GIT_DIR != GIT_COMMON`, list files that exist only in this worktree:'
-IGNORED_LISTING='That listing leaves out ignored files'
-# What the skill leaves out of the ignored listing: Superpowers' own
-# bookkeeping files, and dependency and build caches, each shown as one entry.
-IGNORED_LEFT_OUT='^\.superpowers/sdd/\.gitignore$|^\.superpowers/brainstorm/\.last-(port|token)$|(^|/)(node_modules|\.venv|target|dist|build|__pycache__)/$'
+# The two Step 2 checks in finishing-a-development-branch, by the line that
+# leads into each: untracked/modified files, then surviving .superpowers/
+# workspace and brainstorm directories.
+UNTRACKED_CHECK='If `GIT_DIR != GIT_COMMON`, list files that exist only in this worktree:'
+SUPERPOWERS_CHECK="Superpowers' own plan workspaces and persisted brainstorm sessions ignore"
 # The section whose first bash fence is the plain `git worktree remove` block.
 CLEANUP_HEADING='## Step 6: Cleanup Workspace'
 
@@ -338,172 +320,151 @@ finishing_fixture() {
     git -C "$repo" worktree add -q -b feat "$repo/.worktrees/feat"
 }
 
-# Run both Step 2 listings in the worktree WT and print the files they name,
-# one per line, read the way the skill says: every path the first listing
-# prints; from the ignored listing, each `!!` entry outside .superpowers/ and
-# each path its second command prints, less IGNORED_LEFT_OUT.
-step2_listed_files() {
+# Populate WT with routine ignored caches, local env files, and the bookkeeping
+# files left behind after a completed SDD and brainstorm run.
+add_completed_run_ignored_files() {
     local wt="$1"
-    local untracked ignored
-    untracked="$(skill_fence "$FINISHING_SKILL" "$UNTRACKED_LISTING")"
-    ignored="$(skill_fence "$FINISHING_SKILL" "$IGNORED_LISTING")"
-    (cd "$wt" && bash -c "$untracked") | sed -n 's/^.. //p'
-    (cd "$wt" && bash -c "$ignored") | awk '
-        /^!! \.superpowers\// { next }
-        /^!! / { print substr($0, 4); next }
-        /^\.superpowers\// { print }
-    ' | { grep -v -E "$IGNORED_LEFT_OUT" || true; }
-}
-
-# Pass for each PATH that is a line of LISTED, fail for each that is not.
-# LABEL names the fixture.
-check_listed() {
-    local label="$1"
-    local listed="$2"
-    local path
-    shift 2
-    for path in "$@"; do
-        if has_line "$listed" "$path"; then
-            pass "$label: lists $path"
-        else
-            fail "$label: lists $path"
-            echo "    got: $(printf '%s' "$listed" | tr '\n' ' ')"
-        fi
-    done
-}
-
-# Pass for each NAME that no line of LISTED contains, fail for each that one
-# does. LABEL names the fixture.
-check_left_out() {
-    local label="$1"
-    local listed="$2"
-    local name
-    shift 2
-    for name in "$@"; do
-        if [[ "$listed" != *"$name"* ]]; then
-            pass "$label: leaves out $name"
-        else
-            fail "$label: leaves out $name"
-            echo "    got: $(printf '%s' "$listed" | tr '\n' ' ')"
-        fi
-    done
-}
-
-# Put in the worktree WT: untracked NOTES.md and build/out.txt, ignored
-# .env.local and node_modules/x, a plan workspace, and the .gitignore that
-# sdd-workspace writes beside it.
-add_step2_files() {
-    local wt="$1"
-    mkdir -p "$wt/node_modules" "$wt/build" "$wt/.superpowers/sdd/plan-a"
-    printf 'notes\n' >"$wt/NOTES.md"
-    printf 'SECRET=1\n' >"$wt/.env.local"
+    mkdir -p \
+        "$wt/.pytest_cache" \
+        "$wt/.next" \
+        "$wt/node_modules" \
+        "$wt/.superpowers/sdd" \
+        "$wt/.superpowers/brainstorm"
+    printf 'store\n' >"$wt/.DS_Store"
+    printf 'cache\n' >"$wt/.pytest_cache/v"
+    printf 'next\n' >"$wt/.next/cache"
+    printf 'log\n' >"$wt/app.log"
     printf 'dependency\n' >"$wt/node_modules/x"
-    printf 'output\n' >"$wt/build/out.txt"
-    printf '# SDD ledger\n' >"$wt/.superpowers/sdd/plan-a/progress.md"
+    printf 'SECRET=1\n' >"$wt/.env.local"
     printf '*\n' >"$wt/.superpowers/sdd/.gitignore"
-}
-
-# #2207: `git status` without --ignored does not show ignored files, which
-# also exist only in the worktree. Together the two Step 2 listings name each
-# file the human partner has to decide about, including an unfinished plan's
-# workspace, and leave out caches and Superpowers' own bookkeeping. A root
-# .gitignore that ignores .superpowers/ makes `git status` show it as one
-# entry; the second command names the files inside it. A user's
-# status.showUntrackedFiles=no must not stop the ignored listing.
-listing_shows_ignored_and_untracked() {
-    local marker repo wt listed label
-    for marker in "$UNTRACKED_LISTING" "$IGNORED_LISTING"; do
-        if [[ -z "$(skill_fence "$FINISHING_SKILL" "$marker")" ]]; then
-            fail "no bash fence after \"$marker\""
-        fi
-    done
-
-    label="sdd workspace ignores itself"
-    repo="$CASE_DIR/sdd-ignores-itself"
-    finishing_fixture "$repo" $'.env.local\nnode_modules/\n.worktrees/\n'
-    wt="$repo/.worktrees/feat"
-    add_step2_files "$wt"
-    if ! listed="$(step2_listed_files "$wt")"; then
-        fail "$label: the Step 2 listings run"
-        return
-    fi
-    check_listed "$label" "$listed" \
-        NOTES.md .env.local build/out.txt .superpowers/sdd/plan-a/progress.md
-    check_left_out "$label" "$listed" node_modules .superpowers/sdd/.gitignore
-
-    label=".superpowers/ ignored at the root"
-    repo="$CASE_DIR/superpowers-ignored-at-root"
-    finishing_fixture "$repo" $'.env.local\nnode_modules/\n.worktrees/\n.superpowers/\n'
-    wt="$repo/.worktrees/feat"
-    add_step2_files "$wt"
-    mkdir -p "$wt/.superpowers/brainstorm/1-2/content"
     printf '52341\n' >"$wt/.superpowers/brainstorm/.last-port"
     printf 'token\n' >"$wt/.superpowers/brainstorm/.last-token"
-    printf '<p>mockup</p>\n' >"$wt/.superpowers/brainstorm/1-2/content/mockup.html"
-    if ! listed="$(step2_listed_files "$wt")"; then
-        fail "$label: the Step 2 listings run"
-        return
-    fi
-    check_listed "$label" "$listed" \
-        NOTES.md .env.local build/out.txt .superpowers/sdd/plan-a/progress.md \
-        .superpowers/brainstorm/1-2/content/mockup.html
-    check_left_out "$label" "$listed" node_modules .superpowers/sdd/.gitignore \
-        .superpowers/brainstorm/.last-port .superpowers/brainstorm/.last-token
-
-    label="status.showUntrackedFiles=no"
-    repo="$CASE_DIR/untracked-files-hidden"
-    finishing_fixture "$repo" $'.env.local\nnode_modules/\n.worktrees/\n'
-    git -C "$repo" config status.showUntrackedFiles no
-    wt="$repo/.worktrees/feat"
-    add_step2_files "$wt"
-    if ! listed="$(step2_listed_files "$wt")"; then
-        fail "$label: the Step 2 listings run"
-        return
-    fi
-    check_listed "$label" "$listed" \
-        NOTES.md .env.local build/out.txt .superpowers/sdd/plan-a/progress.md
-    check_left_out "$label" "$listed" node_modules .superpowers/sdd/.gitignore
 }
 
-# #2207: once the human partner's choice has dealt with the untracked files,
-# an ignored .env.local can remain. The listings still name it, and plain
-# `git worktree remove` deletes it without refusing, which is why Step 6
-# removes the worktree only once the listings name nothing. The removal is
-# asserted so that a change in git's behavior is noticed.
-removal_waits_for_ignored_files() {
-    local remove repo wt listed out rc
+# #2207: Step 2 runs two raw checks with no prose filtering. On a completed run
+# full of ignored caches (.DS_Store, .pytest_cache, .next, *.log, node_modules,
+# .env.local) and Superpowers bookkeeping (.gitignore, .last-port, .last-token),
+# both fences print nothing. When untracked files or surviving .superpowers/sdd/*
+# or .superpowers/brainstorm/* directories exist, the two fences print them
+# directly — even under a root .gitignore for .superpowers/ and
+# status.showUntrackedFiles=no.
+step2_checks_untracked_and_superpowers_dirs() {
+    local untracked superpowers repo wt out_u out_sp ignores
+    untracked="$(skill_fence "$FINISHING_SKILL" "$UNTRACKED_CHECK")"
+    superpowers="$(skill_fence "$FINISHING_SKILL" "$SUPERPOWERS_CHECK")"
+    if [[ -z "$untracked" ]]; then
+        fail "no bash fence after \"$UNTRACKED_CHECK\""
+        return
+    fi
+    if [[ -z "$superpowers" ]]; then
+        fail "no bash fence after \"$SUPERPOWERS_CHECK\""
+        return
+    fi
+
+    ignores=$'.DS_Store\n.pytest_cache/\n.next/\n*.log\nnode_modules/\n.env.local\n.superpowers/\n.worktrees/\n'
+
+    repo="$CASE_DIR/completed-run"
+    finishing_fixture "$repo" "$ignores"
+    wt="$repo/.worktrees/feat"
+    add_completed_run_ignored_files "$wt"
+    out_u="$(cd "$wt" && bash -c "$untracked")"
+    out_sp="$(cd "$wt" && bash -c "$superpowers")"
+    if [[ -z "$out_u" && -z "$out_sp" ]]; then
+        pass "completed SDD + brainstorm run with ignored caches: both Step 2 fences output nothing"
+    else
+        fail "completed SDD + brainstorm run with ignored caches: both Step 2 fences output nothing"
+        echo "    first fence: '$out_u'"
+        echo "    second fence: '$out_sp'"
+    fi
+
+    repo="$CASE_DIR/surviving-work"
+    finishing_fixture "$repo" "$ignores"
+    git -C "$repo" config status.showUntrackedFiles no
+    wt="$repo/.worktrees/feat"
+    add_completed_run_ignored_files "$wt"
+    mkdir -p \
+        "$wt/build" \
+        "$wt/.superpowers/sdd/plan-a" \
+        "$wt/.superpowers/brainstorm/1-2/content"
+    printf 'notes\n' >"$wt/NOTES.md"
+    printf 'output\n' >"$wt/build/out.txt"
+    printf '# SDD ledger\n' >"$wt/.superpowers/sdd/plan-a/progress.md"
+    printf '<p>mockup</p>\n' >"$wt/.superpowers/brainstorm/1-2/content/mockup.html"
+
+    out_u="$(cd "$wt" && bash -c "$untracked")"
+    if has_line "$out_u" "?? NOTES.md" &&
+        has_line "$out_u" "?? build/out.txt" &&
+        [[ "$(printf '%s\n' "$out_u" | wc -l | tr -d ' ')" == "2" ]]; then
+        pass "first Step 2 fence lists NOTES.md and build/out.txt even with status.showUntrackedFiles=no"
+    else
+        fail "first Step 2 fence lists NOTES.md and build/out.txt even with status.showUntrackedFiles=no"
+        echo "    got: '$out_u'"
+    fi
+
+    out_sp="$(cd "$wt" && bash -c "$superpowers")"
+    if has_line "$out_sp" ".superpowers/sdd/plan-a" &&
+        has_line "$out_sp" ".superpowers/brainstorm/1-2" &&
+        [[ "$out_sp" != *".gitignore"* && "$out_sp" != *".last-port"* && "$out_sp" != *".last-token"* ]] &&
+        [[ "$(printf '%s\n' "$out_sp" | wc -l | tr -d ' ')" == "2" ]]; then
+        pass "second Step 2 fence prints .superpowers/sdd/plan-a and .superpowers/brainstorm/1-2 and no bookkeeping files"
+    else
+        fail "second Step 2 fence prints .superpowers/sdd/plan-a and .superpowers/brainstorm/1-2 and no bookkeeping files"
+        echo "    got: '$out_sp'"
+    fi
+
+    repo="$CASE_DIR/only-brainstorm-dir"
+    finishing_fixture "$repo" $'.superpowers/\n.worktrees/\n'
+    wt="$repo/.worktrees/feat"
+    mkdir -p "$wt/.superpowers/brainstorm/1-2/content"
+    printf '<p>mockup</p>\n' >"$wt/.superpowers/brainstorm/1-2/content/mockup.html"
+    out_sp="$(cd "$wt" && bash -c "$superpowers")"
+    if [[ "$out_sp" == ".superpowers/brainstorm/1-2" ]]; then
+        pass "when .superpowers/sdd does not exist, second Step 2 fence still prints .superpowers/brainstorm/1-2"
+    else
+        fail "when .superpowers/sdd does not exist, second Step 2 fence still prints .superpowers/brainstorm/1-2"
+        echo "    got: '$out_sp'"
+    fi
+}
+
+# #2207: once untracked files are committed, a surviving self-ignored
+# .superpowers/sdd/plan-a workspace is invisible to `git status --porcelain
+# -uall`, and plain `git worktree remove` deletes it with exit 0 — which is why
+# Step 6 runs removal only when both Step 2 checks print nothing.
+removal_deletes_superpowers_without_gate() {
+    local untracked superpowers remove repo wt out_u out_sp out rc
+    untracked="$(skill_fence "$FINISHING_SKILL" "$UNTRACKED_CHECK")"
+    superpowers="$(skill_fence "$FINISHING_SKILL" "$SUPERPOWERS_CHECK")"
     remove="$(skill_fence "$FINISHING_SKILL" "$CLEANUP_HEADING")"
-    if [[ -z "$remove" ]]; then
-        fail "no bash fence under $CLEANUP_HEADING"
+    if [[ -z "$untracked" || -z "$superpowers" || -z "$remove" ]]; then
+        fail "missing Step 2 or Step 6 bash fence in finishing-a-development-branch"
         return
     fi
 
     repo="$CASE_DIR/repo"
-    finishing_fixture "$repo" $'.env.local\n.worktrees/\n'
+    finishing_fixture "$repo" $'.worktrees/\n'
     wt="$repo/.worktrees/feat"
+    mkdir -p "$wt/.superpowers/sdd/plan-a"
+    printf '*\n' >"$wt/.superpowers/sdd/.gitignore"
+    printf '# SDD ledger\n' >"$wt/.superpowers/sdd/plan-a/progress.md"
     printf 'notes\n' >"$wt/NOTES.md"
-    printf 'SECRET=1\n' >"$wt/.env.local"
     git -C "$wt" add NOTES.md
     fixture_commit "$wt" "add notes"
-    if ! listed="$(step2_listed_files "$wt")"; then
-        fail "the Step 2 listings run"
-        return
-    fi
-    if has_line "$listed" .env.local && ! has_line "$listed" NOTES.md; then
-        pass "with NOTES.md committed, the listings still name .env.local"
+
+    out_u="$(cd "$wt" && bash -c "$untracked")"
+    out_sp="$(cd "$wt" && bash -c "$superpowers")"
+    if [[ -z "$out_u" && "$out_sp" == ".superpowers/sdd/plan-a" ]]; then
+        pass "git status omits the self-ignored plan workspace, and the second Step 2 check catches it"
     else
-        fail "with NOTES.md committed, the listings still name .env.local"
-        echo "    got: $(printf '%s' "$listed" | tr '\n' ' ')"
+        fail "git status omits the self-ignored plan workspace, and the second Step 2 check catches it"
+        echo "    first fence: '$out_u', second fence: '$out_sp'"
     fi
 
-    # -e stops the block at its first failing command, so its exit status is
-    # that of git worktree remove.
     rc=0
     out="$(cd "$repo" && WORKTREE_PATH="$wt" bash -e -c "$remove" 2>&1)" || rc=$?
-    if [[ "$rc" -eq 0 && -z "$out" && ! -e "$wt/.env.local" ]]; then
-        pass "plain git worktree remove exits 0 and deletes the ignored .env.local"
+    if [[ "$rc" -eq 0 && -z "$out" && ! -e "$wt/.superpowers/sdd/plan-a/progress.md" ]]; then
+        pass "plain git worktree remove exits 0 and deletes .superpowers/ without refusing"
     else
-        fail "plain git worktree remove exits 0 and deletes the ignored .env.local (exit $rc)"
+        fail "plain git worktree remove exits 0 and deletes .superpowers/ without refusing (exit $rc)"
         echo "    got: $out"
     fi
 }
@@ -536,12 +497,11 @@ removal_refuses_untracked() {
 echo "=== Test: worktree and finishing mechanics ==="
 
 run_case ignore_check_uses_selected_dir
-run_case ignore_check_needs_location
 run_case base_check_states
 run_case creation_snippet_keeps_path_under_zsh
 run_case poetry_install_only_for_poetry_projects
-run_case listing_shows_ignored_and_untracked
-run_case removal_waits_for_ignored_files
+run_case step2_checks_untracked_and_superpowers_dirs
+run_case removal_deletes_superpowers_without_gate
 run_case removal_refuses_untracked
 
 echo ""

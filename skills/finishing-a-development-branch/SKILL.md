@@ -60,24 +60,19 @@ If it prints anything, the worktree cannot be cleaned up until your human
 partner decides what happens to those files (see Step 6). Tests and the
 chosen integration can still go ahead.
 
-That listing leaves out ignored files, which exist only in this worktree
-too, and Step 6's `git worktree remove` deletes them without refusing.
-From the top of the worktree, list them as well:
+Superpowers' own plan workspaces and persisted brainstorm sessions ignore
+themselves, so `git status` omits them and Step 6's `git worktree remove`
+deletes them without refusing. From the top of the worktree, check for
+surviving directories there too:
 
 ```bash
-git status --porcelain --ignored=matching -unormal
-git ls-files --others --ignored --exclude-standard -- .superpowers
+find .superpowers/sdd .superpowers/brainstorm -mindepth 1 -maxdepth 1 -type d 2>/dev/null || true
 ```
 
-Each `!!` entry counts as a listed file. Under `.superpowers/`, go by the
-second command instead: it names each ignored file there; the first can
-show the whole directory as one entry. Of these, leave out only
-`.superpowers/sdd/.gitignore`, `.superpowers/brainstorm/.last-port`,
-`.superpowers/brainstorm/.last-token`, and dependency and build caches
-such as `node_modules/`, `.venv/`, `target/`, `dist/`, `build/` and
-`__pycache__/`. When unsure whether an entry is a cache, keep it listed.
-A plan workspace still present in `.superpowers/sdd/` stays listed: it is
-an unfinished run.
+Each printed directory (an unfinished or sibling plan workspace, or a
+persisted `--project-dir` brainstorm session) counts alongside the
+`git status` listing above and stops cleanup until your human partner
+decides (see Step 6).
 
 This determines which menu to show and how cleanup works:
 
@@ -218,9 +213,11 @@ Step 2, from before that directory change.
 **If `WORKTREE_PATH` is under `.worktrees/` or `worktrees/`, or under the worktree directory your instructions declare:** Superpowers
 created this worktree — we own cleanup:
 
-Run the block below only when both Step 2 listings, run again with
-`git -C "$WORKTREE_PATH"`, list no files: `git worktree remove` deletes
-ignored files without refusing.
+Run the block below only when both Step 2 checks, re-run against
+`"$WORKTREE_PATH"` (`git -C "$WORKTREE_PATH" status --porcelain -uall` and
+`find "$WORKTREE_PATH/.superpowers/sdd" "$WORKTREE_PATH/.superpowers/brainstorm" -mindepth 1 -maxdepth 1 -type d 2>/dev/null || true`),
+print nothing (`git worktree remove` deletes `.superpowers/` without
+refusing):
 
 ```bash
 git worktree remove "$WORKTREE_PATH"
@@ -250,10 +247,10 @@ Which?
 Act only on the option they pick. No answer means option 4. Never pick
 option 3 for them, and never describe deleted files as recoverable.
 
-Never commit an ignored file or force-add it (`git add -f`), so for
-ignored files only options 2, 3 and 4 apply. After carrying out option
-1, 2 or 3, run both Step 2 listings again and ask about anything still
-listed; once they list no files, remove the worktree.
+Directories under `.superpowers/` are local scratch and mockups, not
+branch commits — move them into `<main repo root>`, delete them, or leave
+the worktree as it is; never commit or force-add (`git add -f`) them.
+Once both Step 2 checks print nothing, remove the worktree.
 
 **Otherwise:** The host environment owns this workspace — leave it in
 place. If your platform provides a workspace-exit tool, use it.
