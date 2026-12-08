@@ -50,8 +50,9 @@ if [ "$rc" -ne 0 ]; then
   exit "$rc"
 fi
 
-if grep -q '[^[:space:]]' "$log"; then
-  result="exit 0, log: task-${n}-tests.log"
+last=$(grep -v '^[[:space:]]*$' "$log" | tail -n 1 | tr -d '\r' || true)
+if [ -n "$last" ]; then
+  result="exit 0 — $last (log: task-${n}-tests.log)"
 else
   result="exit 0 (no output), log: task-${n}-tests.log"
 fi

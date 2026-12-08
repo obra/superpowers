@@ -228,7 +228,7 @@ in this session — not inferred from the diff looking right:
 - Every test the brief names exists and ran in this task, and you read
   the output.
 - The final test run for the task passed — `task-done` is that run, and
-  it writes the command, exit status, and log filename into the ledger line.
+  it writes the command, exit status, summary line, and log filename into the ledger line.
 - Every `Expected:` line in the brief was compared against real output.
 - Every deviation from the brief has a `Ruling:` line in the ledger.
 
@@ -242,7 +242,7 @@ by its absolute path, from the working tree you're executing in, with the test c
 tests, keeps the full output in the workspace, prints the tail, and — only
 if they pass — appends the completion line to the ledger:
 
-`Task <N>: complete (commits <base7>..<head7>, tests: <command> → exit 0, log: task-<N>-tests.log)`
+`Task <N>: complete (commits <base7>..<head7>, tests: <command> → exit 0 — <last line> (log: task-<N>-tests.log))`
 
 A failing run records nothing; the task is not complete. When it records,
 take the next task.

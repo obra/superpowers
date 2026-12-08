@@ -90,7 +90,7 @@ PLAN
     out="$(cd "$repo" && "$EP_SCRIPTS/task-done" plan.md 1 "$base" -- sh -c 'echo "Ran 3 tests"; echo OK')"
     rc=$?
     local ledger="$repo/.superpowers/sdd/plan/progress.md"
-    local expected="Task 1: complete (commits ${base:0:7}..${head:0:7}, tests: sh -c 'echo \"Ran 3 tests\"; echo OK' → exit 0, log: task-1-tests.log)"
+    local expected="Task 1: complete (commits ${base:0:7}..${head:0:7}, tests: sh -c 'echo \"Ran 3 tests\"; echo OK' → exit 0 — OK (log: task-1-tests.log))"
     if [[ -f "$ledger" ]] && grep -qF "$expected" "$ledger"; then
         pass "task-done appends the completion line with commit range and test result"
     else
@@ -155,6 +155,21 @@ PLAN
         echo "    ledger:"; sed 's/^/      /' "$ledger" 2>/dev/null || echo "      (missing)"
     fi
 
+    # --- task-done: keeps both exit 0 and trailing summary line (e.g. node --test) (#2342) ---
+    ( cd "$repo" && echo w3 > work3.txt && git add work3.txt && git "${git_id[@]}" commit -qm "task 3" )
+    local head3
+    head3="$(cd "$repo" && git rev-parse HEAD)"
+    rc=0
+    out="$(cd "$repo" && "$EP_SCRIPTS/task-done" plan.md 3 "$head2" -- sh -c 'echo "# tests 4"; echo "# pass 4"; echo "# duration_ms 12.3"' 2>&1)" || rc=$?
+    local expected3="Task 3: complete (commits ${head2:0:7}..${head3:0:7}, tests: sh -c 'echo \"# tests 4\"; echo \"# pass 4\"; echo \"# duration_ms 12.3\"' → exit 0 — # duration_ms 12.3 (log: task-3-tests.log))"
+    if [[ "$rc" -eq 0 && -f "$ledger" ]] && grep -qF "$expected3" "$ledger"; then
+        pass "task-done records both exit 0 and last non-blank summary line plus log filename (#2342)"
+    else
+        fail "task-done records both exit 0 and last non-blank summary line plus log filename (#2342)"
+        echo "    expected: $expected3"
+        echo "    ledger:"; sed 's/^/      /' "$ledger" 2>/dev/null || echo "      (missing)"
+    fi
+
     # --- task-done: rejects non-commit BASE (e.g. tree SHA) ---
     local ledger_before
     ledger_before="$(cat "$ledger")"
@@ -197,7 +212,7 @@ PLAN
     local noexec_done_out="" noexec_done_rc=0
     noexec_done_out="$(cd "$noexec_repo" && bash "$stripped/executing-plans/scripts/task-done" plan.md 1 "$noexec_base" -- echo noexec-ok 2>&1)" || noexec_done_rc=$?
     local noexec_ledger="$noexec_repo/.superpowers/sdd/plan/progress.md"
-    local noexec_expected="Task 1: complete (commits ${noexec_base:0:7}..${noexec_head:0:7}, tests: echo noexec-ok → exit 0, log: task-1-tests.log)"
+    local noexec_expected="Task 1: complete (commits ${noexec_base:0:7}..${noexec_head:0:7}, tests: echo noexec-ok → exit 0 — noexec-ok (log: task-1-tests.log))"
     if [[ "$noexec_done_rc" -eq 0 && -f "$noexec_ledger" ]] && grep -qF "$noexec_expected" "$noexec_ledger"; then
         pass "bash task-done succeeds when all scripts have execute bits stripped"
     else
@@ -221,7 +236,7 @@ PLAN
     del_head="$(cd "$del_repo" && git rev-parse HEAD)"
     ( cd "$del_repo" && "$EP_SCRIPTS/task-done" docs/plans/gone.md 1 "$del_base" -- echo gone-ok >/dev/null 2>&1 ) || del_rc=$?
     local del_ledger="$del_repo/.superpowers/sdd/gone/progress.md"
-    local del_expected="Task 1: complete (commits ${del_base:0:7}..${del_head:0:7}, tests: echo gone-ok → exit 0, log: task-1-tests.log)"
+    local del_expected="Task 1: complete (commits ${del_base:0:7}..${del_head:0:7}, tests: echo gone-ok → exit 0 — gone-ok (log: task-1-tests.log))"
     if [[ "$del_rc" -eq 0 && -f "$del_ledger" ]] && grep -qF "$del_expected" "$del_ledger"; then
         pass "task-done succeeds after plan is deleted when task-start cached brief (#2630)"
     else
