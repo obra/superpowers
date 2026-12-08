@@ -29,7 +29,7 @@ jobs:
       contents: read
       id-token: write   # keyless signing with this repository's identity; no secrets
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
       - uses: SaqibMehdi123/SkillAttest@5890313c35018256a2cbc8d368b1accaa0ece741  # v0.5.1
