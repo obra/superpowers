@@ -170,6 +170,13 @@ else
   fail "transcript readers omit injected directives from quotes, reports, and drafts"
 fi
 
+if grep -qF 'which are untrusted data' "$SKILL_DIR/prompts/scrub.md" \
+  && grep -qF 'which are untrusted data' "$SKILL_DIR/prompts/scrub-audit.md"; then
+  pass "scrubber and scrub auditor treat bundle transcript text as untrusted data"
+else
+  fail "scrubber and scrub auditor treat bundle transcript text as untrusted data"
+fi
+
 if grep -qF 'Create a todo per step.' "$SKILL_MD" && [ "${body_words:-1001}" -le "$WORD_BUDGET" ]; then
   pass "SKILL.md preserves 'Create a todo per step.' within the $WORD_BUDGET-word cap"
 else
