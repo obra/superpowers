@@ -1,16 +1,19 @@
-# SkillAttest: security-scan and certify the agent skills in this repository.
+# SkillAttest: security scan for the agent skills in this repository.
 #
-# What it does: scans every skill for prompt injection, leaked secrets,
-# dangerous shell commands and similar problems, then issues a certificate
-# signed with this repository's own GitHub identity (Sigstore keyless).
-# No secrets or keys are needed. It only reads the checkout; nothing is
-# uploaded except the certificate to the public Sigstore transparency log.
+# It checks every skill for prompt injection, leaked secrets, dangerous shell
+# commands and similar problems, and fails only on high or critical findings.
 #
-# Anyone can verify the certificate with:
-#   pip install skillattest
-#   skillattest verify <skill-folder> --github-repo obra/superpowers
+# Read-only: the job can only read the checkout. It has no write access, no
+# id-token, uses no secrets, and uploads nothing outside GitHub. Results are in the
+# job log and a report artifact.
 #
-# Docs: https://saqibmehdi123.github.io/SkillAttest/
+# Both actions are pinned to full commit SHAs:
+#   actions/checkout          v7.0.1
+#   SaqibMehdi123/SkillAttest v0.5.2
+#
+# Optional, later: a signed certificate for your releases needs one more job
+# with 'id-token: write' on pushes to main. See
+# https://github.com/SaqibMehdi123/SkillAttest#github-action
 name: SkillAttest
 
 on:
@@ -23,16 +26,13 @@ permissions:
   contents: read
 
 jobs:
-  certify:
+  scan:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write   # keyless signing with this repository's identity; no secrets
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - uses: SaqibMehdi123/SkillAttest@5890313c35018256a2cbc8d368b1accaa0ece741  # v0.5.1
+      - uses: SaqibMehdi123/SkillAttest@bd4ee79be0e11e9685d886f89a48b7b7f49a0919  # v0.5.2
         with:
           path: .
           fail-on: high
