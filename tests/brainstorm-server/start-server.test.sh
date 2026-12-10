@@ -251,6 +251,44 @@ else
 fi
 
 echo ""
+echo "--- start-server.sh JSON error output ---"
+
+# Prints the "error" field of the first {"error": ...} line in $1, or exits 1 if it is not valid JSON.
+json_error_field() {
+  printf '%s\n' "$1" | grep '^{"error"' | head -1 | node -e '
+    let s = ""; process.stdin.on("data", d => s += d).on("end", () => {
+      try { process.stdout.write(JSON.parse(s).error); } catch (e) { process.exit(1); }
+    });'
+}
+
+check_unknown_argument() {
+  local label="$1" arg="$2" rc=0 captured="" field=""
+  captured=$(cd "$TEST_DIR/arg-caller" && PATH="$TEST_DIR/nonwin-bin:$PATH" run_bounded bash "$START_SCRIPT" "$arg" 2>/dev/null) || rc=$?
+  if field=$(json_error_field "$captured") && [[ "$rc" -eq 1 && "$field" == "Unknown argument: $arg" ]]; then
+    pass "$label"
+  else
+    fail "$label" "expected rc=1 and valid JSON naming the argument unchanged, got rc=$rc output: $captured"
+  fi
+}
+
+check_unknown_argument 'unknown argument with a double quote is valid JSON' 'foo"bar'
+check_unknown_argument 'unknown argument with a backslash is valid JSON' 'foo\bar'
+check_unknown_argument 'unknown argument that is a Windows path is valid JSON' 'C:\Users\me'
+check_unknown_argument 'unknown argument with a newline is valid JSON' $'line1\nline2'
+check_unknown_argument 'unknown argument with shell characters is reported unchanged' "it's \$HOME \$(touch $TEST_DIR/executed)"
+if [[ ! -e "$TEST_DIR/executed" ]]; then pass "an unknown argument is never executed"; else fail "an unknown argument is never executed" "found $TEST_DIR/executed"; fi
+
+rm -rf "$TEST_DIR/project"/* "$TEST_DIR/project"/.superpowers
+rc=0
+captured=$(CODEX_CI="" CURSOR_AGENT="" CURSOR_EXTENSION_HOST_ROLE="" CURSOR_PLUGIN_ROOT="" MSYSTEM="" OSTYPE=linux-gnu \
+  PATH="$TEST_DIR/nonwin-bin:$PATH" run_bounded bash "$START_SCRIPT" --project-dir "$TEST_DIR/project" --url-host 'a"b\c' 2>/dev/null) || rc=$?
+if field=$(json_error_field "$captured") && [[ "$rc" -eq 1 && "$field" == *'--url-host a"b\c --foreground' ]]; then
+  pass "the killed-server message is valid JSON when a value has a quote and a backslash"
+else
+  fail "the killed-server message is valid JSON when a value has a quote and a backslash" "got rc=$rc output: $captured"
+fi
+
+echo ""
 echo "--- Results: $passed passed, $failed failed ---"
 if [[ $failed -gt 0 ]]; then
   exit 1
