@@ -1,3 +1,6 @@
+# Default for everything not listed below, including extensionless scripts
+* text=auto eol=lf
+
 # Ensure shell scripts always have LF line endings
 *.sh text eol=lf
 hooks/session-start text eol=lf
