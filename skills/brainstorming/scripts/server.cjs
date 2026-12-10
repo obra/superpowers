@@ -158,7 +158,8 @@ const MIME_TYPES = {
 
 // ========== Templates and Constants ==========
 
-function waitingPage() {
+// A branded page with one heading and one line of text, shown in place of a screen.
+function noticePage(heading, message) {
   return renderBranding(`<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"><title>Brainstorm Companion</title>
@@ -171,8 +172,17 @@ h1 { color: #333; } p { color: #666; }
 .brand-logo { display: block; height: 1em; width: auto; max-width: 180px; filter: invert(1); }
 </style>
 </head>
-<body><!-- BRANDING --><h1>Brainstorm Companion</h1>
-<p>Waiting for the agent to push a screen...</p></body></html>`);
+<body><!-- BRANDING --><h1>${heading}</h1>
+<p>${message}</p></body></html>`);
+}
+
+function waitingPage() {
+  return noticePage('Brainstorm Companion', 'Waiting for the agent to push a screen...');
+}
+
+function screenErrorPage() {
+  return noticePage("Couldn't load this screen",
+    'The companion is still running. This page updates when the next screen arrives.');
 }
 
 const FORBIDDEN_PAGE = `<!DOCTYPE html>
@@ -384,6 +394,21 @@ function isAllowedWebSocketOrigin(req) {
 
 // ========== HTTP Request Handler ==========
 
+// Answers a request whose handler threw, so one failed file read cannot end
+// the server. The browser never sees the path or error text; stderr does.
+function respondWithRequestError(req, res, err) {
+  console.error(`Request failed: ${req.method} ${pathnameOf(req.url)}: ${err.message}`);
+  if (res.headersSent) {
+    res.end();
+  } else if (req.method === 'GET' && pathnameOf(req.url) === '/') {
+    res.writeHead(500, securityHeaders({ 'Content-Type': 'text/html; charset=utf-8' }));
+    res.end(screenErrorPage().replace('</body>', helperInjection + '\n</body>'));
+  } else {
+    res.writeHead(500, securityHeaders());
+    res.end('Internal error');
+  }
+}
+
 function handleRequest(req, res) {
   if (!isAuthorized(req)) {
     res.writeHead(403, securityHeaders({ 'Content-Type': 'text/html; charset=utf-8' }));
@@ -429,8 +454,10 @@ function handleRequest(req, res) {
     }
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+    // Read before writing headers so a failed read can still answer 500.
+    const body = fs.readFileSync(filePath);
     res.writeHead(200, securityHeaders({ 'Content-Type': contentType }));
-    res.end(fs.readFileSync(filePath));
+    res.end(body);
   } else {
     res.writeHead(404, securityHeaders());
     res.end('Not found');
@@ -584,7 +611,9 @@ function startServer() {
     fs.readdirSync(CONTENT_DIR).filter(f => !f.startsWith('.') && f.endsWith('.html'))
   );
 
-  const server = http.createServer(handleRequest);
+  const server = http.createServer((req, res) => {
+    try { handleRequest(req, res); } catch (err) { respondWithRequestError(req, res, err); }
+  });
   server.on('upgrade', handleUpgrade);
 
   const watcher = fs.watch(CONTENT_DIR, (eventType, filename) => {
@@ -718,6 +747,7 @@ module.exports = {
   encodeFrame,
   decodeFrame,
   browserLauncherForPlatform,
+  respondWithRequestError,
   OPCODES,
   MAX_FRAME_PAYLOAD_BYTES
 };
