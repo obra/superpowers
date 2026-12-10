@@ -2,12 +2,15 @@
  * File-error survival tests for the brainstorm server.
  *
  * A file read that fails inside a request must answer with an error response
- * and leave the server running. Each case starts its own server in a fresh
+ * and leave the server running. A failed click write or event-file cleanup
+ * must leave it running too, and a failed shutdown write must not change its
+ * exit code. Each case starts its own server in a fresh
  * session folder so a broken file or folder cannot leak into another case.
  */
 
 const { spawn } = require('child_process');
 const http = require('http');
+const WebSocket = require('ws');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -71,8 +74,28 @@ function get(port, pathname) {
   });
 }
 
+function openSocket(port) {
+  const ws = new WebSocket(`ws://localhost:${port}/?key=${TOKEN}`);
+  return new Promise((resolve, reject) => {
+    ws.on('open', () => resolve(ws));
+    ws.on('error', reject);
+  });
+}
+
 function stillRunning(child) {
   return child.exitCode === null && child.signalCode === null;
+}
+
+// Resolves on 'close', which fires after the child's stdio is fully read,
+// so the captured stderr is complete when this resolves.
+function exitCode(child, timeoutMs = 5000) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`process did not exit within ${timeoutMs}ms`)), timeoutMs);
+    child.once('close', code => {
+      clearTimeout(timer);
+      resolve(code);
+    });
+  });
 }
 
 async function stop(server) {
@@ -208,6 +231,49 @@ async function runTests() {
       console.error = realError;
       await new Promise(resolve => server.close(resolve));
     }
+  });
+
+  console.log('\n--- File Errors Outside Requests ---');
+
+  await test('a choice sent after the state folder is gone does not stop the server', async () => {
+    const s = await startServer();
+    try {
+      const ws = await openSocket(s.port);
+      fs.rmSync(s.stateDir, { recursive: true, force: true });
+      ws.send(JSON.stringify({ type: 'choice', choice: 'a' }));
+      await waitFor(() => s.stderr().includes('Failed to record choice:'), 'no log line for the failed write');
+      assert(stillRunning(s.child));
+      const res = await get(s.port, '/');
+      assert.strictEqual(res.status, 200);
+      ws.close();
+    } finally { await stop(s); }
+  });
+
+  await test('a new screen still reloads the tab when the events file cannot be removed', async () => {
+    posixOnly();
+    const s = await startServer();
+    try {
+      const ws = await openSocket(s.port);
+      const messages = [];
+      ws.on('message', data => messages.push(JSON.parse(data.toString())));
+      fs.writeFileSync(path.join(s.stateDir, 'events'), '{"choice":"a"}\n');
+      fs.chmodSync(s.stateDir, 0o555);
+      fs.writeFileSync(path.join(s.contentDir, 'next.html'), '<h2>Next</h2>');
+      await waitFor(() => messages.some(m => m.type === 'reload'), 'no reload reached the tab');
+      await waitFor(() => s.stderr().includes('Failed to clear events:'), 'no log line for the failed cleanup');
+      assert(stillRunning(s.child));
+      ws.close();
+    } finally { fs.chmodSync(s.stateDir, 0o755); await stop(s); }
+  });
+
+  await test('shutdown exits 0 when the state folder is gone', async () => {
+    const s = await startServer({ BRAINSTORM_IDLE_TIMEOUT_MS: '500', BRAINSTORM_LIFECYCLE_CHECK_MS: '100' });
+    try {
+      fs.rmSync(s.stateDir, { recursive: true, force: true });
+      const code = await exitCode(s.child);
+      assert.strictEqual(code, 0);
+      assert(s.stderr().includes('Shutdown could not update state files:'));
+    } finally { await stop(s); }
   });
 
   console.log(`\n--- Results: ${passed} passed, ${failed} failed, ${skipped} skipped ---`);

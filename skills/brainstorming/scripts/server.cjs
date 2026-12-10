@@ -539,7 +539,11 @@ function handleMessage(text) {
   console.log(JSON.stringify({ source: 'user-event', ...event }));
   if (event && event.choice) {
     const eventsFile = path.join(STATE_DIR, 'events');
-    fs.appendFileSync(eventsFile, JSON.stringify(event) + '\n');
+    try {
+      fs.appendFileSync(eventsFile, JSON.stringify(event) + '\n');
+    } catch (err) {
+      console.error(`Failed to record choice: ${err.message}`);
+    }
   }
 }
 
@@ -630,7 +634,11 @@ function startServer() {
       if (!knownFiles.has(filename)) {
         knownFiles.add(filename);
         const eventsFile = path.join(STATE_DIR, 'events');
-        if (fs.existsSync(eventsFile)) fs.unlinkSync(eventsFile);
+        try {
+          if (fs.existsSync(eventsFile)) fs.unlinkSync(eventsFile);
+        } catch (err) {
+          console.error(`Failed to clear events: ${err.message}`);
+        }
         console.log(JSON.stringify({ type: 'screen-added', file: filePath }));
         maybeOpenBrowser();
       } else {
@@ -644,12 +652,17 @@ function startServer() {
 
   function shutdown(reason) {
     console.log(JSON.stringify({ type: 'server-stopped', reason }));
-    const infoFile = path.join(STATE_DIR, 'server-info');
-    if (fs.existsSync(infoFile)) fs.unlinkSync(infoFile);
-    fs.writeFileSync(
-      path.join(STATE_DIR, 'server-stopped'),
-      JSON.stringify({ reason, timestamp: Date.now() }) + '\n'
-    );
+    // Best effort: a missing or read-only state folder must not stop the exit.
+    try {
+      const infoFile = path.join(STATE_DIR, 'server-info');
+      if (fs.existsSync(infoFile)) fs.unlinkSync(infoFile);
+      fs.writeFileSync(
+        path.join(STATE_DIR, 'server-stopped'),
+        JSON.stringify({ reason, timestamp: Date.now() }) + '\n'
+      );
+    } catch (err) {
+      console.error(`Shutdown could not update state files: ${err.message}`);
+    }
     watcher.close();
     clearInterval(lifecycleCheck);
     // Close any upgraded WebSocket sockets so server.close() can complete and
