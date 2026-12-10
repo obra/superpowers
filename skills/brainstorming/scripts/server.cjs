@@ -182,7 +182,7 @@ function waitingPage() {
 
 function screenErrorPage() {
   return noticePage("Couldn't load this screen",
-    'The companion is still running. This page updates when the next screen arrives.');
+    "The companion is still running. This page updates when the next screen arrives. If it doesn't, ask your coding agent to check the companion.");
 }
 
 const FORBIDDEN_PAGE = `<!DOCTYPE html>

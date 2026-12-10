@@ -4,8 +4,8 @@
  * A file read that fails inside a request must answer with an error response
  * and leave the server running. A failed click write or event-file cleanup
  * must leave it running too, and a failed shutdown write must not change its
- * exit code. Each case starts its own server in a fresh
- * session folder so a broken file or folder cannot leak into another case.
+ * exit code. Each case starts its own server in a fresh session folder so a
+ * broken file or folder cannot leak into another case.
  */
 
 const { spawn } = require('child_process');
@@ -17,7 +17,7 @@ const path = require('path');
 const assert = require('assert');
 
 const SERVER_PATH = path.join(__dirname, '../../skills/brainstorming/scripts/server.cjs');
-const TOKEN = 'testtoken-file-errors-0123456789abcdef';
+const STALE_SESSION_HINT = "If it doesn't, ask your coding agent to check the companion.";
 
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
@@ -35,37 +35,47 @@ function startServer(extraEnv = {}) {
   const sessionDir = fs.mkdtempSync(path.join(os.tmpdir(), 'brainstorm-file-errors-'));
   const contentDir = path.join(sessionDir, 'content');
   const stateDir = path.join(sessionDir, 'state');
-  const env = { ...process.env, BRAINSTORM_DIR: sessionDir, BRAINSTORM_TOKEN: TOKEN, ...extraEnv };
+  // No BRAINSTORM_TOKEN or BRAINSTORM_PORT: with an explicit token the server
+  // refuses its port fallback, so a taken random port would fail the case.
+  // The server's own key is read back from its start-up line instead.
+  const env = { ...process.env, BRAINSTORM_DIR: sessionDir, ...extraEnv };
   delete env.BRAINSTORM_PORT;
+  delete env.BRAINSTORM_TOKEN;
   const child = spawn('node', [SERVER_PATH], { env });
   let stdout = '';
   let stderrText = '';
   child.stdout.on('data', data => { stdout += data.toString(); });
   child.stderr.on('data', data => { stderrText += data.toString(); });
-  const server = { child, port: null, sessionDir, contentDir, stateDir, stderr: () => stderrText };
+  const server = { child, port: null, key: null, sessionDir, contentDir, stateDir, stderr: () => stderrText };
 
   return new Promise((resolve, reject) => {
     const deadline = Date.now() + 5000;
+    const fail = message => {
+      clearInterval(poll);
+      stop(server).then(() => reject(new Error(message)), reject);
+    };
     const poll = setInterval(() => {
       const line = stdout.split('\n').find(l => l.includes('server-started'));
       if (line && fs.existsSync(path.join(stateDir, 'server-info'))) {
         clearInterval(poll);
-        server.port = JSON.parse(line).port;
+        const info = JSON.parse(line);
+        server.port = info.port;
+        server.key = new URL(info.url).searchParams.get('key');
         resolve(server);
       } else if (!stillRunning(child)) {
-        clearInterval(poll);
-        reject(new Error(`Server exited before it started. stderr: ${stderrText}`));
+        fail(`Server exited before it started. stderr: ${stderrText}`);
       } else if (Date.now() > deadline) {
-        clearInterval(poll);
-        reject(new Error(`Server didn't start. stderr: ${stderrText}`));
+        fail(`Server didn't start. stderr: ${stderrText}`);
       }
     }, 25);
   });
 }
 
-function get(port, pathname) {
+// Sends the session key as a cookie when one is given; the in-process cases
+// talk to a bare http server that needs none.
+function get(port, pathname, key) {
   return new Promise((resolve, reject) => {
-    const headers = { Cookie: `brainstorm-key-${port}=${TOKEN}` };
+    const headers = key ? { Cookie: `brainstorm-key-${port}=${key}` } : {};
     http.get({ hostname: '127.0.0.1', port, path: pathname, headers }, res => {
       let data = '';
       res.on('data', chunk => data += chunk);
@@ -74,12 +84,28 @@ function get(port, pathname) {
   });
 }
 
-function openSocket(port) {
-  const ws = new WebSocket(`ws://localhost:${port}/?key=${TOKEN}`);
+function openSocket(port, key) {
+  const ws = new WebSocket(`ws://localhost:${port}/?key=${key}`);
   return new Promise((resolve, reject) => {
     ws.on('open', () => resolve(ws));
     ws.on('error', reject);
   });
+}
+
+// Runs a bare http server with the given handler in this process, capturing
+// console.error so the expected "Request failed" lines are asserted, not printed.
+async function withInProcessServer(handler, run) {
+  const logged = [];
+  const realError = console.error;
+  console.error = (...args) => logged.push(args.join(' '));
+  const server = http.createServer(handler);
+  try {
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    await run(server.address().port, logged);
+  } finally {
+    console.error = realError;
+    await new Promise(resolve => server.close(resolve));
+  }
 }
 
 function stillRunning(child) {
@@ -157,9 +183,10 @@ async function runTests() {
       const screen = path.join(s.contentDir, 'locked.html');
       fs.writeFileSync(screen, '<h2>Locked Screen Body</h2>');
       fs.chmodSync(screen, 0o000);
-      const res = await get(s.port, '/');
+      const res = await get(s.port, '/', s.key);
       assert.strictEqual(res.status, 500);
       assert(res.body.includes("Couldn't load this screen"));
+      assert(res.body.includes(STALE_SESSION_HINT), 'error page must say what to do if no screen arrives');
       assert(res.body.includes('WebSocket'), 'error page must carry the helper script');
       assert.strictEqual(res.headers['x-frame-options'], 'DENY');
       assert.strictEqual(res.headers['cache-control'], 'no-store');
@@ -167,7 +194,7 @@ async function runTests() {
       assert(!res.body.includes('EACCES'), 'no error text in the page');
       await waitFor(() => s.stderr().includes('Request failed: GET /'), 'no log line for the failed read');
       fs.chmodSync(screen, 0o644);
-      const again = await get(s.port, '/');
+      const again = await get(s.port, '/', s.key);
       assert.strictEqual(again.status, 200);
       assert(again.body.includes('Locked Screen Body'));
       assert(stillRunning(s.child));
@@ -181,12 +208,12 @@ async function runTests() {
       const asset = path.join(s.contentDir, 'asset.txt');
       fs.writeFileSync(asset, 'asset body');
       fs.chmodSync(asset, 0o000);
-      const res = await get(s.port, '/files/asset.txt');
+      const res = await get(s.port, '/files/asset.txt', s.key);
       assert.strictEqual(res.status, 500);
       assert.strictEqual(res.body, 'Internal error');
       assert.strictEqual(res.headers['x-frame-options'], 'DENY');
       await waitFor(() => s.stderr().includes('Request failed: GET /files/asset.txt'), 'no log line for the failed read');
-      const again = await get(s.port, '/');
+      const again = await get(s.port, '/', s.key);
       assert.strictEqual(again.status, 200);
       assert(stillRunning(s.child));
     } finally { await stop(s); }
@@ -198,10 +225,11 @@ async function runTests() {
       try { fs.rmSync(s.contentDir, { recursive: true, force: true }); }
       catch (e) { skip(`cannot remove a watched folder on this platform: ${e.code}`); }
       if (fs.existsSync(s.contentDir)) skip('the watched folder is still present after removal on this platform');
-      const first = await get(s.port, '/');
+      const first = await get(s.port, '/', s.key);
       assert.strictEqual(first.status, 500);
       assert(first.body.includes("Couldn't load this screen"));
-      const second = await get(s.port, '/');
+      assert(first.body.includes(STALE_SESSION_HINT), 'error page must say what to do if no screen arrives');
+      const second = await get(s.port, '/', s.key);
       assert.strictEqual(second.status, 500);
       await waitFor(() => s.stderr().includes('Request failed: GET /'), 'no log line for the failed read');
       assert(stillRunning(s.child));
@@ -211,26 +239,47 @@ async function runTests() {
   await test('respondWithRequestError ends a response whose headers were already sent', async () => {
     const { respondWithRequestError } = require(SERVER_PATH);
     assert.strictEqual(typeof respondWithRequestError, 'function', 'server.cjs must export respondWithRequestError');
-    const logged = [];
-    const realError = console.error;
-    console.error = (...args) => logged.push(args.join(' '));
-    const server = http.createServer((req, res) => {
+    await withInProcessServer((req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/plain' });
       respondWithRequestError(req, res, new Error('boom'));
-    });
-    try {
-      await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-      const port = server.address().port;
+    }, async (port, logged) => {
       const first = await get(port, '/files/x');
       assert.strictEqual(first.status, 200);
       assert.strictEqual(first.body, '');
       const second = await get(port, '/files/x');
       assert.strictEqual(second.status, 200);
       assert(logged.some(line => line.includes('Request failed: GET /files/x: boom')));
-    } finally {
-      console.error = realError;
-      await new Promise(resolve => server.close(resolve));
-    }
+    });
+  });
+
+  await test('respondWithRequestError answers GET / with the screen error page and the helper script', async () => {
+    const { respondWithRequestError } = require(SERVER_PATH);
+    await withInProcessServer((req, res) => {
+      respondWithRequestError(req, res, new Error('boom'));
+    }, async (port, logged) => {
+      const res = await get(port, '/');
+      assert.strictEqual(res.status, 500);
+      assert(res.body.includes("Couldn't load this screen"));
+      assert(res.body.includes('WebSocket'), 'error page must carry the helper script');
+      assert.strictEqual(res.headers['x-frame-options'], 'DENY');
+      assert.strictEqual(res.headers['cache-control'], 'no-store');
+      assert(!res.body.includes('boom'), 'no error text in the page');
+      assert(logged.some(line => line.includes('Request failed: GET /: boom')));
+    });
+  });
+
+  await test('respondWithRequestError answers other requests with a plain 500', async () => {
+    const { respondWithRequestError } = require(SERVER_PATH);
+    await withInProcessServer((req, res) => {
+      respondWithRequestError(req, res, new Error('boom'));
+    }, async (port, logged) => {
+      const res = await get(port, '/files/x');
+      assert.strictEqual(res.status, 500);
+      assert.strictEqual(res.body, 'Internal error');
+      assert.strictEqual(res.headers['x-frame-options'], 'DENY');
+      assert(!res.body.includes('boom'), 'no error text in the response');
+      assert(logged.some(line => line.includes('Request failed: GET /files/x: boom')));
+    });
   });
 
   console.log('\n--- File Errors Outside Requests ---');
@@ -238,12 +287,12 @@ async function runTests() {
   await test('a choice sent after the state folder is gone does not stop the server', async () => {
     const s = await startServer();
     try {
-      const ws = await openSocket(s.port);
+      const ws = await openSocket(s.port, s.key);
       fs.rmSync(s.stateDir, { recursive: true, force: true });
       ws.send(JSON.stringify({ type: 'choice', choice: 'a' }));
       await waitFor(() => s.stderr().includes('Failed to record choice:'), 'no log line for the failed write');
       assert(stillRunning(s.child));
-      const res = await get(s.port, '/');
+      const res = await get(s.port, '/', s.key);
       assert.strictEqual(res.status, 200);
       ws.close();
     } finally { await stop(s); }
@@ -253,7 +302,7 @@ async function runTests() {
     posixOnly();
     const s = await startServer();
     try {
-      const ws = await openSocket(s.port);
+      const ws = await openSocket(s.port, s.key);
       const messages = [];
       ws.on('message', data => messages.push(JSON.parse(data.toString())));
       fs.writeFileSync(path.join(s.stateDir, 'events'), '{"choice":"a"}\n');
