@@ -56,7 +56,7 @@ independently testable deliverable.
 ```markdown
 # [Feature Name] Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** [One sentence describing what this builds]
 
@@ -96,7 +96,7 @@ owns the code, in that task's own step style.]
 
 **Files:**
 - Create: `exact/path/to/file.py`
-- Modify: `exact/path/to/existing.py` (function `normalize_path`)
+- Modify: `exact/path/to/existing.py:123-145`
 - Test: `tests/exact/path/to/test.py`
 
 **Interfaces:**
@@ -133,7 +133,7 @@ Expected: PASS
 
 ```bash
 git add tests/path/test.py src/path/file.py
-git commit -m "add normalize_path validation"  # match this repo's recent git log style
+git commit -m "feat: add specific feature"
 ```
 ````
 
@@ -196,14 +196,6 @@ them to review the plan and choose an execution method before implementation.
 **When an execution method has already been supplied:**
 
 **"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review the plan. Does it capture what you want?"**
-
-**If this session also ran brainstorming or multi-file exploration before planning, or the plan has 5 or more tasks**, append one sentence before the closing quote:
-- No method supplied yet: `"Either approach can also start in a fresh session instead of this one, so execution reads the plan without carrying this conversation into every turn."`
-- Method already supplied: `"Execution can also start in a fresh session instead of this one, so it reads the plan without carrying this conversation into every turn."`
-
-**If a fresh session chosen (with or without naming an approach):**
-- Give them this line to start the new session with, opened in this checkout, where the plan is saved: "Use superpowers:<subagent-driven-development or executing-plans> to execute `docs/superpowers/plans/<filename>.md`." Name the skill for the approach they chose — or if they only said "fresh session", the approach already supplied or the one you recommended above.
-- Invoke neither skill below in this session.
 
 **If Subagent-driven chosen:**
 - **REQUIRED SUB-SKILL:** Use superpowers:subagent-driven-development
