@@ -96,7 +96,7 @@ owns the code, in that task's own step style.]
 
 **Files:**
 - Create: `exact/path/to/file.py`
-- Modify: `exact/path/to/existing.py` (function `normalize_path`)
+- Modify: `exact/path/to/existing.py` (function `existing_function`)
 - Test: `tests/exact/path/to/test.py`
 
 **Interfaces:**
@@ -133,7 +133,7 @@ Expected: PASS
 
 ```bash
 git add tests/path/test.py src/path/file.py
-git commit -m "add normalize_path validation"  # match this repo's recent git log style
+git commit -m "add specific feature"  # match this repo's recent git log style
 ```
 ````
 
