@@ -133,7 +133,7 @@ Expected: PASS
 
 ```bash
 git add tests/path/test.py src/path/file.py
-git commit -m "add specific feature"  # match this repo's recent git log style
+git commit -m "add specific feature"
 ```
 ````
 
