@@ -12,7 +12,7 @@ Brainstorming has a shorter path for small changes. If your agent can show you t
 - **Your agent can build a standalone, one-file tool right away.** If the missing details have obvious defaults, it tells you which ones it chose. (#2756)
 - **Spec commits leave your other staged changes alone.** Your agent now tells Git exactly which file to commit. Thanks @edcjoel-maker for the report. (#2473, #2738)
 
-Thanks to @mbcrawfo, @Biomaj, @dosaki, @katyatitkova, and everyone who tested brainstorming and shared examples. We still saw agents start coding too soon in some runs. If your agent asks something the spec already answers or skips a decision you wanted to make, please add a comment on [issue #2530](https://github.com/obra/superpowers/issues/2530) with as much of the transcript as you can share.
+Thanks to @mbcrawfo, @Biomaj, @dosaki, @katyatitkova, and everyone who tested brainstorming and shared examples. If your agent asks something the spec already answers or skips a decision you wanted to make, please add a comment on [issue #2530](https://github.com/obra/superpowers/issues/2530) with as much of the transcript as you can share.
 
 ### Visual Companion
 
