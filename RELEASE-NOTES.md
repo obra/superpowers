@@ -2,7 +2,7 @@
 
 ## v7.1.0 (2026-12-11)
 
-When you ask your agent to implement part B of a spec, brainstorming should focus on the decisions the spec leaves open. For a small fix, you can approve the exact edits right in the conversation. Your agent also starts a new branch if you run a plan from `main` and asks before removing a worktree with uncommitted files.
+Brainstorming has a shorter path for small changes. If your agent can show you the whole fix in a message, you can approve it right there. Your agent also starts a new branch if you run a plan from `main` and asks before removing a worktree with uncommitted files.
 
 ### Brainstorming
 
