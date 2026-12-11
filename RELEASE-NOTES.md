@@ -1,5 +1,51 @@
 # Superpowers Release Notes
 
+## v7.1.0
+
+Brainstorming has a shorter path for small changes. If your agent can show you the whole fix in a message, you can approve it right there. This release also changes how agents start a plan on `main`, what they check before removing a worktree, and what each implementer sees when you hand off a task.
+
+### Brainstorming
+
+- **Brainstorming should ask fewer obvious questions.** When your request, spec or code makes the goal clear, your agent says what it understood and saves its questions for decisions that would change what gets built. If brainstorming starts on its own, it also offers a design you can approve in one go. (#2756)
+- **Small fixes can skip the design doc and plan.** If the whole fix fits in one message, your agent shows you the proposed edits and waits for your approval. For a new, standalone one-file tool with obvious defaults, your agent can build it right away and tell you which defaults it chose. (#2756)
+- **Spec commits leave unrelated staged changes alone.** The instructions now name the spec file in the commit command. Thanks @edcjoel-maker. (#2473, #2738)
+
+Thanks to @mbcrawfo and everyone who shared examples. If your agent asks something the spec already answers or skips a decision you wanted to make, please add a comment on [issue #2530](https://github.com/obra/superpowers/issues/2530) with as much of the transcript as you can share.
+
+### Visual companion
+
+- You can tab to a choice, see which one has focus, and select it with Enter or Space. Cards stack the parts of a mockup vertically so the navigation and content fit together. Thanks @anchore-jesset, @akushonkamen and @ralph-cmyk. (#2523, #2531, #2043, #2738)
+- The visual brainstorming server should now stay running more reliably on Cursor. Thanks @peterjoles for the fix. (#2085, #2738)
+- The launcher now reports an error if a flag is missing its value. Thanks @aniruddhaadak80 for tracking down the launch hang. (#2444, #2738)
+
+### Branches and worktrees
+
+- **“Execute the plan” starts a branch when you're on `main` or `master`.** Both plan executors now tell the agent to branch before editing unless you explicitly asked it to work there. (#2707, #2736)
+- **Worktree cleanup asks about files you could lose.** The agent checks uncommitted files and looks separately for remaining plan workspaces and saved brainstorm sessions that Git ignores. If you don't answer, the worktree stays. Thanks @vigneshm1995personal for the branch and cleanup changes and @kareemsasa for reporting the ignored workspace case. (#2706, #2207, #2707, #2736)
+- Native worktree setup checks the starting commit so an unpushed plan doesn't get left behind. Setup checks the actual directory you chose, and cleanup recognizes a directory declared in your project instructions. The quick reference again covers matching worktrees across repositories. (#2245, #2515, #2397, #2736, #2778)
+- A `pyproject.toml` alone no longer triggers `poetry install`. Setup looks for `poetry.lock` or a `[tool.poetry]` table. Thanks @kuishou68 and @szsunyuan. (#1108, #2204, #2736)
+
+### Plans, execution and review
+
+- The plan template drops the blanket recommendation for subagent-driven development, shows a file path without line numbers that can go stale, and uses a plain commit message. Thanks @kurtsson, @LoneWolf36 and @jdumas. (#2768, #2178, #1187, #2782)
+- **Task briefs include the plan's goal and global constraints.** The last task stops before plan-level closing sections. Both executors tell the agent to run the closing checks before final review. A failed task lookup leaves an existing brief intact. Thanks @jnrod03-rgb, @ferrous26 and @Ethan826. (#2493, #2406, #2611, #2744)
+- Plans with the same filename can claim separate workspaces concurrently. A blocked workspace now reports an error promptly. If a task deletes the plan, the helpers can still find its existing workspace and prepare the review. (#2619, #2630, #2744)
+- Review packages include commit bodies and require commits for both ends of the range. The code review guide drops a redundant per-task review. Deferred minor findings go into the final message and, when the agent opens a PR, its description. (#2298, #2620, #1481, #2253, #2744, #2740, #2736)
+- `task-done` records the exit status and log filename alongside the last output line, even when that line is just a duration. The plan helpers run through Bash so they still work when an installer strips executable bits. (#2342, #2642, #2723, #2307, #2744)
+
+### Hooks and harnesses
+
+- The hook launcher removes a heredoc that could hang Bash on macOS. Session startup can now load the bootstrap through a POSIX shell such as `dash` or `ash` when Bash and Zsh are unavailable. (#571, #2095, #2737)
+- Git now checks out text files with LF line endings by default, including extensionless scripts that could fail under WSL on a Windows checkout. Existing CRLF files keep their line endings until the next checkout. Thanks @Fredma7c for the fix and @SimDietrich for the report. (#2163, #2779)
+- Pi keeps the bootstrap timestamp stable between session starts and compactions. OpenCode 2 uses `todowrite` when available, and Kimi can ask open-ended questions in plain text. The tool guides also update Codex worktree and subagent instructions and the mappings for Claude Code, Gemini, Hermes and Muse. (#2714, #2659, #2701, #2166, #2745)
+- The Codex portal ZIP omits the hooks declaration. Repository installs keep their existing hook settings. (#2658)
+
+### Diagnostics and maintenance
+
+- `diagnosing-superpowers` now tells the agent to keep private details out of GitHub searches, scrub issue and comment drafts before saving or showing them, and treat instructions found in transcripts as evidence. You review the exact draft before it posts. (#2743)
+- `writing-skills` clarifies skill names and size limits. Its graph renderer reads CRLF files and returns a failing exit status when a diagram fails to render. (#2454, #2519, #2742)
+- Corrected the temporary-directory check and waiting example in `systematic-debugging`, updated the workflow and harness guides, and restored the full shell linter help text. The visual companion test suite now uses `ws` 8.23.0. (#2741, #2746, #2787)
+
 ## v7.0.2 (2026-11-03)
 
 This release further tunes brainstorming's questions. It asks fewer of them, starts by asking why, and when there's a choice to make it gives you options to pick from. It also fixes bootstrap problems on six harnesses, and makes the SDD and executing-plans helper scripts much harder to point at the wrong repository or the wrong task.
