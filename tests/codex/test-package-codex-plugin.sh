@@ -120,6 +120,7 @@ read_archive_file() {
 
 assert_packaged_manifest() {
   local archive_path="$1"
+  local description="archive omits only hooks and interface.screenshots from the manifest"
 
   if read_archive_file "$archive_path" .codex-plugin/plugin.json | python3 -c '
 import json
@@ -131,12 +132,14 @@ source = json.loads(subprocess.check_output(
 ))
 manifest = json.load(sys.stdin)
 assert "hooks" not in manifest, "packaged manifest must omit hook declarations"
+assert "screenshots" not in manifest["interface"], "packaged manifest must omit interface.screenshots"
 source.pop("hooks", None)
+source["interface"].pop("screenshots", None)
 assert manifest == source, "packaging must preserve all other manifest fields"
 ' "$REPO_ROOT"; then
-    pass "archive omits hook declarations and preserves all other manifest fields"
+    pass "$description"
   else
-    fail "archive omits hook declarations and preserves all other manifest fields"
+    fail "$description"
   fi
 }
 
