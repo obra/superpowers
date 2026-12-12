@@ -275,12 +275,24 @@ PY
 )"
 assert_equals "$tar_metadata_times" "[0]" "tar.gz archive normalizes entry timestamps"
 
-dirty_repo="$TEST_ROOT/dirty-repo"
-git clone -q --no-local "$REPO_ROOT" "$dirty_repo"
-printf '\n# dirty fixture\n' >>"$dirty_repo/README.md"
+checkout="$TEST_ROOT/checkout"
+git clone -q --no-local "$REPO_ROOT" "$checkout"
+version="$(jq -r .version "$checkout/.codex-plugin/plugin.json")"
+# Run from outside the checkout. The first build must leave it clean for the second.
+for format in zip tar.gz; do
+  if output="$("$checkout/scripts/package-codex-plugin.sh" --format "$format" 2>&1)" &&
+    [[ -f "$checkout/dist/superpowers-$version.$format" ]]; then
+    pass "default $format output goes in the checkout's dist directory"
+  else
+    fail "default $format output goes in the checkout's dist directory"
+    printf '%s\n' "$output" | sed 's/^/      /'
+  fi
+done
+
+printf '\n# dirty fixture\n' >>"$checkout/README.md"
 set +e
 dirty_output="$(
-  cd "$dirty_repo"
+  cd "$checkout"
   scripts/package-codex-plugin.sh --output "$TEST_ROOT/dirty.zip" 2>&1
 )"
 dirty_status=$?
