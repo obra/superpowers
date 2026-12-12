@@ -52,6 +52,35 @@ assert_not_contains() {
   fi
 }
 
+assert_files_equal() {
+  local actual_file="$1"
+  local expected_file="$2"
+  local description="$3"
+
+  if cmp -s "$actual_file" "$expected_file"; then
+    pass "$description"
+  else
+    fail "$description"
+    echo "    expected:"
+    sed 's/^/      /' "$expected_file"
+    echo "    got:"
+    sed 's/^/      /' "$actual_file"
+  fi
+}
+
+assert_file_empty() {
+  local actual_file="$1"
+  local description="$2"
+
+  if [[ ! -s "$actual_file" ]]; then
+    pass "$description"
+  else
+    fail "$description"
+    echo "    expected empty output, got:"
+    sed 's/^/      /' "$actual_file"
+  fi
+}
+
 configure_git_identity() {
   local repo="$1"
 
@@ -126,6 +155,44 @@ run_lint_shell() {
 }
 
 echo "Shell lint script tests"
+
+expected_usage_file="$TEST_ROOT/expected-usage.txt"
+awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$SCRIPT_UNDER_TEST" >"$expected_usage_file"
+
+for help_flag in --help -h; do
+  help_stdout_file="$TEST_ROOT/help$help_flag.out"
+  help_stderr_file="$TEST_ROOT/help$help_flag.err"
+  if bash "$SCRIPT_UNDER_TEST" "$help_flag" >"$help_stdout_file" 2>"$help_stderr_file"; then
+    pass "lint-shell $help_flag exits successfully"
+  else
+    fail "lint-shell $help_flag exits successfully"
+    sed 's/^/      /' "$help_stderr_file"
+  fi
+  assert_file_empty "$help_stderr_file" "lint-shell $help_flag writes nothing to stderr"
+  assert_files_equal "$help_stdout_file" "$expected_usage_file" "lint-shell $help_flag prints full header comment block"
+done
+
+extended_script="$TEST_ROOT/lint-shell-extended.sh"
+awk '
+  !inserted && /^set -euo pipefail$/ {
+    print "# Extra header line for multi-line usage test."
+    inserted = 1
+  }
+  { print }
+' "$SCRIPT_UNDER_TEST" >"$extended_script"
+
+extended_stdout_file="$TEST_ROOT/help-extended.out"
+extended_stderr_file="$TEST_ROOT/help-extended.err"
+if bash "$extended_script" --help >"$extended_stdout_file" 2>"$extended_stderr_file"; then
+  pass "extended-header lint-shell --help exits successfully"
+else
+  fail "extended-header lint-shell --help exits successfully"
+  sed 's/^/      /' "$extended_stderr_file"
+fi
+assert_file_empty "$extended_stderr_file" "extended-header lint-shell --help writes nothing to stderr"
+extended_help_stdout="$(cat "$extended_stdout_file")"
+assert_contains "$extended_help_stdout" "Extra header line for multi-line usage test." "--help includes header comments beyond line 10"
+assert_not_contains "$extended_help_stdout" "set -euo pipefail" "--help omits code after header comments"
 
 fixture="$TEST_ROOT/repo"
 fakebin="$TEST_ROOT/bin"

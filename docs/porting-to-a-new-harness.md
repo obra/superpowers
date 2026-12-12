@@ -21,7 +21,7 @@ to copy. When this guide and the code disagree, the code wins; fix the guide.
 Adding a harness is the highest-stakes contribution type in this repo. Before
 writing anything:
 
-- Read `CLAUDE.md` and `.github/PULL_REQUEST_TEMPLATE.md` in full — the
+- Read `AGENTS.md` and `.github/PULL_REQUEST_TEMPLATE.md` in full — the
   contributor rules and the new-harness PR requirements are not optional.
 - Search open **and closed** PRs for a prior attempt at this harness. If one
   exists, understand why it stalled before starting your own.
@@ -112,7 +112,7 @@ real port.
 | **Skill discovery + invocation** | The model must be able to load a skill's full content on demand | If there's no native skill tool, the sanctioned fallback is to `read` the relevant `SKILL.md` directly — see Part 5. A harness with neither a skill tool nor file-read cannot work. |
 | **File read / write / edit** | Nearly every skill manipulates files | Essential. No workaround. |
 | **Run shell commands** | TDD, verification, git workflows | Essential. |
-| **Subagent / task dispatch** | `dispatching-parallel-agents`, `subagent-driven-development` | Degradable: if unavailable, those specific skills tell the model to do the work inline or report the missing capability — *never* to invent a `Task` call. Some harnesses gate this behind a config flag (e.g. Codex needs multi-agent enabled). |
+| **Subagent / task dispatch** | `dispatching-parallel-agents`, `subagent-driven-development` | Degradable: if unavailable, `subagent-driven-development` routes to `executing-plans` and the tool mapping (e.g. `references/pi-tools.md`) tells the model to do the work inline or report the missing capability — *never* to invent a `Task` call; `dispatching-parallel-agents` itself assumes a subagent tool. Some harnesses gate this behind a config flag (e.g. Codex needs multi-agent enabled). |
 | **Todo / task tracking** | Progress tracking in several skills | Degradable: fall back to a plan file or `TODO.md`. |
 | **Web fetch / search** | A few skills | Degradable. |
 | **Shell or polyglot script execution (Windows)** | Only for the shell-hook shape, only if you want Windows support | See Part 7. In-process-plugin harnesses sidestep this entirely. |
@@ -292,7 +292,7 @@ part of the installed extension** — never substitute "edit the user's global
 | runs a shell command at session start and reads its stdout | A (shell-hook) | Cursor (`hooks/session-start` + `hooks/hooks-cursor.json` + `.cursor-plugin/`) |
 | is a JS/TS plugin host with session/message lifecycle callbacks | B (in-process) | OpenCode (`.opencode/`) — or pi (`.pi/`) if it has no native skill tool |
 | ships an extension-declared context file it always loads | C (instructions-file) | Gemini (`gemini-extension.json` + `GEMINI.md` + `references/gemini-tools.md`) |
-| lists each installed skill's description, with no session-start event and no context-file field | skill-index bootstrap (Part 5 Step 5, case 2 fallback) | Antigravity (`.antigravity-plugin/plugin.json` + `skills/` only) |
+| lists each installed skill's description, with no session-start event and no context-file field | skill-index bootstrap (Part 5 Step 5, case 2 fallback) | Antigravity (`.antigravity-plugin/plugin.json` + `skills/` only; chosen on agy 1.3.1 before `SessionStart` existed — see Step 5) |
 
 Most real harnesses fit one row cleanly; the last is the soft case — see Step 5's
 fallback caveats (rule 2 still holds — never a user-config edit).
@@ -528,13 +528,18 @@ honors the rule rather than breaking it. Distinguish three cases:
    session (Part 6)** — a declared context file where the manifest has a
    `contextFileName`-style field. Antigravity has none, and its other options
    cost more than they buy, so it uses the surfaced skill index below:
-   - Its hooks have no session-start event. `PreInvocation` runs before every
+   - On agy 1.3.1, its hooks have no session-start event. `PreInvocation` runs before every
      model call; an `ephemeralMessage` it injects is dropped on the next call,
      and `invocationNum` resets on each user turn. A `userMessage` gated on
      `invocationNum == 0` and `initialNumSteps == 1` injects exactly once per
      conversation, but agy still starts the hook process on every model call.
      `${PLUGIN_ROOT}` is not set in hooks (they run from the plugin root).
      `hooks.json` must sit at the plugin root; no manifest field moves it.
+     `agy` 1.5.16+ adds a `SessionStart` hook event and sets a `PLUGIN_ROOT`
+     environment variable in plugin hook commands (since 1.5.3), still reading
+     `hooks.json` only from the plugin root. Superpowers keeps the skill-index
+     bootstrap chosen and validated on 1.3.1 (`tests/antigravity/test-plugin-manifest.sh`
+     forbids a root `hooks.json` unless deliberately migrating).
    - It loads `rules/*.md` from a plugin every session, but harnesses that
      install from the git repo share its root, and Cursor is one of them: it
      also loads any `rules/*.md` a plugin ships. A file in a shared plugin root
@@ -684,7 +689,7 @@ it. Distribution differs per harness ecosystem — find yours:
 
 | Channel | Example | What you do |
 |---|---|---|
-| Native plugin marketplace | Claude Code | Register in `.claude-plugin/marketplace.json`; users `/plugin install`. The external `superpowers-marketplace` repo is the source of truth users install from — see the release steps in `CLAUDE.md`. |
+| Native plugin marketplace | Claude Code | Register in `.claude-plugin/marketplace.json` (the `superpowers-dev` development marketplace); users `/plugin install`. Users install from the external `obra/superpowers-marketplace` repo or Anthropic's official marketplace — see README's Claude Code section. |
 | External marketplace fork, synced by script | Codex | `scripts/sync-to-codex-plugin.sh` rsyncs the tracked plugin files into a separate fork repo and opens a PR. Read its include/exclude list so you ship the right tree (it deliberately drops repo-internal dirs and other harnesses' dotdirs). |
 | Git-URL extension install | Gemini, Kimi Code, OpenCode | Users install from a git URL (`gemini extensions install …`; Kimi Code `/plugins install …`; an `opencode.json` `plugin` array entry). Document the exact command. |
 | Package-manifest fields | pi | Declared through fields in the repo-root `package.json`; users install via the harness's package command. |
@@ -763,15 +768,19 @@ single file that's valid as both a Windows batch script and a Unix shell script.
 On Windows, `cmd.exe` runs the batch portion, which locates `bash` (Git for
 Windows, then `bash` on PATH) and runs the named hook script; if no bash is
 found it exits cleanly so the harness still works, just without injection. On
-Unix, the leading `:` makes the batch block a no-op and the shell runs the
-script directly.
+Unix (`bash`/`zsh`/`sh`/`ash`), a four-line `:;` prologue before `@echo off` (no
+heredocs, which deadlock GNU `bash >= 5.1` on macOS under shrunken 512-byte xnu
+pipes, and no bare `#` comments before `@echo off`, which `cmd.exe` would error
+on) uses `${0%[/\\]*}` fork-free, selects `$BASH` → `bash` → `zsh` → `sh` →
+`/bin/sh` (working on empty `PATH` and on `sh`/`ash`/`dash`-only systems), and
+`exec`s the named hook script.
 
 Two rules this enforces, which you must respect:
 
 - **Hook scripts are extensionless** (`session-start`, not `session-start.sh`).
   Claude Code's Windows handling prepends `bash` to any command containing
   `.sh`, which would double-invoke. Name your hook script without an extension.
-- Don't write per-OS variants of the hook script. One extensionless bash script
+- Don't write per-OS variants of the hook script. One extensionless POSIX `sh` script
   plus the polyglot wrapper covers all three platforms.
 
 `hooks/run-hook.cmd` itself is the authoritative implementation — read it. See
@@ -802,7 +811,7 @@ Use this as the live index; when in doubt, read the files, not this table.
 
 | Harness | Entry point | Bootstrap mechanism | Tool mapping | Tests | Distribution |
 |---|---|---|---|---|---|
-| Antigravity (`agy`) | `.antigravity-plugin/plugin.json` | surfaced skill index: `using-superpowers`' description triggers it (no session-start hook event exists) | `references/antigravity-tools.md` | `tests/antigravity/` | `agy plugin install` git URL; Antigravity Marketplace |
+| Antigravity (`agy`) | `.antigravity-plugin/plugin.json` | surfaced skill index: `using-superpowers`' description triggers it (chosen on agy 1.3.1 before `SessionStart`; see Part 5 Step 5) | `references/antigravity-tools.md` | `tests/antigravity/` | `agy plugin install` git URL; Antigravity Marketplace |
 | Claude Code | `.claude-plugin/plugin.json` + `hooks/hooks.json` | shell hook → `hooks/session-start` (`hookSpecificOutput.additionalContext`) | native `Skill` tool; no adapter file needed | `tests/hooks/` | marketplace |
 | Codex | `.codex-plugin/plugin.json` (declares empty `hooks`) | native skill discovery (no session-start hook) | `references/codex-tools.md` | `tests/codex/`, `tests/codex-plugin-sync/` | fork sync (`scripts/sync-to-codex-plugin.sh`) |
 | Cursor | `.cursor-plugin/plugin.json` + `hooks/hooks-cursor.json` | shell hook → `hooks/session-start` (`additional_context`) | none needed (Claude Code–compatible tool surface) | `tests/hooks/` | hand-authored |
