@@ -209,11 +209,22 @@ prepare_metadata_root() {
   elif [[ -f "$source" ]]; then
     case "$source" in
       *.tar.gz|*.tgz)
+        # Reject absolute paths, parent escapes, and symlink/hardlink members before extracting:
+        # a tampered "prior package" archive must not write outside the staging dir.
+        if tar -tzf "$source" | grep -qE '^(/|\.\./|.*/(\.\./))'; then
+          die "metadata archive contains absolute or parent-escaping paths: $source"
+        fi
+        if tar -tvzf "$source" | grep -qE '^l|^h'; then
+          die "metadata archive contains link members: $source"
+        fi
         tar -xzf "$source" -C "$METADATA_WORK"
         root="$METADATA_WORK"
         ;;
       *.zip)
         command -v unzip >/dev/null || die "unzip not found in PATH"
+        if unzip -Z1 "$source" | grep -qE '^(/|\.\./|.*/(\.\./))'; then
+          die "metadata archive contains absolute or parent-escaping paths: $source"
+        fi
         unzip -q "$source" -d "$METADATA_WORK"
         root="$METADATA_WORK"
         ;;
