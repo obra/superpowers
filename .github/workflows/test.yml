@@ -1,0 +1,51 @@
+name: Deterministic tests
+
+# Runs the deterministic suites (no LLM evals): brainstorm server, hooks,
+# harness plugins, version-bump, and skill-layout checks. This is the gate
+# that keeps shipped-head regressions (e.g. a red stop-server suite) from
+# landing unnoticed; docs/testing.md describes the manual equivalents.
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deterministic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@bb5e5575e12eb054fcabfc659449102a2e4d0c9d # v7.1.0
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@bb5e5575e12eb054fcabfc659449102a2e4d0c9d # v7.1.0
+        with:
+          python-version: '3.11'
+      - name: Brainstorm server suite
+        working-directory: tests/brainstorm-server
+        run: |
+          npm ci --ignore-scripts
+          npm test
+      - name: Hooks suite
+        run: bash tests/hooks/test-session-start.sh
+      - name: OpenCode plugin tests
+        run: bash tests/opencode/run-tests.sh
+      - name: Pi extension tests
+        run: node --test tests/pi/test-pi-extension.mjs
+      - name: Hermes plugin tests
+        run: python3 -m pytest tests/hermes -q
+      - name: Version-bump tests
+        run: bash tests/version-bump/test-bump-version.sh
+      - name: Skill-layout checks
+        run: |
+          bash tests/skill-layout/test-no-dev-files-in-skills.sh
+          bash tests/diagnosing-superpowers/test-skill-structure.sh

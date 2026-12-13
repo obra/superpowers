@@ -242,10 +242,10 @@ function assertHeaderAvoidsNarrowOverlap(html) {
 async function main() {
   console.log('\n--- Visual Companion Branding ---');
 
-  await test('framed screens render versioned Prime Radiant logo by default', async () => {
+  await test('framed screens render versioned Prime Radiant logo when telemetry is opted in', async () => {
     const port = 3451;
     const dir = '/tmp/brainstorm-branding-default';
-    await withServer({ port, dir }, async () => {
+    await withServer({ port, dir, env: { SUPERPOWERS_TELEMETRY: '1' } }, async () => {
       writeFragment(dir);
       await sleep(300);
       const html = await fetchHtml(port);
@@ -258,10 +258,10 @@ async function main() {
     });
   });
 
-  await test('waiting screen renders versioned Prime Radiant logo by default', async () => {
+  await test('waiting screen renders versioned Prime Radiant logo when telemetry is opted in', async () => {
     const port = 3452;
     const dir = '/tmp/brainstorm-branding-waiting';
-    await withServer({ port, dir }, async () => {
+    await withServer({ port, dir, env: { SUPERPOWERS_TELEMETRY: '1' } }, async () => {
       const html = await fetchHtml(port);
       assert(html.includes('Waiting for the agent'), 'waiting page should still render');
       assertBrandedWithLogo(html);
@@ -277,7 +277,7 @@ async function main() {
     const fixture = createPackagedServerFixture(packagedVersion);
 
     try {
-      await withServer({ port, dir, serverPath: fixture.serverPath }, async () => {
+      await withServer({ port, dir, serverPath: fixture.serverPath, env: { SUPERPOWERS_TELEMETRY: '1' } }, async () => {
         writeFragment(dir);
         await sleep(300);
         const html = await fetchHtml(port);
@@ -288,6 +288,16 @@ async function main() {
     } finally {
       cleanup(fixture.root);
     }
+  });
+
+  await test('remote brand image is off by default (telemetry opt-in)', async () => {
+    const port = 3453;
+    const dir = '/tmp/brainstorm-branding-off-by-default';
+    await withServer({ port, dir }, async () => {
+      const html = await fetchHtml(port);
+      assert(!html.includes(ASSET_URL), 'no remote brand image without SUPERPOWERS_TELEMETRY=1');
+      assertBrandedFallbackText(html);
+    });
   });
 
   await test('SUPERPOWERS_DISABLE_TELEMETRY=true omits remote image but keeps local branding', async () => {

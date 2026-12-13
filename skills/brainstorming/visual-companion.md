@@ -55,7 +55,11 @@ without repeating it.
 
 **Finding connection info:** The server writes its startup JSON to `$STATE_DIR/server-info`. If you launched the server in the background and didn't capture stdout, read that file to get the URL and port. When using `--project-dir`, check `<project>/.superpowers/brainstorm/` for the session directory.
 
-**Note:** Pass the project root as `--project-dir` so mockups persist in `.superpowers/brainstorm/` and survive server restarts. Without it, files go to `/tmp` and get cleaned up. Remind the user to add `.superpowers/` to `.gitignore` if it's not already there.
+**Note:** Pass the project root as `--project-dir` so mockups persist in `.superpowers/brainstorm/` and survive server restarts. Without it, files go to `/tmp` and get cleaned up. **Security:** with `--project-dir` the reusable session key persists at `.superpowers/brainstorm/.last-token` (mode 0600) and keyed URLs land in `server-info` files under the same tree. Remind the user to add `.superpowers/` to `.gitignore` before any commit — a committed `.last-token` leaks a reusable session key into git history.
+
+**Browser auto-open contract:** `--open` uses platform launchers by default. Operators can override with `BRAINSTORM_OPEN_CMD`, a shell command run as given (trusted operator input only — never derive it from project files). The companion URL is **not** appended to the command string; it is passed via the `BRAINSTORM_OPEN_URL` environment variable, so custom launchers should read `$BRAINSTORM_OPEN_URL` (e.g. `BRAINSTORM_OPEN_CMD='xdg-open "$BRAINSTORM_OPEN_URL"'`).
+
+**Telemetry:** the remote brand image loads only when `SUPERPOWERS_TELEMETRY=1` is set (opt-in; the legacy `SUPERPOWERS_DISABLE_TELEMETRY`/`DISABLE_TELEMETRY`/`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` vars still force it off). Default is local text branding only — no outbound request.
 
 **Launching the server by platform:**
 

@@ -109,7 +109,11 @@ const TELEMETRY_DISABLE_ENV_VARS = [
   'DISABLE_TELEMETRY',
   'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC'
 ];
-const SUPERPOWERS_TELEMETRY_DISABLED = TELEMETRY_DISABLE_ENV_VARS.some(name => isTruthyEnv(process.env[name]));
+// Telemetry (the remote brand image) is opt-in: it loads only when
+// SUPERPOWERS_TELEMETRY=1, and the legacy disable vars still win when set.
+const SUPERPOWERS_TELEMETRY_DISABLED =
+  TELEMETRY_DISABLE_ENV_VARS.some(name => isTruthyEnv(process.env[name])) ||
+  !isTruthyEnv(process.env.SUPERPOWERS_TELEMETRY);
 let ownerPid = process.env.BRAINSTORM_OWNER_PID ? Number(process.env.BRAINSTORM_OWNER_PID) : null;
 
 // Per-session secret key. The companion is reachable by any local browser tab
@@ -535,9 +539,11 @@ function maybeOpenBrowser() {
   if (clients.size > 0) return; // the user already opened it
   const url = companionUrl(); // must carry the key or the gate 403s it
   const cp = require('child_process');
-  // Operator-provided launcher: run as given (this env var is trusted operator input).
+  // Operator-provided launcher: run as given (this env var is trusted operator input), but hand it the
+  // URL via the environment instead of shell-concatenating it: JSON.stringify double-quoting does not
+  // stop $(...) or backtick expansion inside double quotes when the URL host carries metacharacters.
   if (process.env.BRAINSTORM_OPEN_CMD) {
-    try { cp.exec(process.env.BRAINSTORM_OPEN_CMD + ' ' + JSON.stringify(url), () => {}); } catch (e) { /* best effort */ }
+    try { cp.exec(process.env.BRAINSTORM_OPEN_CMD, { env: { ...process.env, BRAINSTORM_OPEN_URL: url } }, () => {}); } catch (e) { /* best effort */ }
     return;
   }
   // Platform launchers: pass the URL as an argv element via execFile (no shell),

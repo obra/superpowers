@@ -96,16 +96,20 @@ Pi does not ship a standard task-list tool. If an installed todo/task tool is av
 }
 
 function messageContainsBootstrap(message: unknown): boolean {
+	// Part-start match, mirroring the OpenCode plugin's combined marker: the injected part begins
+	// with `<EXTREMELY_IMPORTANT>\n<BOOTSTRAP_MARKER>`. A user message merely mentioning the marker
+	// text mid-message must not permanently suppress bootstrap for the session.
+	const prefix = `${EXTREMELY_IMPORTANT_MARKER}\n${BOOTSTRAP_MARKER}`;
 	const content = (message as { content?: unknown }).content;
-	if (typeof content === "string") return content.includes(BOOTSTRAP_MARKER);
+	if (typeof content === "string") return content.startsWith(prefix);
 	if (!Array.isArray(content)) return false;
 	return content.some((part) => {
 		return (
 			part &&
 			typeof part === "object" &&
 			(part as { type?: unknown }).type === "text" &&
-			typeof (part as { text?: unknown }).text === "string" &&
-			(part as { text: string }).text.includes(BOOTSTRAP_MARKER)
+			typeof (part as { text: string }).text === "string" &&
+			(part as { text: string }).text.startsWith(prefix)
 		);
 	});
 }

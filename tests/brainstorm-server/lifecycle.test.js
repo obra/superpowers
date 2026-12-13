@@ -60,9 +60,11 @@ function firstServerStarted(out) {
 function openCaptureCommand(dir, marker) {
   const scriptPath = path.resolve(dir, 'capture-open.cjs');
   const markerPath = path.resolve(marker);
+  // The companion URL arrives via the BRAINSTORM_OPEN_URL environment variable (never shell-quoted
+  // into the command string), so capture from env.
   fs.writeFileSync(scriptPath,
     "const fs = require('fs');\n" +
-    "fs.appendFileSync(process.argv[2], process.argv[3] + '\\n');\n");
+    "fs.appendFileSync(process.argv[2], (process.env.BRAINSTORM_OPEN_URL || '') + '\\n');\n");
   return `node ${JSON.stringify(scriptPath)} ${JSON.stringify(markerPath)}`;
 }
 

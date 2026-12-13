@@ -109,8 +109,10 @@ if [[ -f "$PID_FILE" ]]; then
   rm -f "$PID_FILE" "$SERVER_ID_FILE" "${STATE_DIR}/server.log"
   mark_stopped "stop-server.sh"
 
-  # Only delete ephemeral /tmp directories
-  if [[ "$SESSION_DIR" == /tmp/* ]]; then
+  # Only delete this server's own ephemeral directories (the /tmp/brainstorm-* naming
+  # start-server.sh creates). A persistent --project-dir session kept under /tmp must survive:
+  # the directory is the user's project state, not scratch.
+  if [[ "$SESSION_DIR" == /tmp/brainstorm-* ]]; then
     rm -rf "$SESSION_DIR"
   fi
 

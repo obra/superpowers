@@ -155,7 +155,9 @@ if [[ -n "$PROJECT_DIR" ]]; then
   export BRAINSTORM_PORT_FILE="${PROJECT_DIR}/.superpowers/brainstorm/.last-port"
   export BRAINSTORM_TOKEN_FILE="${PROJECT_DIR}/.superpowers/brainstorm/.last-token"
 else
-  SESSION_DIR="/tmp/brainstorm-${SESSION_ID}"
+  # mktemp -d: an unpredictable private directory instead of a predictable /tmp name a
+  # pre-planted symlink could hijack (mkdir -p would happily follow it).
+  SESSION_DIR="$(mktemp -d "${TMPDIR:-/tmp}/brainstorm-XXXXXX")"
 fi
 
 STATE_DIR="${SESSION_DIR}/state"
