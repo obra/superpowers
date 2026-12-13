@@ -109,7 +109,11 @@ const TELEMETRY_DISABLE_ENV_VARS = [
   'DISABLE_TELEMETRY',
   'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC'
 ];
-const SUPERPOWERS_TELEMETRY_DISABLED = TELEMETRY_DISABLE_ENV_VARS.some(name => isTruthyEnv(process.env[name]));
+// Telemetry (the remote brand image) is opt-in: it loads only when
+// SUPERPOWERS_TELEMETRY=1, and the legacy disable vars still win when set.
+const SUPERPOWERS_TELEMETRY_DISABLED =
+  TELEMETRY_DISABLE_ENV_VARS.some(name => isTruthyEnv(process.env[name])) ||
+  !isTruthyEnv(process.env.SUPERPOWERS_TELEMETRY);
 let ownerPid = process.env.BRAINSTORM_OWNER_PID ? Number(process.env.BRAINSTORM_OWNER_PID) : null;
 
 // Per-session secret key. The companion is reachable by any local browser tab
