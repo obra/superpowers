@@ -755,7 +755,6 @@ module.exports = {
   encodeFrame,
   decodeFrame,
   browserLauncherForPlatform,
-  respondWithRequestError,
   OPCODES,
   MAX_FRAME_PAYLOAD_BYTES
 };
