@@ -108,7 +108,7 @@ Jesse or Drew (@arittr) squash-merges it.
 
 4. **Bump the marketplace.** In [obra/superpowers-marketplace](https://github.com/obra/superpowers-marketplace), set the superpowers entry's `version` in `.claude-plugin/marketplace.json` to `X.Y.Z`. Commit it directly to `main` as `Update superpowers to vX.Y.Z` and push. There's no local checkout, so clone it to a temp directory. This step gets forgotten: the marketplace sat at 6.3.0 through two releases.
 
-5. **The Codex package.** Drew owns uploading Superpowers to the OpenAI plugin marketplace. `scripts/package-codex-plugin.sh` builds the archive. Build it from `main`, never `dev`.
+5. **The Codex package.** Drew owns uploading Superpowers to the OpenAI plugin marketplace. Run `scripts/package-codex-plugin.sh` from a clean checkout of `main`, never `dev`. It writes `dist/superpowers-X.Y.Z.zip`.
 
 ## 6. Verify
 
