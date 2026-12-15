@@ -106,6 +106,19 @@ Source of truth is `PAIRS` in `contrast-check.mjs`. Verdict is for text.
 
 The checker also holds the hue-step rows (ink and white on steps 2-6 and 8 of each hue).
 
+## Checked pairs (not in the manual)
+
+Pairings that come up in app and data views, verified with the checker. Run it again for anything else.
+
+| Command | Result | Use |
+|---|---|---|
+| `node contrast-check.mjs text-muted green-7 --size body-18` | 4.48:1, small text FAIL (exit 1) | No `text-muted` on the lime band; use `text-body` |
+| `node contrast-check.mjs text-body green-7 --size body-18` | 9.72:1, PASS | Running and supporting text on the lime band |
+| `node contrast-check.mjs ink grey-7 --size body-18` | 13.52:1, PASS | Text on a `grey-7` chip or tag |
+| `node contrast-check.mjs surface ink --size body-18` | 16.88:1, PASS | White letter on an `ink` series badge |
+| `node contrast-check.mjs grey-5 ink --ui` | 4.32:1, ui PASS | `grey-5` chart segment next to an `ink` segment |
+| `node contrast-check.mjs grey-5 surface-subtle --ui` | 3.51:1, ui PASS | Dashed disabled border on the grey card |
+
 ## Research basis
 
 | Source | What it backs | URL |

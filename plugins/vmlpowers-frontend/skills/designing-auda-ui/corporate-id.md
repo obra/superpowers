@@ -142,6 +142,20 @@ Checked numbers at the reference widths (computed and painted in a scratch page)
 
 Below the reference width every length scales with the rule, so the percentages and dot counts stay the same. At 343px the hero T is 2.3px and the thin line 1.2px.
 
+## Rule with content (*derived*)
+
+The hero rule may be split across a row of columns (summary figures, per-series blocks): the heavy row spans the whole row, and the columns' top lines together form the thin row. The manual does not cover this; every value below is *derived*.
+
+| Part | Rule |
+|---|---|
+| Heavy row | Full width of the row of columns, with its run of 11 dots, directly above them |
+| Thin row | Each column's top line at T/2; the gaps between columns break it |
+| Thin dots | Keep the run of 14 dots (both runs stay, "Do and do not"). In a row of three put it on the last column, about 12% in; when the columns stack, move it to the first column so it stays next to the heavy row |
+| Spacing | Line centres stay `--rule-offset` apart: the gap between the heavy row box and the column tops is `--gap − T` |
+| Scaling | Put `container-type: inline-size` on the parent that holds both rows and compute T, T/2, dot size and pitch from it (same `cqi` factors as `.rule`), so the thin row stays half the heavy row at every width |
+| Layout | Three columns or one, never 2 + 1, so no column is stranded away from the heavy row |
+| States | When the columns are absent (error, empty), show the whole two-row hero rule instead |
+
 ## Dotted borders
 
 Use radial-gradient dots at the manual's diameter and pitch. Never `border-style: dotted`.

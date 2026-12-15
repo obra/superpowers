@@ -70,6 +70,25 @@ $(printf '%s\n' "$out" | grep -E '^FAIL' || printf '%s\n' "$out")"
       [[ "$rc" == "$want" ]] || fail "$dir/contrast-check.mjs ${args%|*} exited $rc, expected $want"
     done
   fi
+
+  # brand-lint.mjs: a clean rule passes (exit 0), each violation class fails (exit 1) and is named.
+  [[ -f "$dir/brand-lint.mjs" ]] || { fail "$dir/brand-lint.mjs missing"; return 0; }
+  command -v node >/dev/null 2>&1 || return 0
+  local tmp
+  tmp=$(mktemp -d)
+  printf '%s\n' '.ok { font-weight: 400; padding: var(--space-16) 0; color: var(--ink); border-radius: 0; }' > "$tmp/ok.css"
+  node "$dir/brand-lint.mjs" "$tmp/ok.css" >/dev/null 2>&1 || fail "$dir/brand-lint.mjs flags a clean rule"
+  local bad id out2
+  for bad in "font-weight: 700|font-weight" "padding: 15px|raw-spacing" "border-radius: 8px|radius" \
+             "border: 1px dotted var(--ink)|dotted" "color: #333|raw-hex" "line-height: 1|raw-line-height"; do
+    id="${bad##*|}"
+    printf '.x { %s; }\n' "${bad%|*}" > "$tmp/bad.css"
+    rc=0
+    out2=$(node "$dir/brand-lint.mjs" "$tmp/bad.css" 2>&1) || rc=$?
+    [[ "$rc" == 1 ]] || fail "$dir/brand-lint.mjs '${bad%|*}' exited $rc, expected 1"
+    grep -q " $id " <<<"$out2" || fail "$dir/brand-lint.mjs '${bad%|*}' did not report $id"
+  done
+  rm -rf "$tmp"
 }
 
 check_skill() {

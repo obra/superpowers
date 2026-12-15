@@ -20,6 +20,17 @@ Rules first. Token names are in `tokens.css`. Contrast rules are in `colour-and-
 | `--font-accent` | Platypi Light 300, italic | Eyebrow above a headline, figure labels, bylines |
 | `--font-diagram` | Fraunces, italic | Diagram node labels, in pure black. Weight is unconfirmed (about 420); 400 is used. See `open-points.md` |
 
+## Loading the faces
+
+Self-host the faces; do not link `fonts.googleapis.com`. A Google Fonts link sends every visitor's IP address to a non-EU processor with no consent step, which breaks EU data residency. All four faces are under the SIL Open Font License, so their files may ship with the site.
+
+| Stack | How |
+|---|---|
+| Next.js | `next/font/local` with the `.woff2` files in the repo (or `next/font/google`, which downloads at build time and serves first-party) |
+| Static HTML | `@font-face` rules pointing at `.woff2` files next to the page, `font-display: swap` |
+
+Load only the weights in use: Geist 400, Geist Mono 400, Platypi 300 italic, Fraunces 400 italic (diagrams only).
+
 ## Type tokens
 
 Size and line height are slide px at the 1920 reference width (manual pp. 6-7). The 375 minimum is *derived*. Each token is a pair: `--text-<name>-size` and `--text-<name>-lh` (unitless).

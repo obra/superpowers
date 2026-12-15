@@ -36,6 +36,8 @@ html { scroll-padding-top: var(--header-height); }  /* sticky header height, set
 ```
 
 - Set `--header-height` to the sticky header's real height, plus `--space-8` (*derived*), so focused and scrolled-to elements land below it.
+- Any other pinned block (a chart key, an axis) must fit on one line where it is pinned. If it wraps to several lines on phones, unpin it there (`position: static` below the breakpoint): a fixed offset cannot keep focused rows clear of a block whose height changes.
+- Hover styles that set `box-shadow` replace the ring's white band. When hover and focus apply together, keep both: `:hover:focus-visible { box-shadow: <hover shadow>, 0 0 0 4px var(--surface); }`.
 - Check the ring on every ground it sits on: run `node contrast-check.mjs <ring> <ground> --focus` for both `ink` and `surface`. At least one must pass.
 
 | Ground | `ink` ring | `surface` ring | Result |

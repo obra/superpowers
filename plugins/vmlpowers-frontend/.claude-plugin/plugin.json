@@ -1,7 +1,7 @@
 {
   "name": "vmlpowers-frontend",
   "description": "Frontend skills for vmlpowers: VML coding conventions, UI design gate, Playwright e2e tests, readiness evaluation, auda brand UI",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "author": {
     "name": "VML"
   },

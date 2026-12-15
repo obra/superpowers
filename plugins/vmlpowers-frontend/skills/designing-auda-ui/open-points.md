@@ -61,6 +61,10 @@ Not read from the manual. Each is marked *derived* in place.
 | Diagram node names in pure black (`grey-0`, pp. 7 and 15) and all other diagram text in `ink`, against p. 14 "text stays ink" | `diagrams.md` |
 | Diagram stacked-list fallback below 768px, connector dash lengths, node CSS | `diagrams.md` |
 | All state treatments: underline offset and hover thickness, nav hover, current page mark, hover and active steps, selected bar, disabled dashed grey-5 border, error bar, sticky header offset | `states.md` |
+| Unpinning pinned blocks that wrap on phones; keeping the focus band under hover shadows | `states.md` |
+| All of `data-ui.md`: one grey block per view, monochrome chart fills (ink / grey-5 / ink dots at a 4px pitch), chart key layout, number-table rules, summary figures under a rule, skeleton and in-button progress dots, the filter sentence and its dotted-underline value controls, square radio, density rules, unpinning on phones | `data-ui.md` |
+| Rule with content: splitting the hero rule across a row of columns (thin dots 12% into the last column, moved to the first when stacked; three-or-one layout) | `corporate-id.md` |
+| Self-hosting the faces instead of a Google Fonts link (EU data residency) | `typography.md` |
 
 ## Sources dropped
 
