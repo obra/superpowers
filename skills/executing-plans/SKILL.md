@@ -50,9 +50,11 @@ those, stop and ask.
 
 - You have a plan from superpowers:writing-plans and your human partner
   chose inline execution at the handoff.
+
 - Your harness has no subagent tool (see the per-platform references in
   `../using-superpowers/references/`). Never fabricate a dispatch; run
   the plan here.
+
 - Tasks are mostly independent — the same precondition as
   superpowers:subagent-driven-development.
 
@@ -143,6 +145,7 @@ and the new one resumes from the same ledger.
   (`<repo-root>/.superpowers/sdd/<plan-basename>/`), home to every
   artifact for THIS plan: ledger, briefs, review packages. Another plan's
   directory is never yours to read or write.
+
 - Check for this plan's ledger at `<workspace>/progress.md`. If its first
   line names your plan file, tasks with a `Task <N>: complete` line are
   DONE — do not redo them; resume at the first task without one. Their
@@ -150,8 +153,10 @@ and the new one resumes from the same ledger.
   them: after compaction, trust the ledger and `git log` over your own
   recollection. A ledger whose first line names a different plan file is
   another plan's progress: leave it and start your own, fresh.
+
 - Create the ledger with its identity as the first line:
   `# SDD ledger — plan: <plan file path>`.
+
 - `git clean -fdx` will destroy the workspace (it's git-ignored scratch);
   if that happens, recover the completed tasks from `git log`. Rulings and
   deferred minors are not in git: they are lost.
@@ -191,6 +196,7 @@ in the workspace and read its tail; read a brief, not the whole plan.
   Read the brief for every task, including ones you remember from setup:
   what you remember is a summary, the brief has the exact values,
   signatures, and test cases.
+
 - Mark the task's todo in_progress.
 
 Every tool call is a turn that re-reads your whole context. Bookkeeping
@@ -211,6 +217,7 @@ read its output, and compare. Three outcomes:
 - **Matches.** Next step.
 - **The code is wrong.** Use superpowers:systematic-debugging. Find the
   cause; never patch the symptom to make the step's output match.
+
 - **The plan is wrong** — a step contradicts the spec, an interface from an
   earlier task doesn't match what this task consumes, a command that
   cannot work. Rule on the smallest change that satisfies the spec, ledger
@@ -228,8 +235,10 @@ in this session — not inferred from the diff looking right:
 
 - Every test the brief names exists and ran in this task, and you read
   the output.
+
 - The final test run for the task passed — `task-done` is that run, and
   it writes the command, exit status, summary line, and log filename into the ledger line.
+
 - Every `Expected:` line in the brief was compared against real output.
 - Every deviation from the brief has a `Ruling:` line in the ledger.
 
