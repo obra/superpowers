@@ -124,13 +124,17 @@ Return: Summary of what you found and what you fixed.
 **✅ Constraints:** "Do NOT change production code" or "Fix tests only"
 
 **❌ Vague output:** "Fix it" - you don't know what changed
+
 **✅ Specific:** "Return summary of root cause and changes"
 
 ## When NOT to Use
 
 **Related failures:** Fixing one might fix others - investigate together first
+
 **Need full context:** Understanding requires seeing entire system
+
 **Exploratory debugging:** You don't know what's broken yet
+
 **Shared state:** Agents would interfere (editing same files, using same resources)
 
 ## Real Example from Session
@@ -138,6 +142,7 @@ Return: Summary of what you found and what you fixed.
 **Scenario:** 6 test failures across 3 files after major refactoring
 
 **Failures:**
+
 - agent-tool-abort.test.ts: 3 failures (timing issues)
 - batch-completion-behavior.test.ts: 2 failures (tools not executing)
 - tool-approval-race-conditions.test.ts: 1 failure (execution count = 0)
