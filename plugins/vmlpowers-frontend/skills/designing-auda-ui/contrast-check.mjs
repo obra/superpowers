@@ -6,20 +6,21 @@ import { readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const base = [
-  { fg: 'ink', bg: 'surface', manual: 16.9, expect: 'small' },
-  { fg: 'text-body', bg: 'surface', manual: 12.1, expect: 'small' },
-  { fg: 'text-muted', bg: 'surface', manual: 5.6, expect: 'small' },
-  { fg: 'text-muted', bg: 'surface-subtle', manual: 5.0, expect: 'small' },
-  { fg: 'grey-3', bg: 'surface', manual: 8.2, expect: 'small' },
-  { fg: 'grey-5', bg: 'surface', manual: 3.9, expect: 'fail' },
-  { fg: 'grey-6', bg: 'surface', manual: 2.1, expect: 'fail' },
-  { fg: 'blue-7', bg: 'blue-3', manual: 4.18, expect: 'large' },
-  { fg: 'grey-8', bg: 'blue-3', manual: 4.7, expect: 'small' },
-  { fg: 'ink', bg: 'green-7', manual: 13.6, expect: 'small' },
-  { fg: 'ink', bg: 'blue-3', manual: 3.2, expect: 'fail' },
+  { fg: 'ink', bg: 'surface', ref: 16.9, expect: 'small' },
+  { fg: 'grey-2', bg: 'surface', ref: 12.1, expect: 'small' },
+  { fg: 'text-muted', bg: 'surface', ref: 5.6, expect: 'small' },
+  { fg: 'text-muted', bg: 'surface-subtle', ref: 5.0, expect: 'small' },
+  { fg: 'grey-3', bg: 'surface', ref: 8.2, expect: 'small' },
+  { fg: 'grey-5', bg: 'surface', ref: 3.9, expect: 'fail' },
+  { fg: 'grey-6', bg: 'surface', ref: 2.1, expect: 'fail' },
+  { fg: 'blue-7', bg: 'blue-3', ref: 4.18, expect: 'large' },
+  { fg: 'grey-8', bg: 'blue-3', ref: 4.7, expect: 'small' },
+  { fg: 'ink', bg: 'green-7', ref: 13.6, expect: 'small' },
+  { fg: 'ink', bg: 'blue-3', ref: 3.2, expect: 'fail' },
 ];
 
-// Manual pages 15-17, per step: [ink on it, white on it, ink expect, white expect].
+// Per hue step: [ink on it, white on it, ink expect, white expect]. The white-on-it ratios are printed on
+// the palette page of the guidelines 1.0 (p. 16); the ink-on-it ratios come from the earlier manual v2.
 const stepRows = {
   2: [2.0, 8.5, 'fail', 'small'],
   3: [3.2, 5.2, 'fail', 'small'],
@@ -28,7 +29,7 @@ const stepRows = {
   6: [9.9, 1.7, 'small', 'fail'],
   8: [15.3, 1.1, 'small', 'fail'],
 };
-// Per-hue deviations in the manual's printed ink numbers.
+// Per-hue deviations in the printed ink numbers.
 const inkOverride = {
   yellow: { 3: 3.3, 6: 10.0 },
   green: { 5: 6.7, 6: 10.0 },
@@ -39,8 +40,8 @@ const hueSteps = [];
 for (const h of ['blue', 'green', 'yellow', 'red']) {
   for (const [s, [ink, white, inkExp, whiteExp]] of Object.entries(stepRows)) {
     const o = inkOverride[h]?.[s];
-    hueSteps.push({ fg: 'ink', bg: `${h}-${s}`, manual: o ?? ink, expect: inkExp });
-    hueSteps.push({ fg: 'surface', bg: `${h}-${s}`, manual: white, expect: whiteExp });
+    hueSteps.push({ fg: 'ink', bg: `${h}-${s}`, ref: o ?? ink, expect: inkExp });
+    hueSteps.push({ fg: 'surface', bg: `${h}-${s}`, ref: white, expect: whiteExp });
   }
 }
 
@@ -51,9 +52,9 @@ function runAll() {
   for (const p of PAIRS) {
     const r = verdict(p.fg, p.bg, {});
     const got = r.small && r.halves ? 'small' : r.large && r.halves ? 'large' : 'fail';
-    const ok = got === p.expect && Math.abs(r.ratio - p.manual) <= 0.05;
+    const ok = got === p.expect && Math.abs(r.ratio - p.ref) <= 0.05;
     if (!ok) bad++;
-    console.log(`${ok ? 'ok  ' : 'FAIL'} ${p.fg} on ${p.bg}: computed ${r.ratio.toFixed(2)} manual ${p.manual} expect ${p.expect} got ${got}`);
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${p.fg} on ${p.bg}: computed ${r.ratio.toFixed(2)} reference ${p.ref} expect ${p.expect} got ${got}`);
   }
   console.log(`${PAIRS.length - bad}/${PAIRS.length} ok`);
   return bad ? 1 : 0;
@@ -131,7 +132,7 @@ export function verdict(fg, bg, { size = 0, ui = false, focus = false } = {}, cs
   const b = resolve(bg, tokens, css);
   const r = ratio(f.hex, b.hex);
   const checked = !!(f.step && b.step);
-  // A named token with no ramp step (chart-*) is for chart marks only: never text or focus.
+  // A named colour token with no ramp step is never text or focus.
   const offRamp = [f, b].some((s) => !s.isHex && !s.step);
   const halves = checked ? half(f.step) !== half(b.step) : !offRamp;
   const floored = Math.floor(r * 100) / 100;
@@ -179,7 +180,7 @@ function runPair(argv) {
   console.log(`large text ≥24px 3:1: ${pf(v.large)}${nr('large text')}`);
   console.log(`ui 3:1: ${pf(v.ui)}${nr('ui')}`);
   console.log(`focus ring (halves + 3:1): ${pf(v.focus)}${nr('focus')}`);
-  if (v.offRamp) console.log('warning: off-ramp token (chart marks only): text, large text and focus fail; only --ui is checked');
+  if (v.offRamp) console.log('warning: token has no ramp step: text, large text and focus fail; only --ui is checked');
   else if (!v.checked) console.log('warning: half rule not checked (hex input); use token names');
   console.log(`verdict (${tier}): ${pf(v.pass)}`);
   return v.pass ? 0 : 1;

@@ -1,23 +1,50 @@
 # Images
 
-Only two treatments are allowed. Anything else (full colour, duotone with two hues, filters that raise saturation) is off-brand.
+The guidelines 1.0 have no written image rules. They show imagery on the "Web Imagery" look-and-feel pages (pp. 32–33, 37). This file describes what those pages show and adds the accessibility rules for text over images (*derived*). Token names are in `tokens.css`.
 
-## 1. Greyscale
+## What the guidelines show
 
-0% saturation, done at build time. Use runtime `filter: grayscale(1)` only for deliberate hover effects.
+| Kind | Sample | Notes |
+|---|---|---|
+| Line illustration on a colour field | Chalk-like drawing in a pale yellow on a `blue-3` square | One hue as the ground, the drawing in a light step |
+| Photograph | A portrait in natural colour | Square crop, calm background. Full colour is in the samples |
+| Texture tile | Dotted-network drawing on a dark step-1 ground (`blue-1`, `green-1`, `yellow-1`, `red-1`) or on a pale step-7 ground | A row of tiles uses the same step across the four colours (guidelines p. 16) |
+| Title over an image | White Geist Semibold (`title-24`) at the bottom left of the tile | Sits on the dark part of the image |
+| Title under an image | `ink` Semibold title with `text-muted` metadata below the tile | No text on the image at all |
+| Icon | Small outline icons in `ink` at text height before list items (p. 29); a play mark on a translucent white square at the top left of a video tile (p. 32) | One line weight, no fills, no colour |
+
+## Rules
+
+1. Images are square-cornered and sit on the white page. Never a full-page colour or image ground (guidelines p. 16: never paint a whole page in one colour).
+2. In a row of colour tiles, keep one step across the colours, or steps of one colour.
+3. Texture tiles (grain, dotted network) are raster images, not CSS.
+4. Prefer the title under the image. Put text on an image only where the image is calm and dark or light enough behind every letter (next section).
+5. Greyscale or a single-hue overlay is an option when a photo is too loud next to the type. It was the only allowed treatment in the earlier manual; the guidelines 1.0 show colour photos, so it is no longer required (*carried over* as an option).
+
+## Text over images (*derived*)
+
+Text over an image is content on a ground (tier 1 in `colour-and-contrast.md`).
+
+- Check against the lightest part of the image behind the letters (for white text) or the darkest part (for dark text). Sample that pixel and pass it as hex.
+- If the image does not pass on its own, put a solid panel or a flat scrim in `ink`, grey or white between image and text. Never a gradient scrim and never a second hue.
+- The hex has no ramp step, so the half rule is "not checked". Place the sampled hex in a half yourself: grey-5 `#818180` or lighter counts as the light half, grey-4 `#686867` or darker as the dark half. Then pick a text colour from the opposite half.
+
+```bash
+node contrast-check.mjs surface "#4F4F4E" --size title-24   # sampled hex behind the text
+```
+
+Needs 4.5:1 for small text, 3:1 for large (24px or more rendered; `title-24` is small text on phones).
+
+## Optional treatments (*carried over*)
+
+Greyscale, done at build time:
 
 ```js
 import sharp from 'sharp';
 await sharp('in.jpg').grayscale().toFile('out.jpg');
 ```
 
-## 2. Single-hue overlay
-
-Greyscale image plus one overlay colour from one ramp at reduced opacity.
-
-```html
-<div class="tint"><img src="out.jpg" alt=""></div>
-```
+Single-hue overlay: a greyscale image plus one overlay colour from one ramp.
 
 ```css
 .tint { position: relative; }
@@ -38,30 +65,6 @@ Greyscale image plus one overlay colour from one ramp at reduced opacity.
 | Opacity | 40-70% |
 | Blend mode | `multiply` for dark hues, `screen` for light hues |
 | Hues per image | One |
-
-Tune within these bounds. The overlay is that section's colour field: no other hue in the same section (see `colour-and-contrast.md`, one colour field at a time).
-
-## Tone clamping
-
-Keep image tones inside the palette. Clamp the black point and contrast so a photo never out-shouts type. Pure black and pure white areas are out of range: aim for roughly `grey-1` to `grey-8` (*derived*).
-
-## Text over images
-
-Text over an image is content on a ground (tier 1 in `colour-and-contrast.md`).
-- Put a scrim or a solid panel between image and text. Never set text on a bare photo.
-- The scrim or panel is ink, grey or white, never a second hue.
-- Check against the darkest part (for light text) or lightest part (for dark text) of the image behind the letters. Sample that pixel and pass it as hex.
-- The hex has no ramp step, so the half rule is "not checked". Place the sampled hex in a half yourself: grey-5 `#818180` or lighter counts as the light half, grey-4 `#686867` or darker as the dark half (between the two, use the nearer step). Then pick a token in the opposite half and check it against the sampled hex.
-
-```bash
-node contrast-check.mjs surface "#4F4F4E" --size body-24   # sampled hex behind the text
-```
-
-Needs 4.5:1 for small text, 3:1 for large (24px or more rendered).
-
-## Texture tiles
-
-Texture tiles (grain, dot-network) are raster images, not CSS, per the manual.
 
 ## Sources
 

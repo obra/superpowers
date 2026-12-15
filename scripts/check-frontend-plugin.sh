@@ -78,9 +78,14 @@ $(printf '%s\n' "$out" | grep -E '^FAIL' || printf '%s\n' "$out")"
   tmp=$(mktemp -d)
   printf '%s\n' '.ok { font-weight: 400; padding: var(--space-16) 0; color: var(--ink); border-radius: 0; }' > "$tmp/ok.css"
   node "$dir/brand-lint.mjs" "$tmp/ok.css" >/dev/null 2>&1 || fail "$dir/brand-lint.mjs flags a clean rule"
+  # The three brand weights and a rounded line end pass.
+  printf '%s\n' '.t { font-weight: 500; } .s { font-weight: 600; } .cap { border-radius: 0 var(--line-cap) var(--line-cap) 0; }' > "$tmp/ok.css"
+  node "$dir/brand-lint.mjs" "$tmp/ok.css" >/dev/null 2>&1 || fail "$dir/brand-lint.mjs flags Medium, Semibold or a rounded line end"
   local bad id out2
   for bad in "font-weight: 700|font-weight" "padding: 15px|raw-spacing" "border-radius: 8px|radius" \
-             "border: 1px dotted var(--ink)|dotted" "color: #333|raw-hex" "line-height: 1|raw-line-height"; do
+             "border: 1px dotted var(--ink)|dotted" "color: #333|raw-hex" "line-height: 1|raw-line-height" \
+             "font-weight: 300|font-weight" "font-family: Fraunces, serif|typeface" \
+             "font-family: Geist Mono, monospace|typeface-mono"; do
     id="${bad##*|}"
     printf '.x { %s; }\n' "${bad%|*}" > "$tmp/bad.css"
     rc=0

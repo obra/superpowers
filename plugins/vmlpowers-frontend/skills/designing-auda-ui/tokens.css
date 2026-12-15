@@ -1,7 +1,9 @@
-/* Auda design tokens. Values read from the Auda design manual v2 (9 December 2026) unless marked derived.
-   The colour ramps match the official palette sheet AudaColour_palette.svg (8 December 2026) exactly. */
+/* Auda design tokens. Source: Auda visual identity guidelines 1.0 (December 2026) and the delivered design files.
+   Values the guidelines do not give are marked derived; values kept from the earlier design manual v2 are marked carried over.
+   The colour ramps match the delivered palette sheet (AudaColour palette.svg) exactly. */
 :root {
-  /* Colour ramps: step 0 is black, 9 is white. Steps 0-4 are the dark half, 5-9 the light half. */
+  /* Colour ramps, as on the palette pages (guidelines pp. 13-15): black, eight steps from dark to light, white.
+     Step 0 is black, steps 1-8 the eight steps, step 9 white. Steps 0-4 are the dark half, 5-9 the light half (derived). */
   --grey-0: #000000;
   --grey-1: #1D1D1B;
   --grey-2: #363634;
@@ -58,25 +60,23 @@
   --red-9: #FFFFFF;
 
   /* Semantic aliases */
-  --ink: var(--grey-1);
-  --text-body: var(--grey-2);
-  --text-muted: var(--grey-4);
+  --ink: var(--grey-1);            /* digital black: titles, body text, lines, the black logo files */
+  --text-body: var(--grey-1);      /* guidelines p. 11: titles and body text are black */
+  --text-muted: var(--grey-4);     /* introductions, metadata, breadcrumbs; grey-3 is also allowed */
   --surface: var(--grey-9);
   --surface-subtle: var(--grey-8);
-  --accent-banner-blue: var(--blue-3);
-  --accent-banner-lime: var(--green-7);
+  --accent-banner-blue: var(--blue-3);   /* callout band, guidelines p. 31 */
+  --accent-banner-lime: var(--green-7);  /* callout band, guidelines p. 36 */
 
-  /* Off-ramp chart colours (no ramp step; flagged open) */
-  --chart-ochre: #BA7A00;
-  --chart-near-black: #0C0C0C;
-  --chart-teal-fill: #7DD1DC;
-  --chart-teal-line: #1A748B;
-
-  /* Fonts */
+  /* Fonts: two typefaces (guidelines p. 11) */
   --font-sans: "Geist", system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, monospace;
-  --font-accent: "Platypi", Georgia, serif; /* Light 300, italic */
-  --font-diagram: "Fraunces", Georgia, serif; /* italic, 400 used, ~420 unconfirmed */
+  --font-accent: "Platypi", Georgia, serif; /* italic only, short accents */
+
+  /* Weights (guidelines p. 11) */
+  --weight-title-large: 500;  /* Geist Medium, titles of 40px and above */
+  --weight-title-small: 600;  /* Geist Semibold, titles of 24px and below */
+  --weight-body: 400;         /* Geist Regular */
+  --weight-accent: 400;       /* Platypi Italic, as named on p. 11 */
 
   /* Spacing: px at the 1920 reference width. Steps 20 and below are fixed. */
   /* derived — confirm with designer */ /* fluid minimums at 375px */
@@ -91,8 +91,9 @@
   --space-52: clamp(32px, 27.1456px + 1.2945vw, 52px);
   --space-72: clamp(40px, 32.233px + 2.0712vw, 72px);
 
-  /* Type: size and line height at 1920 from the manual; minimums at 375px */
-  /* derived — confirm with designer */ /* minimums at 375px */
+  /* Type. Line height follows guidelines p. 11: titles of 40px and above 107-121%, text of 24px and below 130-150%,
+     rounded to a multiple of 4 at the 1920 size. */
+  /* derived — confirm with designer */ /* the sizes themselves, and the minimums at 375px */
   --text-display-96-size: clamp(40px, 26.4078px + 3.6246vw, 96px);
   --text-display-96-lh: 1.083;
   --text-display-88-size: clamp(36px, 23.3786px + 3.3657vw, 88px);
@@ -101,47 +102,47 @@
   --text-heading-72-lh: 1.111;
   --text-heading-60-size: clamp(28px, 20.233px + 2.0712vw, 60px);
   --text-heading-60-lh: 1.2;
+  --text-heading-56-size: clamp(28px, 21.2039px + 1.8123vw, 56px);
+  --text-heading-56-lh: 1.143;
   --text-heading-48-size: clamp(26px, 20.6602px + 1.4239vw, 48px);
-  --text-heading-48-lh: 1.146;
+  --text-heading-48-lh: 1.167;
   --text-heading-40-size: clamp(24px, 20.1165px + 1.0356vw, 40px);
-  --text-heading-40-lh: 1.15;
+  --text-heading-40-lh: 1.2;
+  --text-title-24-size: clamp(20px, 19.0291px + 0.2589vw, 24px);
+  --text-title-24-lh: 1.5;
+  --text-title-20-size: clamp(18px, 17.5146px + 0.1294vw, 20px);
+  --text-title-20-lh: 1.4;
+  --text-title-18-size: clamp(16px, 15.5146px + 0.1294vw, 18px);
+  --text-title-18-lh: 1.556;
   --text-body-32-size: clamp(20px, 17.0874px + 0.7767vw, 32px);
   --text-body-32-lh: 1.5;
   --text-body-24-size: clamp(18px, 16.5437px + 0.3883vw, 24px);
-  --text-body-24-lh: 1.417;
+  --text-body-24-lh: 1.5;
   --text-body-20-size: clamp(17px, 16.2718px + 0.1942vw, 20px);
   --text-body-20-lh: 1.4;
   --text-body-18-size: clamp(16px, 15.5146px + 0.1294vw, 18px);
   --text-body-18-lh: 1.556;
-  --text-mono-18-size: clamp(16px, 15.5146px + 0.1294vw, 18px);
-  --text-mono-18-lh: 1.444;
-  --text-accent-32-size: clamp(20px, 17.0874px + 0.7767vw, 32px);
-  --text-accent-32-lh: 1.313;
-  --text-accent-25-size: clamp(18px, 16.301px + 0.4531vw, 25px);
-  --text-accent-25-lh: 1.36;
-  --text-accent-21-size: clamp(16px, 14.7864px + 0.3236vw, 21px);
-  --text-accent-21-lh: 1.333;
-  --text-diagram-36-size: clamp(20px, 16.1165px + 1.0356vw, 36px);
-  --text-diagram-36-lh: 1.444;
+  --text-accent-24-size: clamp(18px, 16.5437px + 0.3883vw, 24px);
+  --text-accent-24-lh: 1.5;
+  --text-accent-20-size: clamp(16px, 15.0291px + 0.2589vw, 20px);
+  --text-accent-20-lh: 1.4;
 
-  /* Rule geometry in px (manual pages 17-18) */
-  --rule-heavy: 8px;
-  --rule-thin: 4px;
-  --rule-dot-thin: 5px;
-  --rule-pitch: 16px;
-  --rule-offset: 19.7px;
-  --rule-heavy-article: 3.94px;
-  --rule-thin-article: 1.97px;
-  --rule-pitch-article: 21px;
-  --rule-offset-article: 10.5px;
+  /* Frames and open lines, at scale 1:1 (guidelines p. 25). Multiply every value by the same factor at other scales. */
+  --frame-outer-stroke: 5px;      /* outer line, and a single line */
+  --frame-inner-stroke: 3px;      /* 60% of the outer stroke */
+  --frame-outer-dot: 6.25px;      /* 125% of the outer stroke */
+  --frame-inner-dot: 3.75px;      /* 125% of the inner stroke */
+  --frame-outer-pitch: 16px;      /* "gap 16 px": dot centre to dot centre */
+  --frame-inner-pitch: 9.6px;     /* 60% of the outer pitch */
+  --frame-line-distance: 15px;    /* outer line centre to inner line centre, 3 x the outer stroke */
+  --line-cap: 999px;              /* rounds a line end that faces dots; the only non-zero radius besides circles */
+  --illustration-stroke: 4px;     /* lines inside a frame on p. 25; "can vary" */
+
+  /* Dotted underlines of links (carried over from manual v2; guidelines 1.0 show them but give no values) */
   --rule-nav-dot: 2.5px;
   --rule-nav-pitch: 8.19px;
   --rule-viewall-dot: 5px;
   --rule-viewall-pitch: 10.47px;
-  --rule-frame-outer: 5px;
-  --rule-frame-inner: 2.5px;
-  --frame-outer-inset: 52px;
-  --frame-inner-inset: 72px;
 
   --radius: 0;
 }

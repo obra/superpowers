@@ -1,256 +1,248 @@
 # Corporate ID
 
-Rules first. Token names are in `tokens.css`. Sources are manual v2 (9 December 2026) pages 8–13 and 17–18. Values marked *derived* are not in the manual; `open-points.md` lists them.
+Rules first. Token names are in `tokens.css`. Source: guidelines 1.0, p. 8 (logotype) and p. 25 (frames and illustration elements), plus the delivered frame and illustration sheets. Values marked *derived* are not in the guidelines; values marked *carried over* come from the earlier manual v2. `open-points.md` lists both.
 
 ## Hard rules
 
-1. Draw rules, dotted borders and the frame in CSS, never as images.
-2. Every rule, dot and frame line is `--ink`. The logotype is the black file on light grounds (`--ink`), the white file on the listed dark grounds.
-3. Dots are round and sit on the line's centreline. The first and last dot of a run are centred exactly on the line ends.
-4. Never `border-style: dotted`. The browser draws square dashes at the wrong pitch. Use radial-gradient dots.
-5. The logotype and icon are the official SVGs in `assets/` only. Pick the black or white file by the ground. Never set "auda" or the A in a typeface, never redraw, stretch or recolour a mark.
-6. Corners are square (`--radius: 0`). Circles (`border-radius: 50%`) only for point-like diagram nodes, bank-logo nodes and colour swatches. Diagram container nodes use 8px, see `diagrams.md`.
+1. The graphic element is the open frame: lines that turn into dots, "work that is not finished yet but is on its way". Use it as a frame or as an open line (divider). It is an accent; it does not have to be in every design, section or page.
+2. Every line, dot and frame is `--ink` on a light ground, white on a dark ground. Never a colour.
+3. A frame has one or two lines. With two, the outer line is heavier and the inner line lighter.
+4. Each line has exactly one opening. With two lines the openings sit on different sides.
+5. Where a line breaks it continues as round dots that follow the shape of the line (straight on a straight line, along the curve on a circle).
+6. The two line ends that face the dots are rounded. Every other end is straight, and corners are square.
+7. Keep the proportions of the construction table at every scale, and keep one scale within a context.
+8. Draw lines, dots and frames in CSS or SVG, never as raster images. Never `border-style: dotted`: the browser's dots have the wrong size and pitch.
+9. The logotype and icon are the official SVGs in `assets/` only. Pick the black or white file by the ground. Never set "AUDA" or the A in a typeface, never redraw, stretch or recolour a mark.
+10. Corners are square (`--radius: 0`). Round shapes are the dots, the rounded line ends (`--line-cap`), and circles in illustrations, diagrams, badges and swatches.
 
-## The dot-broken rule
+## Frames and open lines (guidelines p. 25)
 
-A rule is two lines: a heavy line of thickness T and a thin line of T/2. Each line is cut by one run of round dots. T is 0.66% of the rule width (8px on a 1172px rule). Keep T proportional to the width.
+This page of the guidelines carries the whole construction. Everything below is read from it; the measured values were taken from the vector page at scale 1:1 and agree with its printed numbers.
 
-### Geometry
+### Construction at scale 1:1
 
-| | Hero (slides 16, 23) | Article (slides 21, 22) |
-|---|---|---|
-| Width | 1172px column | 602px column |
-| Order | heavy on top, thin below | thin on top, heavy below |
-| Heavy line T | `--rule-heavy` 8px | `--rule-heavy-article` 3.94px |
-| Thin line T/2 | `--rule-thin` 4px | `--rule-thin-article` 1.97px, plain (no dots) |
-| Heavy dot diameter | T (8px) | T (3.94px) |
-| Thin dot diameter | 0.625T = 1.25× the thin line, `--rule-dot-thin` 5px | none |
-| Dot pitch | 2T, `--rule-pitch` 16px, on both lines | 5.33T, `--rule-pitch-article` 21px |
-| Dots per run, both ends included | heavy 11, thin 14 | 19, or 8 for the short variant |
-| Line centres apart | 2.46T, `--rule-offset` 19.7px | 2.67T, `--rule-offset-article` 10.5px |
-| Break position | heavy 11–24%, thin 71–90% of the width | the run ends in a 16px stub of heavy line at the right |
+| # on the sheet | Part | Value | Relation | Token |
+|---|---|---|---|---|
+| 1 | Outer stroke | 5px, rounded towards the dots | The base unit. A single line uses it too | `--frame-outer-stroke` |
+| 2 | Outer dots | 6.25px diameter, "gap 16px" | 125% of the outer stroke. The 16px is centre to centre (measured) | `--frame-outer-dot`, `--frame-outer-pitch` |
+| 3 | Inner stroke | 3px | 60% of the outer stroke | `--frame-inner-stroke` |
+| 4 | Inner dots | 3.75px diameter, "gap 9.6px" | 125% of the inner stroke; pitch is 60% of the outer pitch | `--frame-inner-dot`, `--frame-inner-pitch` |
+| 5 | Distance between the lines | 15px, centre to centre | 3 × the outer stroke. Leaves 11px of ground between the two lines | `--frame-line-distance` |
+| 6 | Lines inside the frame (illustration) | 4px on the sheet | "Can vary" | `--illustration-stroke` |
 
-Notes:
-- Article break: the manual's table says "heavy near the left". The page-8 render shows the heavy line running long from the left, then the dots, then the 16px stub. The CSS follows the render.
-- Hero heavy break: 11 dots at 16px pitch span 160px centre to centre, which is 13.65% of 1172px. The manual's range 11–24% is 13% wide, so the run cannot fit inside it exactly. The default starts at 11% and ends at 24.65% (*derived*).
+How the parts depend on each other:
 
-### Do and do not
+- Everything hangs on the outer stroke. Inner stroke and inner pitch are 60% of the outer ones; each dot is 125% of the stroke of its own line; the lines are three outer strokes apart.
+- At another scale multiply every value by the same factor. Half scale: 2.5 / 1.5px strokes, 3.125 / 1.875px dots, 8 / 4.8px pitch, 7.5px distance.
+- "Keep the construction consistent within a context. Size and placement change how heavy a line looks, so a small element may need thinner lines to look as heavy as a larger or airier one." So the scale is a choice per context (one page, one deck), not a function of the element's width.
+- Dots are larger than their line, so a run of dots reads as heavy as the line it replaces.
+- Dots sit on the line's centreline.
+- The rounded line end and the first dot are about one pitch apart, centre of the rounded end to centre of the dot (measured: 15–17px on the outer line, 8.5–10.5px on the inner line). *Derived*: the sheet does not print this.
+- The number of dots is free. The sheet shows 5 outer and 8 inner dots; other samples use 4 and about 17. The opening may sit anywhere along a side, but ends before the corner.
+- A single line (one-line frame, round badge, one-line divider) uses the outer values.
+- Closed variants: several samples come in pairs, once with the openings and once with every line closed (frames on pp. 19, 28 and 45, the divider on p. 35, the large circle on p. 30). The text asks for one opening per line, and this was confirmed: always use the version with dots, never the closed one (`open-points.md`, Rulings).
 
-| Do | Do not |
+### Where to use it
+
+| Use | From the guidelines |
 |---|---|
-| Keep the rule colour `--ink` | Leave a gap between a line end and its first dot |
-| Keep both runs of dots (hero) | Round the line ends |
-| Keep T proportional to the width | Give thin-line dots the size of the line (they are 1.25× it) |
-| | Draw the dots as dashes |
+| Frame | Around titles, covers, ads, roll-ups and illustrations |
+| Open line | As a divider, for example under a title |
+| Web page | It can mark the hero section, without returning in every section |
+| Presentation | It can mark the cover, without returning on every page |
+| Elsewhere | "Other uses are fine when they suit the layout" |
+| Colour | Black on white, or white on dark grounds |
 
-### Markup (manual, page 9)
+### The open line (divider)
+
+Two lines of equal length, 15px apart centre to centre, under a title. The heavy line carries the opening; the light line is unbroken in every sample. The outer ends of both lines are straight; only the two ends that face the dots are rounded.
+
+| What varies in the samples | Seen |
+|---|---|
+| Order | Light line on top, heavy line below (pp. 23, 25, 34, 38, 47). Heavy line on top, light line below (p. 20, and the banners on pp. 40–41) |
+| Opening | Starts 17% in with 5 dots (p. 25); starts near the left end with 15 dots (p. 47); sits in the middle or towards the right with 17 to 29 dots (pp. 20, 23, 34) |
+| Stub | The short piece of heavy line beside the opening may be very short (p. 47) |
+
+Order, position and length are free. Keep one choice within a context. The CSS below draws the light line on top; add `class="rule heavy-first"` for the other order.
 
 ```html
-<div class="rule">
-  <div class="row heavy"><i class="seg"></i><i class="dots"></i><i class="seg"></i></div>
-  <div class="row thin"><i class="seg"></i><i class="dots"></i><i class="seg"></i></div>
+<div class="rule" aria-hidden="true">
+  <i class="thin"></i>
+  <div class="heavy"><i class="seg"></i><i class="dots"></i><i class="seg"></i></div>
 </div>
-<!-- article variant: class="rule sparse" (add "short" for 8 dots) -->
+<!-- one line only: class="rule single"; heavy line on top: class="rule heavy-first" -->
 ```
 
-The rule is decoration. Add `aria-hidden="true"` to the `.rule` element (*derived*).
+Set `--start` (where the opening begins) and `--n` (dots) on the element. The line is decoration, so it is `aria-hidden` (*derived*).
+
+### The frame
+
+The outer line is the element's border; the inner line sits 15px inside it. Each opening is one extra element placed on a side.
+
+```html
+<section class="frame">
+  <i class="frame-break outer left" aria-hidden="true"></i>
+  <i class="frame-break inner right" aria-hidden="true"></i>
+  …
+</section>
+<!-- one line only: class="frame single" with one outer opening -->
+```
+
+Set `--at` (how far down the side the opening begins) and `--n` (dots) on each opening. On a dark ground set `color: var(--surface)` and `--ground` to the ground colour on the frame. For an opening on the top or bottom side, swap the axes of `.frame-break` (*derived*; the CSS below covers the left and right sides). Below 768px wide, drop to a single line or leave the frame out (*derived*).
 
 ### CSS (*derived*)
 
-The manual has only the markup. This CSS is written from the geometry table above. The user confirmed no original CSS exists yet. Replace this block if the designer's CSS turns up.
+The guidelines give the construction, not code. This CSS is written from the table above and was rendered and measured against the sheet: strokes 5 and 3px, lines 15px apart, dots 6.25 and 3.75px at 16 and 9.6px.
 
 ```css
-/* derived: written from the manual's rule geometry (pp. 8, 17-18). Replace with the designer's CSS if it turns up. */
+/* derived: CSS written from the construction values on guidelines p. 25. */
+.rule, .frame {
+  --k: 1;                                                   /* one scale factor per context */
+  --o: calc(var(--frame-outer-stroke) * var(--k));          /* outer stroke */
+  --i: calc(var(--frame-inner-stroke) * var(--k));          /* inner stroke, 60% */
+  --od: calc(var(--frame-outer-dot) * var(--k));            /* outer dot, 125% of its stroke */
+  --id: calc(var(--frame-inner-dot) * var(--k));            /* inner dot, 125% of its stroke */
+  --op: calc(var(--frame-outer-pitch) * var(--k));          /* outer dots, centre to centre */
+  --ip: calc(var(--frame-inner-pitch) * var(--k));          /* inner dots, 60% */
+  --dist: calc(var(--frame-line-distance) * var(--k));      /* line centre to line centre */
+  color: var(--ink);                                        /* set to var(--surface) on a dark ground */
+}
+
+/* The open line: light line on top, heavy line with one opening below. */
 .rule {
-  container-type: inline-size;       /* cqi below = % of the rule's own width */
-  display: flex;
-  flex-direction: column;
-  inline-size: 100%;
-  max-inline-size: 1172px;           /* hero column */
-  /* Each value is the token at the reference width, scaled down with the rule below it.
-     The cqi factor is token / 1172 x 100 (derived). */
-  --t:   min(var(--rule-heavy), 0.6826cqi);      /* T */
-  --t2:  min(var(--rule-thin), 0.3413cqi);       /* T/2 */
-  --dt:  min(var(--rule-dot-thin), 0.4266cqi);   /* thin-line dot, 0.625T */
-  --p:   min(var(--rule-pitch), 1.3652cqi);      /* pitch, 2T */
-  --gap: min(var(--rule-offset), 1.6809cqi);     /* line centres, 2.46T */
+  --n: 5;                 /* dots in the opening */
+  --start: 17%;           /* where the opening begins */
+  display: grid;
+  row-gap: calc(var(--dist) - var(--i) / 2 - var(--od) / 2);
 }
-.rule > .row { display: flex; align-items: center; block-size: var(--t); }
-.rule > .row + .row { margin-block-start: calc(var(--gap) - var(--t)); }
-
-.rule .seg { display: block; block-size: var(--line); background: var(--ink); min-inline-size: 0; }
-.rule .seg:first-child { flex: 0 0 var(--start); }   /* ends on the first dot centre */
-.rule .seg:last-child  { flex: 1 1 0; }              /* starts on the last dot centre */
-
+.rule > .thin  { block-size: var(--i); background: currentColor; }
+.rule > .heavy { display: flex; align-items: center; block-size: var(--od); }
+.rule .seg { block-size: var(--o); background: currentColor; }
+.rule .seg:first-child { flex: 0 0 var(--start); border-radius: 0 var(--line-cap) var(--line-cap) 0; }
+.rule .seg:last-child  { flex: 1 1 0; border-radius: var(--line-cap) 0 0 var(--line-cap); }
 .rule .dots {
-  display: block;
-  flex: 0 0 auto;
-  inline-size: calc((var(--n) - 1) * var(--p) + var(--d));
-  block-size: var(--d);
-  margin-inline: calc(var(--d) / -2);
+  box-sizing: border-box;
+  flex: 0 0 calc((var(--n) + 1) * var(--op) - var(--o));
+  block-size: var(--od);
+  padding-inline: calc(var(--op) / 2 - var(--o) / 2);
   background:
-    radial-gradient(circle at calc(var(--d) / 2) 50%,
-      var(--ink) calc(var(--d) / 2 - 0.5px),
-      transparent calc(var(--d) / 2 + 0.5px))
-    0 0 / var(--p) 100% repeat-x;
+    radial-gradient(circle at 50% 50%,
+      currentColor calc(var(--od) / 2 - 0.5px),
+      transparent calc(var(--od) / 2 + 0.5px))
+    0 0 / var(--op) 100% repeat-x content-box;
 }
+.rule.single > .thin { display: none; }    /* a single line uses the outer values */
+.rule.heavy-first > .thin { order: 2; }    /* heavy line on top, as on p. 20 */
 
-/* Hero. Break positions are derived, inside the manual's ranges (see Geometry notes). */
-.rule .heavy { --line: var(--t);  --d: var(--t);  --n: 11; --start: 11%; }
-.rule .thin  { --line: var(--t2); --d: var(--dt); --n: 14; --start: 72%; }
+/* The frame: heavy outer line, light inner line, square corners. */
+.frame {
+  --ground: var(--surface);                /* the section ground; the openings paint it */
+  position: relative;
+  border: var(--o) solid currentColor;
+  background: var(--ground);
+  padding: calc(var(--dist) - var(--o) / 2 + var(--i) / 2 + var(--space-32));
+}
+.frame::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--dist) - var(--o) / 2 - var(--i) / 2);
+  border: var(--i) solid currentColor;
+  pointer-events: none;
+}
+.frame.single::after { display: none; }
 
-/* Article: thin plain line on top, heavy line with dots and a 16px stub below. */
-.rule.sparse {
-  max-inline-size: 602px;            /* article column */
-  /* cqi factor is token / 602 x 100 (derived) */
-  --t:    min(var(--rule-heavy-article), 0.6545cqi);
-  --t2:   min(var(--rule-thin-article), 0.3272cqi);
-  --p:    min(var(--rule-pitch-article), 3.4884cqi);
-  --gap:  min(var(--rule-offset-article), 1.7442cqi);
-  --stub: min(16px, 2.6578cqi);      /* 16px stub from the manual */
+/* An opening: covers the line with the ground, rounds the two line ends, paints the dots. */
+.frame-break {
+  --n: 5;                 /* dots in the opening */
+  --at: 22%;              /* where the opening begins, down the side */
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--at);
+  inline-size: var(--d);
+  block-size: calc((var(--n) + 1) * var(--p));
+  background:
+    radial-gradient(circle at 50% 0,
+      currentColor calc(var(--w) / 2 - 0.5px), transparent calc(var(--w) / 2 + 0.5px)),
+    radial-gradient(circle at 50% 100%,
+      currentColor calc(var(--w) / 2 - 0.5px), transparent calc(var(--w) / 2 + 0.5px)),
+    var(--ground);
 }
-.rule.sparse > .thin  { order: 1; margin-block-start: 0; }
-.rule.sparse > .heavy { order: 2; margin-block-start: calc(var(--gap) - var(--t)); }
-.rule.sparse .heavy {
-  --n: 19;
-  --start: calc(100% - (var(--n) - 1) * var(--p) - var(--stub));
+.frame-break::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--p) / 2) 0;
+  background:
+    radial-gradient(circle at 50% 50%,
+      currentColor calc(var(--d) / 2 - 0.5px), transparent calc(var(--d) / 2 + 0.5px))
+    0 0 / 100% var(--p) repeat-y;
 }
-.rule.sparse.short .heavy { --n: 8; }
-.rule.sparse .thin .seg:first-child { flex: 1 1 0; }
-.rule.sparse .thin .dots,
-.rule.sparse .thin .seg:last-child { display: none; }
+.frame-break.outer { --w: var(--o); --d: var(--od); --p: var(--op); }
+.frame-break.inner { --w: var(--i); --d: var(--id); --p: var(--ip); }
+.frame-break.outer.left  { inset-inline-start: calc((var(--o) + var(--od)) / -2); }
+.frame-break.outer.right { inset-inline-end:   calc((var(--o) + var(--od)) / -2); }
+.frame-break.inner.left  { inset-inline-start: calc(var(--dist) - var(--o) / 2 - var(--id) / 2); }
+.frame-break.inner.right { inset-inline-end:   calc(var(--dist) - var(--o) / 2 - var(--id) / 2); }
 ```
 
-How the end dots land on the line ends:
+How it holds the construction:
 
 | Step | Effect |
 |---|---|
-| `.dots` width is `(n−1)×pitch + d` | Room for n dots, from the first dot's left edge to the last dot's right edge |
-| Gradient circle at `d/2` inside each pitch-wide tile, tiles from x = 0 | Dot centres at `d/2 + k×pitch`, k = 0 … n−1. The last centre is at width − d/2. Tile n starts past the box, so exactly n dots paint |
-| `margin-inline: −d/2` | The box takes `(n−1)×pitch` in the row, so the first segment ends on the first centre and the second segment starts on the last centre |
-| Rows `align-items: center` | Dots sit on the line's centreline |
-| Row height T, second row offset `gap − T` | Line centres are `--rule-offset` apart |
+| `--k` | One factor scales strokes, dots, pitch and distance together, so the proportions never drift |
+| `row-gap` of the open line: distance − half the light stroke − half the dot | The two line centres are exactly `--frame-line-distance` apart |
+| `.dots` width `(n + 1) × pitch − stroke`, padded by `pitch/2 − stroke/2` | n dots, the first and last one pitch from the centre of the rounded line end |
+| `--line-cap` on the two inner ends of `.seg` | Rounded towards the dots; outer ends stay straight |
+| `.frame::after` inset `distance − outer/2 − inner/2` | Inner line centre is `--frame-line-distance` from the outer line centre |
+| `.frame-break` | Paints the ground over the line, a half circle of the stroke's width at each end (the rounded ends), and n dots |
 
-Checked numbers at the reference widths (computed and painted in a scratch page):
+### Round frames and badges
 
-| Rule | Segment 1 | First dot centre | Last dot centre | Segment 2 |
-|---|---|---|---|---|
-| Hero heavy, 1172 | 0–128.9 | 128.9 (11.0%) | 128.9 + 10×16 = 288.9 (24.65%) | 288.9–1172 |
-| Hero thin, 1172 | 0–843.8 | 843.8 (72.0%) | 843.8 + 13×16 = 1051.8 (89.75%) | 1051.8–1172 |
-| Article, 602 | 0–208 | 208 | 208 + 18×21 = 586 | 586–602 (16px stub) |
-| Article short, 602 | 0–439 | 439 | 439 + 7×21 = 586 | 586–602 |
+A circular single line (the round badge on p. 25) uses the outer values and follows the curve. Draw it in SVG:
 
-Below the reference width every length scales with the rule, so the percentages and dot counts stay the same. At 343px the hero T is 2.3px and the thin line 1.2px.
+```html
+<svg viewBox="0 0 302 302" role="img" aria-label="Auda">
+  <circle cx="151" cy="151" r="151" fill="var(--ink)"/>
+  <!-- the line: an arc with round ends, the opening left out -->
+  <path d="…" fill="none" stroke="var(--surface)" stroke-width="5" stroke-linecap="round"/>
+  <!-- the dots: zero-length dashes with round caps, on the arc of the opening -->
+  <path d="…" fill="none" stroke="var(--surface)" stroke-width="6.25" stroke-linecap="round" stroke-dasharray="0 16"/>
+</svg>
+```
 
-## Rule with content (*derived*)
+On the sheet the badge is a 302px `--ink` disc with the white wordmark; the line's centre runs 18.75px inside the disc's edge (measured, *derived*).
 
-The hero rule may be split across a row of columns (summary figures, per-series blocks): the heavy row spans the whole row, and the columns' top lines together form the thin row. The manual does not cover this; every value below is *derived*.
+The guidelines also show this badge as a logotype version, "Line and tagline" (p. 6): the wordmark with the tagline "Agentic Verified Accounting" in Geist under it, inside the open circle, as a black disc with white marks and as a white disc with black marks. No artwork file for it is in the delivered package, and the logotype must not be recreated by hand, so ask for the file before using it (`open-points.md`).
 
-| Part | Rule |
-|---|---|
-| Heavy row | Full width of the row of columns, with its run of 11 dots, directly above them |
-| Thin row | Each column's top line at T/2; the gaps between columns break it |
-| Thin dots | Keep the run of 14 dots (both runs stay, "Do and do not"). In a row of three put it on the last column, about 12% in; when the columns stack, move it to the first column so it stays next to the heavy row |
-| Spacing | Line centres stay `--rule-offset` apart: the gap between the heavy row box and the column tops is `--gap − T` |
-| Scaling | Put `container-type: inline-size` on the parent that holds both rows and compute T, T/2, dot size and pitch from it (same `cqi` factors as `.rule`), so the thin row stays half the heavy row at every width |
-| Layout | Three columns or one, never 2 + 1, so no column is stranded away from the heavy row |
-| States | When the columns are absent (error, empty), show the whole two-row hero rule instead |
+### Illustrations inside a frame
 
-## Dotted borders
+"Lines inside frames can vary." On the sheet they are 4px: solid lines for the triangle, 4px circles for the nodes, dashed lines (28px dash, 20px gap) to the centre, and an `--ink` disc holding the white icon. Labels are Platypi Italic; in the delivered artwork they are drawn larger than the 24px the type rule allows, so in anything we set ourselves use `accent-24`. `diagrams.md` has the rules for diagrams.
 
-Use radial-gradient dots at the manual's diameter and pitch. Never `border-style: dotted`.
+## Dotted underlines (*carried over*)
+
+The look-and-feel pages underline "Sign in", "Get access" and "View all →" with dots. The guidelines give no values for these; the values below are kept from the earlier manual.
 
 | Use | Dot diameter | Pitch | Position |
 |---|---|---|---|
 | Nav links "Sign in", "Get access" | `--rule-nav-dot` 2.5px | `--rule-nav-pitch` 8.19px | about 8px below the text |
-| "View all" link | `--rule-viewall-dot` 5px | `--rule-viewall-pitch` 10.47px | below the text |
-
-Manual CSS (page 10):
+| "View all →" link | `--rule-viewall-dot` 5px | `--rule-viewall-pitch` 10.47px | below the text |
 
 ```css
-.dot-b{position:relative;--h:2.5px;--p:8.19px}
-.dot-b::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--h);
-  background:radial-gradient(circle at calc(var(--p)/2) 50%,var(--ink)
-    calc(var(--h)/2 - .5px),transparent calc(var(--h)/2 + .5px))
-    0 0/var(--p) 100% repeat-x}
-```
-
-With tokens (the padding is *derived*, to place the dots about 8px below the text):
-
-```css
-.dot-b { --h: var(--rule-nav-dot); --p: var(--rule-nav-pitch); padding-block-end: var(--space-8); }
+.dot-b { position: relative; --h: var(--rule-nav-dot); --p: var(--rule-nav-pitch); padding-block-end: var(--space-8); }
+.dot-b::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--h);
+  background:
+    radial-gradient(circle at calc(var(--p) / 2) 50%,
+      currentColor calc(var(--h) / 2 - 0.5px), transparent calc(var(--h) / 2 + 0.5px))
+    0 0 / var(--p) 100% repeat-x;
+}
 .dot-b.view-all { --h: var(--rule-viewall-dot); --p: var(--rule-viewall-pitch); }
 ```
 
-Underline dots start half a pitch in from the left edge, as in the manual. Only rule and frame runs need dots on the line ends.
-
-## The frame
-
-| Line | Thickness | Inset from the edge | Dotted stretch |
-|---|---|---|---|
-| Outer | `--rule-frame-outer` 5px | `--frame-outer-inset` 52px | one stretch on the right edge, 5px dots at `--rule-pitch` |
-| Inner | `--rule-frame-inner` 2.5px | `--frame-inner-inset` 72px | one stretch on the left edge, 2.5px dots at `--rule-pitch` |
-
-- The lines are 20px apart, centre to centre. The insets are measured to the line centres (72 − 52 = 20).
-- Dots start and end centred on the line ends, as in the rule.
-- The manual gives no position or length for the stretches. The CSS uses 12 dots, starting 25% down the right edge and 55% down the left edge (*derived*).
-- Diagrams are wrapped in the frame with the article rule on top. See `diagrams.md`.
-- Below 768px wide, leave the frame out (*derived*). The fixed insets leave too little room.
-
-```css
-/* derived: written from the manual's frame geometry (pp. 10, 13, 18). */
-.frame {
-  position: relative;
-  --ground: var(--surface);    /* set to the section ground; the break paints it */
-  background: var(--ground);
-  padding: calc(var(--frame-inner-inset) + var(--space-32));
-}
-.frame::before, .frame::after { content: ""; position: absolute; pointer-events: none; }
-.frame::before {
-  inset: calc(var(--frame-outer-inset) - var(--rule-frame-outer) / 2);
-  border: var(--rule-frame-outer) solid var(--ink);
-}
-.frame::after {
-  inset: calc(var(--frame-inner-inset) - var(--rule-frame-inner) / 2);
-  border: var(--rule-frame-inner) solid var(--ink);
-}
-/* A break covers the line between its first and last dot centre with the ground, then paints the dots. */
-.frame-break {
-  position: absolute;
-  z-index: 1;
-  --n: 12;
-  inline-size: var(--d);
-  block-size: calc((var(--n) - 1) * var(--rule-pitch) + var(--d));
-  background:
-    radial-gradient(circle at 50% calc(var(--d) / 2),
-      var(--ink) calc(var(--d) / 2 - 0.5px), transparent calc(var(--d) / 2 + 0.5px))
-      0 0 / 100% var(--rule-pitch) repeat-y,
-    linear-gradient(var(--ground), var(--ground))
-      50% 50% / 100% calc(100% - var(--d)) no-repeat;
-}
-.frame-break.outer {
-  --d: var(--rule-frame-outer);
-  inset-block-start: 25%;
-  inset-inline-end: calc(var(--frame-outer-inset) - var(--d) / 2);
-}
-.frame-break.inner {
-  --d: var(--rule-frame-inner);
-  inset-block-start: 55%;
-  inset-inline-start: calc(var(--frame-inner-inset) - var(--d) / 2);
-}
-```
-
-```html
-<section class="frame">
-  <i class="frame-break outer" aria-hidden="true"></i>
-  <i class="frame-break inner" aria-hidden="true"></i>
-  …
-</section>
-```
+Plain nav links ("Platform", "Solutions") have no underline. "Learn more →" and "Register now →" are Semibold text with an arrow and no underline (`states.md`).
 
 ## The logotype and icon
 
-Source: manual pp. 11–12. The official files are the Illustrator exports of 8 December 2026, copied unchanged into this skill's `assets/` folder:
+Source: guidelines p. 8. The official files are the delivered RGB SVGs, copied unchanged into this skill's `assets/` folder (byte-identical to the delivered `auda-brand…-digital-…svg` files):
 
 | File | Mark | viewBox | Colour |
 |---|---|---|---|
@@ -261,6 +253,19 @@ Source: manual pp. 11–12. The official files are the Illustrator exports of 8 
 
 The wordmark has the U and D sharing one stem and a stencil break in the A. The icon is that A alone. Copy the files into the project (for example `public/brand/`) and never edit their paths.
 
+### Rules from the guidelines
+
+| Rule | Detail |
+|---|---|
+| Name in text | Write "Auda" in body text, although the logotype is set in capitals |
+| Primary logo | The black wordmark with the full name. It is short and works in most cases |
+| Icon | Only when space is very limited (favicon, app tile), or when the wordmark is already in the design (for example inside an illustration) |
+| Colour | Digital black `#1D1D1B` on screen, CMYK 100 K in print. On dark grounds the white version |
+| Clear space, wordmark | x/2 on all sides, where x is the inner width of the U, between its two stems, as drawn on p. 8 |
+| Clear space, icon | y/2 on all sides, where y is the length of the crossbar, from the inside of the right leg to its free end |
+| Clear space, scope | Minimum distances, free of text and graphics. Not required at extremely small sizes such as a favicon |
+| Final artwork | Never recreate the logotype by hand or from screenshots. Use the supplied files, in the right version for the context. Never alter it |
+
 ### Which file on which ground
 
 Each file is one colour and cannot change colour as an image. Pick the file by the ground it sits on:
@@ -269,22 +274,22 @@ Each file is one colour and cannot change colour as an image. Pick the file by t
 |---|---|
 | White and pastel steps: 6–9 of any ramp (`surface`, `surface-subtle`, `green-7`, `blue-8` …) | black |
 | Solid dark grounds: `grey-1`, `grey-2`, `grey-3`, `blue-1`, `blue-2`, `green-1`, `green-2`, `red-1`, `red-2` | white |
-| Anything else: steps 3–5 of a hue (including `blue-3` banners), `grey-0`, `grey-4`, `grey-5`, `yellow-1`, `yellow-2`, photos | no logo. Move it to a listed ground (*derived*: the manual lists only the two groups above) |
+| Anything else: steps 3–5 of a hue (including `blue-3` bands), `grey-0`, `grey-4`, `grey-5`, `yellow-1`, `yellow-2`, photos | no logo. Move it to a listed ground |
 
-Black is never on `blue-3` or darker, white never on `blue-3` or lighter. The manual lists the dark grounds without `yellow-1`/`yellow-2` and calls the list inferred from contrast (`open-points.md`), so keep to it. Dark grounds are an option for one section, not the default (no dark token set exists).
+The guidelines say only "on dark backgrounds, use the white version". The table above is *derived* from contrast and kept from the earlier manual (`open-points.md`). Black is never on `blue-3` or darker, white never on `blue-3` or lighter.
 
 ### Sizes and uses
 
 | Use | Mark | Size | Place |
 |---|---|---|---|
-| Header | wordmark | 34px high | top left of the nav row |
-| Footer | wordmark | 26px high | centred at the bottom of article pages |
+| Header | wordmark | 34px high (*carried over*) | top left of the nav row |
+| Footer | wordmark | 26px high (*carried over*) | centred at the bottom of article pages |
 | Favicon, app tile | icon | as the platform needs | |
-| Diagram orchestrating element | white icon on an `--ink` square | see `diagrams.md` | |
+| Centre of an illustration or diagram | white icon on an `--ink` disc | see `diagrams.md` | the wordmark is already in the design |
 
 ```html
 <a href="/" class="logo-link">
-  <img class="logo" src="/brand/auda-wordmark-black.svg" alt="auda" width="294" height="94">
+  <img class="logo" src="/brand/auda-wordmark-black.svg" alt="Auda" width="294" height="94">
 </a>
 <!-- footer: class="logo logo--footer" -->
 <link rel="icon" href="/brand/auda-icon-black.svg" type="image/svg+xml">
@@ -298,7 +303,7 @@ Black is never on `blue-3` or darker, white never on `blue-3` or lighter. The ma
 The `width` and `height` attributes only reserve the aspect ratio (3.13:1); CSS sets the height and `inline-size: auto` keeps the ratio. Use `<img>`, not inline `<svg>`: all four files share `id="Lager_2"` and class `cls-1`, so two inlined copies clash and the white fill can override the black one. Print uses the CMYK `.ai` files from the brand package, never the RGB values.
 
 Do not:
-- set the name or the A in a typeface (no `AUDA` in Geist, no serif "A" as an icon);
+- set the logotype or the A in a typeface (no `AUDA` in Geist, no serif "A" as an icon);
 - stretch either mark or set both `inline-size` and `block-size` to fixed values;
 - recolour a mark, make a one-colour version in a hue, or swap the file's fill with CSS;
 - redraw or trace a mark in SVG or CSS;
@@ -308,6 +313,7 @@ Do not:
 
 | Shape | Value | Use |
 |---|---|---|
-| Square | `--radius: 0` | banners, cards, tiles, frames, buttons, inputs. No rounded corners anywhere |
-| Circle | `border-radius: 50%` | point-like diagram nodes, bank-logo nodes, colour swatches only. White swatches get a 1px `--grey-6` outline (palette sheet) |
-| Diagram container node | 8px | only inside diagrams (section 08 working decision), see `diagrams.md` |
+| Square | `--radius: 0` | bands, cards, tiles, frames, images, buttons, inputs, chart bars. No rounded corners (*derived* from the samples; the guidelines do not state it) |
+| Rounded line end | `--line-cap` | only the two line ends that face a run of dots |
+| Circle | `border-radius: 50%` or SVG | dots, illustration and diagram nodes, the icon disc, partner-logo nodes, round badges, colour swatches. White swatches get a 1px `--grey-6` outline |
+| Diagram container node | 8px | only inside layered architecture diagrams (*carried over* working decision), see `diagrams.md` |

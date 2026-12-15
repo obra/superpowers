@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// auda brand lint: scans CSS and HTML for the mechanical brand rules in SKILL.md.
+// Auda brand lint: scans CSS and HTML for the mechanical brand rules in SKILL.md.
 // Usage: node brand-lint.mjs <file or dir> [...]   (dirs are scanned for .css, .html, .htm; tokens.css is skipped)
 // Exit 0 = no errors (warnings may print), 1 = at least one error, 2 = bad input.
 // It checks what a regex can check. Contrast still needs contrast-check.mjs; layout and judgement still need a read.
@@ -9,12 +9,16 @@ import { join, basename, extname } from "node:path";
 const RULES = [
   // [id, level, test(line) -> message | null]
   ["font-weight", "error", (l) => {
-    const m = /font-weight\s*:\s*(\d{3}|bold|bolder)/i.exec(l);
+    const m = /font-weight\s*:\s*(\d{3}|bold|bolder|lighter)/i.exec(l);
     if (!m) return null;
     const v = m[1].toLowerCase();
-    if (v === "bold" || v === "bolder" || Number(v) > 400) return `font-weight ${m[1]}: Geist is 400 only (rule 9)`;
-    return null;
+    if (v === "400" || v === "500" || v === "600") return null;
+    return `font-weight ${m[1]}: only 400 (body), 500 (large titles) and 600 (small titles) (rule 8)`;
   }],
+  ["typeface", "error", (l) => (/font(-family)?\s*:[^;]*\bFraunces\b/i.test(l) || /--font-diagram\b/.test(l)
+    ? "Fraunces: Auda uses two typefaces, Geist and Platypi Italic; diagram labels are Platypi Italic (rule 8)" : null)],
+  ["typeface-mono", "error", (l) => (/font(-family)?\s*:[^;]*(Geist Mono|var\(--font-mono\))/i.test(l)
+    ? "Geist Mono: Auda uses two typefaces, Geist and Platypi Italic (rule 8)" : null)],
   ["letter-spacing", "error", (l) => {
     const m = /letter-spacing\s*:\s*([^;"}]+)/i.exec(l);
     if (!m) return null;
@@ -24,14 +28,15 @@ const RULES = [
     const m = /border-radius\s*:\s*([^;"}]+)/i.exec(l);
     if (!m) return null;
     const v = m[1].trim();
-    if (/^(0|0px|var\(--radius\))$/i.test(v)) return null;
-    if (v === "50%") return null; // allowed for swatches and point-like nodes; reported by the "circle" warning
-    return `border-radius ${v}: radius is 0; 8px only on diagram nodes (rule 10)`;
+    // 0, the radius token, and the line-end cap token (rounded ends that face dots) in any combination.
+    if (v.split(/\s+/).every((t) => /^(0|0px|var\(--radius\)|var\(--line-cap\))$/i.test(t))) return null;
+    if (v === "50%") return null; // allowed for circles in illustrations and swatches; reported by the "circle" warning
+    return `border-radius ${v}: radius is 0; 8px only on container nodes of layered diagrams (rule 12)`;
   }],
   ["circle", "warning", (l) => (/border-radius\s*:\s*50%/i.test(l)
-    ? "border-radius 50%: only point-like diagram nodes, bank-logo nodes and swatches; never a spinner or a radio (rule 10)" : null)],
+    ? "border-radius 50%: only dots and circles in illustrations, diagrams, badges and swatches; never a spinner or a radio (rule 12)" : null)],
   ["dotted", "error", (l) => (/border(-[a-z-]+)?(-style)?\s*:[^;]*\bdotted\b/i.test(l) || /outline(-style)?\s*:[^;]*\bdotted\b/i.test(l)
-    ? "dotted border: use radial-gradient dots at the manual's pitch (rule 11)" : null)],
+    ? "dotted border: use radial-gradient or SVG dots at the documented size and pitch (rule 12)" : null)],
   ["raw-spacing", "error", (l) => {
     // Every margin/padding/gap declaration on the line; var() and calc() are token arithmetic and pass.
     const bad = [];
@@ -40,7 +45,7 @@ const RULES = [
       const units = raw.match(/-?\d*\.?\d+(px|rem|em)\b/g)?.filter((t) => !/^-?0(px|rem|em)$/.test(t));
       if (units?.length) bad.push(`${m[1]}${m[2] ?? ""} ${units.join(" ")}`);
     }
-    return bad.length ? `${bad.join(", ")}: only --space-* tokens (rule 7)` : null;
+    return bad.length ? `${bad.join(", ")}: only --space-* tokens (rule 13)` : null;
   }],
   ["raw-type", "error", (l) => {
     const m = /\bfont-size\s*:\s*([^;"}]+)/i.exec(l);
@@ -52,14 +57,14 @@ const RULES = [
     const m = /\bline-height\s*:\s*([^;"}]+)/i.exec(l);
     if (!m) return null;
     const v = m[1].trim();
-    return /^(var\(--text-[a-z0-9-]+-lh\)|inherit)$/.test(v) ? null : `line-height ${v}: use a --text-*-lh token (typography.md rule 4)`;
+    return /^(var\(--text-[a-z0-9-]+-lh\)|inherit)$/.test(v) ? null : `line-height ${v}: use a --text-*-lh token (rule 9)`;
   }],
   ["raw-hex", "error", (l) => {
     const hits = l.replace(/url\([^)]*\)/g, "").match(/#[0-9a-f]{3,8}\b/gi);
     return hits ? `colour ${hits.join(" ")}: use a token from tokens.css (never retype hex)` : null;
   }],
   ["gradient", "warning", (l) => (/(linear|conic)-gradient\(/i.test(l)
-    ? "gradient: allowed only as the solid-fill technique in corporate-id.md; never a visible colour gradient or shimmer (rule 13)" : null)],
+    ? "gradient: allowed only as the solid-fill technique in corporate-id.md; never a visible colour gradient or shimmer (rule 14)" : null)],
   ["opacity-disabled", "warning", (l) => (/:disabled[^{]*\{[^}]*opacity\s*:/i.test(l) || /\[disabled\][^{]*\{[^}]*opacity\s*:/i.test(l)
     ? "opacity on a disabled state: use a dashed grey-5 border and a text-muted label (states.md)" : null)],
   ["google-fonts", "error", (l) => (/fonts\.(googleapis|gstatic)\.com/i.test(l)

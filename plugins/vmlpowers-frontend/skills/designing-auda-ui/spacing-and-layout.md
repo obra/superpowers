@@ -1,13 +1,13 @@
 # Spacing and layout
 
-Rules first. Token names are in `tokens.css`. The step scale is *derived* from the manual (see `open-points.md`).
+Rules first. Token names are in `tokens.css`. The guidelines 1.0 give no spacing scale, grid or column widths; they give line-height steps in multiples of 4 (p. 11) and the frame construction (p. 25). The step scale is *derived*, and partly *carried over* from the earlier manual (see `open-points.md`).
 
 ## Hard rules
 
 1. Use only `--space-*` tokens for margin, padding and gap. No raw px or rem.
 2. Components set no outer margin. The parent spaces its children with `gap` or a stack layout (a flex or grid column with `gap`).
 3. Space inside a group is smaller than space between groups. Use the relation table below; do not invent pairings.
-4. Rectangles are square (`--radius: 0`). Circles only for diagram nodes, bank-logo nodes and swatches.
+4. Rectangles are square (`--radius: 0`). Round shapes are dots, rounded line ends and circles in illustrations (`corporate-id.md`, Shape).
 5. A borderless step-8 card needs `--space-32` between it and every neighbouring surface. Two such cards at `--space-16` fail. Use `--space-32` or a border. The rule is in `colour-and-contrast.md`, tier 3.
 
 ## Scale
@@ -27,7 +27,7 @@ px at the 1920 reference width. Fluid steps use `clamp()` and reach the listed v
 | `--space-52` | 52 | fluid | 32 |
 | `--space-72` | 72 | fluid | 40 |
 
-From the manual: 20 is the frame gap (centre to centre), 52 the outer frame inset, 72 the slide margin and inner frame inset. The other steps are *derived*.
+Every step is a multiple of 4, in line with the guidelines' line heights. 52 and 72 were the slide insets of the earlier manual (*carried over*). The scale as a whole is *derived*.
 
 ## Relations (all *derived*, confirm with designer)
 
@@ -35,11 +35,11 @@ One token per relation. Use it every time.
 
 | Relation | Token |
 |---|---|
-| eyebrow to heading | `--space-12` |
-| heading to text | `--space-24` |
+| accent line to title | `--space-12` |
+| title to text | `--space-24` |
 | text to text in a group | `--space-8` |
 | group to group | `--space-32` |
-| text to rule | `--space-24` |
+| title or text to an open line | `--space-24` |
 | card padding | `--space-32` |
 | section to section | `--space-72` |
 
@@ -54,12 +54,12 @@ Column widths are max-widths, centred, never fixed widths (*derived* as a web tr
 
 | Column | Max-width | Use |
 |---|---|---|
-| hero | 1172px | Hero text column and its rule (manual p. 13) |
-| article | 602px | Blog article column and its rule (manual p. 13) |
+| hero | 1172px | Centred hero text column and its open line (*carried over*) |
+| article | 602px | Blog article column and its open line (*carried over*) |
 
 ## Frame
 
-A framed view uses the outer line at 52px and the inner line at 72px from the edge (`--frame-outer-inset`, `--frame-inner-inset`; geometry in `tokens.css`). Rule styling is in `corporate-id.md`.
+A frame's own geometry (strokes, dots, the 15px between its lines) is in `corporate-id.md` and is not a spacing step. Content inside a frame starts `--space-32` inside the inner line (*derived*). Keep at least `--space-32` between a frame and its neighbours.
 
 ## Sources
 

@@ -1,11 +1,11 @@
 # States without colour
 
-Rules first. Token names are in `tokens.css`. The checker is `contrast-check.mjs`. auda is monochrome, so every state must read without colour. The red and green ramps are never a signal on their own. Values marked *derived* are not in the manual.
+Rules first. Token names are in `tokens.css`. The checker is `contrast-check.mjs`. The guidelines 1.0 show three kinds of link and nothing else about states, forms or controls, so everything else here is *derived*. The expression is black and white and the secondary palette is reserved for illustrations and data, so every state must read without colour. The red and green ramps are never a signal on their own.
 
 ## Hard rules
 
 1. Every state change is carried by shape, text or an icon, never by colour alone.
-2. Links are underlined. Nav links use the dotted underline from `corporate-id.md`.
+2. A link is recognisable without colour: an arrow link (Semibold with "→"), a dotted underline, or a plain underline in running text. Bare nav labels in the header row are the one exception.
 3. Focus uses `:focus-visible` and the two-tone ring below. Never `outline: none` without that ring in its place.
 4. A sticky header never covers the focused element.
 5. Hover and active never lower the contrast of focus or selected marks.
@@ -16,11 +16,14 @@ Rules first. Token names are in `tokens.css`. The checker is `contrast-check.mjs
 
 | State | Treatment |
 |---|---|
+| Arrow link ("Learn more →", "Register now →") | Geist Semibold in `--ink` (white on a dark band) followed by "→", no underline. From the guidelines' web pages |
+| Dotted link ("Sign in", "Get access", "View all →") | Geist Regular with the dotted underline (`.dot-b`, `corporate-id.md`). From the guidelines' web pages |
+| Nav label ("Platform", "Solutions") | Geist Regular in `--ink`, no underline. From the guidelines' web pages |
 | Body link | `--ink` text, `text-decoration: underline`, `text-underline-offset: 0.2em` (*derived*) |
-| Body link hover | underline thickness goes from 1px to 2px (*derived*) |
-| Nav link | dotted underline (`.dot-b`, `corporate-id.md`) |
-| Nav link hover | dots become a solid `--ink` line of the dot diameter (*derived*) |
-| Current page | `aria-current="page"`, solid `--ink` line under the link at `--rule-thin` (*derived*) |
+| Hover, arrow link | the arrow moves `--space-4` to the right, or a 1px underline appears (*derived*) |
+| Hover, dotted link | dots become a solid `--ink` line of the dot diameter (*derived*) |
+| Hover, body link | underline thickness goes from 1px to 2px (*derived*) |
+| Current page | `aria-current="page"`, solid `--ink` line under the link at `--frame-inner-stroke` (*derived*) |
 
 ## Focus
 
@@ -59,7 +62,7 @@ Exit code 0 means PASS, 1 means FAIL. If neither ring colour passes on a ground,
 | Hover, filled control | Fill shifts one ramp step: `--surface` to `--grey-8`, or on a hue ground one step toward the middle (*derived*) |
 | Hover, outlined control | Border goes from 1px to 2px `--ink` (*derived*) |
 | Active (pressed) | One more step: `--grey-8` to `--grey-7` (*derived*) |
-| Selected | A mark, not a tint: an `--ink` bar or border of `--rule-thin` on the leading or bottom edge, plus `aria-selected` or `aria-current` (*derived*) |
+| Selected | A mark, not a tint: an `--ink` bar or border of `--frame-inner-stroke` on the leading or bottom edge, plus `aria-selected` or `aria-current` (*derived*) |
 
 Rerun the checker for the text on every hover and active fill. A step shift may cross the half boundary.
 
