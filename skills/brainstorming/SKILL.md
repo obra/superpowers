@@ -21,16 +21,19 @@ why?
 
 - **Everything that matters is in the request** ("make the icon cornflower
   blue"). This is a quick, clear task. Do it, and say what you did.
+
 - **A new standalone thing that fits in one file** (a script, a
   one-off tool), where anything they left out has an obvious default.
   Build it, and say what you built and which defaults you chose.
   They'll tell you what to change.
+
 - **Something non-trivial is missing.** Start the conversation.
 
 Before you start implementing, you must, in order:
 
 1. Lay out the approaches in a message of their own, and have your
    human partner pick one (see Lay out the approaches).
+
 2. Write the design doc, short or full (see Size the Work).
 3. Get their approval of that doc.
 4. Invoke the superpowers:writing-plans skill.
@@ -97,6 +100,7 @@ Move the work forward, with one of these:
   to approve it. Their approval covers the approach and the design: write
   the short design doc as approved and go on to the plan.
   Specs are often incomplete, so confirm before you build on one.
+
 - **They haven't:** if there's a project to read, what you find usually
   turns a loose request into specific decisions: say what you found and
   carry on as above. When what's unsettled is something only they know,
@@ -113,6 +117,7 @@ brainstorming:
 
 - **They asked for it** (by name, by invoking it, or by asking for a
   design discussion): end there. They want this conversation.
+
 - **They didn't:** they may not want a conversation at all. After your
   question, end with the design you'd build if it were your call, so
   they can take it whole: "If I were designing this myself, I would..."
@@ -169,6 +174,7 @@ out as questions:
 - why now, and what success looks like to them
 - goals, non-goals, and anti-goals (what would make this a failure even
   if it technically works)
+
 - prior art: what they've seen elsewhere, loved or hated
 - current state: what exists now, what they've tried
 - the details they care about
@@ -292,8 +298,10 @@ until the check is back. Sort what the builder asks into three piles:
 
 - **Answered already** by the conversation or the project: put the answer
   in the document.
+
 - **Minor:** a sensible builder could settle it without changing what gets
   built. Settle it yourself and mark it in the document as your call.
+
 - **Theirs:** only your human partner can answer it, and the answer changes
   what gets built.
 
