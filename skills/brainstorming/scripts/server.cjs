@@ -652,17 +652,12 @@ function startServer() {
 
   function shutdown(reason) {
     console.log(JSON.stringify({ type: 'server-stopped', reason }));
-    // Best effort: a missing or read-only state folder must not stop the exit.
-    try {
-      const infoFile = path.join(STATE_DIR, 'server-info');
-      if (fs.existsSync(infoFile)) fs.unlinkSync(infoFile);
-      fs.writeFileSync(
-        path.join(STATE_DIR, 'server-stopped'),
-        JSON.stringify({ reason, timestamp: Date.now() }) + '\n'
-      );
-    } catch (err) {
-      console.error(`Shutdown could not update state files: ${err.message}`);
-    }
+    const infoFile = path.join(STATE_DIR, 'server-info');
+    if (fs.existsSync(infoFile)) fs.unlinkSync(infoFile);
+    fs.writeFileSync(
+      path.join(STATE_DIR, 'server-stopped'),
+      JSON.stringify({ reason, timestamp: Date.now() }) + '\n'
+    );
     watcher.close();
     clearInterval(lifecycleCheck);
     // Close any upgraded WebSocket sockets so server.close() can complete and
