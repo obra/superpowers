@@ -152,6 +152,7 @@ Subagent (general-purpose):
 ```
 
 **Placeholders:**
+
 - `[DESCRIPTION]` — brief summary of what was built
 - `[PLAN_OR_REQUIREMENTS]` — what it should do (plan file path, task text, or requirements)
 - `[BASE_SHA]` — starting commit
