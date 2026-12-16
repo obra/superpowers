@@ -198,7 +198,7 @@ json_error_field() {
   node -p 'JSON.parse(process.argv[1]).error' "$1"
 }
 
-arg=$'C:\\Users\\me"quoted"\nnext'
+arg=$'C:\\Users\\me"quoted"\nnext\t\r\001\b\f\037end'
 rc=0
 captured=$(run_bounded bash "$START_SCRIPT" "$arg") || rc=$?
 if field=$(json_error_field "$captured") && [[ "$rc" -eq 1 && "$field" == "Unknown argument: $arg" ]]; then

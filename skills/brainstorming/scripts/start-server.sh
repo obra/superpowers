@@ -19,15 +19,17 @@
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
-# Escape a value for a JSON string literal: backslash, double quote, newline, tab,
-# carriage return. Other control characters are not escaped.
-json_escape() {
-  local s=${1//\\/\\\\}
+json_error() {
+  local LC_ALL=C s=$1 char escape
+  s=${s//\\/\\\\}
   s=${s//\"/\\\"}
-  s=${s//$'\n'/\\n}
-  s=${s//$'\t'/\\t}
-  s=${s//$'\r'/\\r}
-  printf '%s' "$s"
+  # Bash arguments cannot contain NUL. Escape every other control byte.
+  while [[ $s =~ [[:cntrl:]] ]]; do
+    char=${BASH_REMATCH[0]}
+    printf -v escape '\\u%04x' "'$char"
+    s=${s//"$char"/$escape}
+  done
+  printf '{"error": "%s"}\n' "$s"
 }
 
 require_flag_value() {
@@ -79,7 +81,7 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     *)
-      echo "{\"error\": \"Unknown argument: $(json_escape "$1")\"}"
+      json_error "Unknown argument: $1"
       exit 1
       ;;
   esac
@@ -241,7 +243,7 @@ for _ in {1..50}; do
       sleep 0.1
     done
     if [[ "$alive" != "true" ]]; then
-      echo "{\"error\": \"Server started but was killed. Retry in a persistent terminal with: $(json_escape "$SCRIPT_DIR/start-server.sh${PROJECT_DIR:+ --project-dir $PROJECT_DIR} --host $BIND_HOST --url-host $URL_HOST --foreground")\"}"
+      json_error "Server started but was killed. Retry in a persistent terminal with: $SCRIPT_DIR/start-server.sh${PROJECT_DIR:+ --project-dir $PROJECT_DIR} --host $BIND_HOST --url-host $URL_HOST --foreground"
       exit 1
     fi
     grep "server-started" "$LOG_FILE" | head -1
