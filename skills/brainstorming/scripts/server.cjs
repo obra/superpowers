@@ -182,7 +182,7 @@ function waitingPage() {
 
 function screenErrorPage() {
   return noticePage("Couldn't load this screen",
-    "The companion is still running. This page updates when the next screen arrives. If it doesn't, ask your coding agent to check the companion.");
+    "The companion is still running. If the next screen doesn't appear, refresh this page. If it still won't load, ask your coding agent to check the companion.");
 }
 
 const FORBIDDEN_PAGE = `<!DOCTYPE html>
@@ -720,9 +720,9 @@ function startServer() {
       url_host: URL_HOST, url: companionUrl(),
       screen_dir: CONTENT_DIR, state_dir: STATE_DIR, idle_timeout_ms: IDLE_TIMEOUT_MS
     });
-    console.log(info);
-    // server-info embeds the key — keep it owner-only.
+    // Write the owner-only file containing the key before announcing readiness.
     fs.writeFileSync(path.join(STATE_DIR, 'server-info'), info + '\n', { mode: 0o600 });
+    console.log(info);
   }
 
   server.on('error', (err) => {
