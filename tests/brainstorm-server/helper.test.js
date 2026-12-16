@@ -285,6 +285,14 @@ function makeChoiceEnv({ multiselect = false } = {}) {
   };
 }
 
+test('brainstorm.choice sends the selection in the field the server records', () => {
+  const c = makeChoiceEnv();
+  c.boot();
+  c.env.window.brainstorm.choice('top', { screen: 'nav-position' });
+  assert.strictEqual(c.sentEvents[0].choice, 'top');
+  assert.strictEqual(c.sentEvents[0].screen, 'nav-position');
+});
+
 test('hydrates role, tabindex, and aria-pressed only on non-native [data-choice] elements', () => {
   const c = makeChoiceEnv();
   c.boot();
