@@ -12,7 +12,9 @@ echo "test-plugin-manifest: checking Antigravity plugin"
 python3 - "$REPO_ROOT" <<'PY'
 import json
 import re
+import shutil
 import struct
+import subprocess
 import sys
 from pathlib import Path
 
@@ -91,17 +93,18 @@ if not description or "Use when starting any conversation" not in description.gr
 for stray in ["plugin.json", "hooks.json", "rules"]:
     if (root / stray).exists():
         fail(f"root {stray} must not exist")
-PY
 
-if command -v agy >/dev/null 2>&1; then
-  output="$(agy plugin validate "$REPO_ROOT" 2>&1)" \
-    || { echo "$output" >&2; echo "FAIL: agy plugin validate failed" >&2; exit 1; }
-  grep -q '\[ok\]' <<<"$output" \
-    || { echo "$output" >&2; echo "FAIL: agy plugin validate did not report [ok]" >&2; exit 1; }
-  grep -qE 'skills +: [0-9]+ processed' <<<"$output" \
-    || { echo "$output" >&2; echo "FAIL: agy found no skills" >&2; exit 1; }
-else
-  echo "SKIP: agy not on PATH; not running agy plugin validate"
-fi
+if shutil.which("agy"):
+    result = subprocess.run(["agy", "plugin", "validate", str(root), "--json"],
+                            stdout=subprocess.PIPE, text=True)
+    if result.returncode:
+        fail(f"agy plugin validate failed: {result.stdout}")
+    found = json.loads(result.stdout)["components"]["skills"]
+    expected = len(list((root / "skills").glob("*/SKILL.md")))
+    if found != expected:
+        fail(f"agy found {found} of {expected} skills")
+else:
+    print("SKIP: agy not on PATH; not running agy plugin validate")
+PY
 
 echo "PASS: Antigravity plugin manifest and layout valid"
