@@ -1,6 +1,7 @@
 # Session diagnosis: <session-id>
 
 Report path: ~/.superpowers/diagnosing-superpowers/<session-id>/report.md
+
 Written: <ISO timestamp>
 
 ## 1. Problem statement (REQUIRED)
