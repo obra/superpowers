@@ -40,6 +40,7 @@ reader's job.
   | skeleton | intentionally limited; replaced by `[tool result: <tool>, <bytes> bytes, exit <code>]` |
   | evidence | kept for cited events, including the commands and results needed to support findings |
   | full | all kept |
+
 - `scrub-log.md` — every placeholder used and its category (never the
   original value).
 

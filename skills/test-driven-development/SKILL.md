@@ -304,6 +304,7 @@ PASS
 ```
 
 **REFACTOR**
+
 Extract validation for multiple fields if needed.
 
 ## Verification Checklist
