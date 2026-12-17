@@ -194,6 +194,19 @@ done
 check_missing_value "--project-dir followed by --open fails fast with JSON error" "--project-dir" --project-dir --open
 check_missing_value "--project-dir with empty string fails fast with JSON error" "--project-dir" --project-dir ""
 
+json_error_field() {
+  node -p 'JSON.parse(process.argv[1]).error' "$1"
+}
+
+arg=$'C:\\Users\\me"quoted"\nnext\t\r\001\b\f\037end'
+rc=0
+captured=$(run_bounded bash "$START_SCRIPT" "$arg") || rc=$?
+if field=$(json_error_field "$captured") && [[ "$rc" -eq 1 && "$field" == "Unknown argument: $arg" ]]; then
+  pass "unknown argument survives JSON escaping"
+else
+  fail "unknown argument survives JSON escaping" "expected the original argument, got rc=$rc output: $captured"
+fi
+
 rm -rf "$TEST_DIR/project"/* "$TEST_DIR/project"/.superpowers
 rc=0
 captured=$(CODEX_CI="" CURSOR_AGENT=1 CURSOR_EXTENSION_HOST_ROLE="" CURSOR_PLUGIN_ROOT="" MSYSTEM="" \
@@ -221,13 +234,14 @@ EOF
 chmod +x "$TEST_DIR/nonwin-bin/node"
 
 rm -rf "$TEST_DIR/project"/* "$TEST_DIR/project"/.superpowers
+url_host='a"b\c'
 rc=0
 captured=$(CODEX_CI="" CURSOR_AGENT=1 CURSOR_EXTENSION_HOST_ROLE="" CURSOR_PLUGIN_ROOT="" MSYSTEM="" \
-  PATH="$TEST_DIR/nonwin-bin:$PATH" run_bounded bash "$START_SCRIPT" --project-dir "$TEST_DIR/project" --background 2>&1) || rc=$?
-if [[ "$rc" -eq 1 ]] && echo "$captured" | grep -q "Server started but was killed"; then
+  PATH="$TEST_DIR/nonwin-bin:$PATH" run_bounded bash "$START_SCRIPT" --project-dir "$TEST_DIR/project" --background --url-host "$url_host") || rc=$?
+if field=$(json_error_field "$captured") && [[ "$rc" -eq 1 && "$field" == "Server started but was killed"*"$url_host"* ]]; then
   pass "--background overrides Cursor auto-foreground"
 else
-  fail "--background overrides Cursor auto-foreground" "expected background branch, got rc=$rc output: $captured"
+  fail "--background overrides Cursor auto-foreground" "expected retry JSON with the original host, got rc=$rc output: $captured"
 fi
 
 rm -rf "$TEST_DIR/project"/* "$TEST_DIR/project"/.superpowers

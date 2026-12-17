@@ -9,6 +9,7 @@
  */
 
 const { spawn } = require('child_process');
+const { once } = require('events');
 const http = require('http');
 const WebSocket = require('ws');
 const fs = require('fs');
@@ -71,12 +72,14 @@ function startServer() {
 async function waitForServer(server) {
   let stdout = '';
   let stderr = '';
+  const waitForError = message =>
+    waitFor(() => stderr.includes(message), `Expected stderr to include ${message}`);
 
   return new Promise((resolve, reject) => {
     server.stdout.on('data', (data) => {
       stdout += data.toString();
       if (stdout.includes('server-started')) {
-        resolve({ stdout, stderr, getStdout: () => stdout });
+        resolve({ stdout, waitForError });
       }
     });
     server.stderr.on('data', (data) => { stderr += data.toString(); });
@@ -184,7 +187,7 @@ async function runTests() {
   }
 
   try {
-    const { stdout } = await waitForServer(server);
+    const { stdout, waitForError } = await waitForServer(server);
     initialStdout = stdout;
     assertStartedOnExpectedPort(initialStdout);
 
@@ -636,6 +639,57 @@ async function runTests() {
       assert(template.includes('<!-- CONTENT -->'), 'Should have content placeholder');
       assert(template.includes('frame-content'), 'Should have content container');
       return Promise.resolve();
+    });
+
+    // ========== File Errors ==========
+    console.log('\n--- File Errors ---');
+    const root = `http://localhost:${TEST_PORT}/`;
+
+    await test('an unreadable screen returns 500 on both routes and recovers', async () => {
+      if (process.platform === 'win32' || process.getuid() === 0) skip('needs non-root POSIX permissions');
+      const screen = path.join(CONTENT_DIR, 'locked.html');
+      fs.writeFileSync(screen, '<h2>Recovered</h2>', { mode: 0o000 });
+      try {
+        const page = await fetch(root);
+        assert.strictEqual(page.status, 500);
+        assert(!page.body.includes(CONTENT_DIR), 'error page should hide local paths');
+        assert.strictEqual((await fetch(root + 'files/locked.html')).status, 500);
+        await waitForError('Request failed: GET /:');
+        await waitForError('Request failed: GET /files/locked.html:');
+      } finally { fs.chmodSync(screen, 0o644); }
+      const recovered = await fetch(root);
+      assert.strictEqual(recovered.status, 200);
+      assert(recovered.body.includes('Recovered'));
+    });
+
+    await test('the next screen reloads even when recording and clearing choices fail', async () => {
+      await settleWatcher();
+      const events = path.join(STATE_DIR, 'events');
+      fs.mkdirSync(events); // A directory blocks both append and unlink, even as root.
+      const ws = new WebSocket(`ws://localhost:${TEST_PORT}/?key=${TOKEN}`);
+      try {
+        await once(ws, 'open');
+        ws.send(JSON.stringify({ type: 'click', choice: 'a' }));
+        await waitForError('Failed to record choice:');
+        let reloaded = false;
+        ws.on('message', data => { if (JSON.parse(data).type === 'reload') reloaded = true; });
+        fs.writeFileSync(path.join(CONTENT_DIR, 'next.html'), '<h2>Next</h2>');
+        await waitForError('Failed to clear events:');
+        await waitFor(() => reloaded, 'the next screen should reload');
+      } finally {
+        ws.close();
+        fs.rmdirSync(events);
+      }
+    });
+
+    // Run last because the tests share the watched directory.
+    await test('the server keeps answering 500 after its content folder disappears', async () => {
+      fs.rmSync(CONTENT_DIR, { recursive: true });
+      const page = await fetch(root);
+      assert.strictEqual(page.status, 500);
+      assert(page.body.includes('WebSocket'), 'error page should keep the reload helper');
+      assert.strictEqual((await fetch(root)).status, 500);
+      await waitForError('Request failed: GET /: ENOENT');
     });
 
     // ========== Summary ==========
