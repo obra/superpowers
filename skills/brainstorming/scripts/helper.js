@@ -194,7 +194,7 @@
   // Expose API for explicit use
   window.brainstorm = {
     send: sendEvent,
-    choice: (value, metadata = {}) => sendEvent({ type: 'choice', value, ...metadata, choice: value })
+    choice: (value, metadata = {}) => sendEvent({ ...metadata, type: 'choice', value, choice: value })
   };
 
   connect();

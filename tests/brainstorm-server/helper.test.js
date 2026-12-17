@@ -288,8 +288,10 @@ function makeChoiceEnv({ multiselect = false } = {}) {
 test('brainstorm.choice sends the selection in the field the server records', () => {
   const c = makeChoiceEnv();
   c.boot();
-  c.env.window.brainstorm.choice('top', { screen: 'nav-position' });
+  c.env.window.brainstorm.choice('top', { screen: 'nav-position', type: 'other', value: 'stale', choice: 'stale' });
+  assert.strictEqual(c.sentEvents[0].type, 'choice');
   assert.strictEqual(c.sentEvents[0].choice, 'top');
+  assert.strictEqual(c.sentEvents[0].value, 'top');
   assert.strictEqual(c.sentEvents[0].screen, 'nav-position');
 });
 
