@@ -23,6 +23,7 @@ Superpowers is a complete software development methodology for your coding agent
   - [Qwen Code](#qwen-code)
   - [Hermes Agent](#hermes-agent)
   - [Muse](#muse)
+  - [Mistral Vibe](#mistral-vibe)
 - [The Basic Workflow](#the-basic-workflow)
 - [When Something Goes Wrong](#when-something-goes-wrong)
 - [Community](#community)
@@ -304,6 +305,28 @@ Superpowers is available as a native Muse plugin — same repo, same skills, all
   ```
 
 Restart any active Muse sessions after installing so the `SessionStart` hook takes effect — skills are active immediately, hooks require approval on first install. To verify, start a fresh session and send `Let's make a react todo list` — a working install auto-triggers `brainstorming` before any code is written. Version is tracked in `.version-bump.json` so `scripts/bump-version.sh` keeps it in sync.
+
+### Mistral Vibe
+
+Superpowers is a native Agent Plugins 1.0 plugin for Mistral Vibe. The `using-superpowers` bootstrap is injected at every session start via a `session_start` hook — no per-session opt-in.
+
+- Install for all projects (user scope):
+
+  ```bash
+  mkdir -p ~/.vibe/plugins
+  git clone https://github.com/obra/superpowers.git ~/.vibe/plugins/superpowers
+  ```
+
+- Or for a single project (requires a trusted folder):
+
+  ```bash
+  mkdir -p .vibe/plugins
+  ln -s /path/to/superpowers .vibe/plugins/superpowers
+  ```
+
+- Start a new Vibe session, or run `/reload` in an existing one.
+
+To verify, start a fresh session and send `Let's make a react todo list` — a working install auto-triggers `brainstorming` before any code is written. Detailed docs: [docs/README.vibe.md](docs/README.vibe.md).
 
 ## The Basic Workflow
 

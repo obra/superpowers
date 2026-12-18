@@ -1,0 +1,10 @@
+# Superpowers bootstrap hook for Mistral Vibe.
+# Injected at session start so the model knows it has superpowers
+# and must check for a relevant skill before any action.
+
+[[hooks]]
+name = "superpowers-bootstrap"
+type = "session_start"
+match = "startup"
+command = "bash \"${PLUGIN_ROOT}/ai.mistral.vibe/scripts/session-start.sh\""
+description = "Inject the using-superpowers bootstrap into the session context"
