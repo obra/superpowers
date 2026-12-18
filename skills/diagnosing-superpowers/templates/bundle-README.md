@@ -1,8 +1,13 @@
 # Superpowers session diagnosis bundle
 
 Session: <session-id>
-Harness: <name> <version> (<provenance label>)    Superpowers: <version> (<sha or "not a checkout">; <provenance label>)
+
+Harness: <name> <version> (<provenance label>)
+
+Superpowers: <version> (<sha or "not a checkout">; <provenance label>)
+
 Redaction level: skeleton | evidence | full
+
 Built: <ISO timestamp>
 
 Qualify header version fields as historical evidence, unverified snapshot,
@@ -35,6 +40,7 @@ reader's job.
   | skeleton | intentionally limited; replaced by `[tool result: <tool>, <bytes> bytes, exit <code>]` |
   | evidence | kept for cited events, including the commands and results needed to support findings |
   | full | all kept |
+
 - `scrub-log.md` — every placeholder used and its category (never the
   original value).
 
@@ -67,6 +73,7 @@ Remove stale export statements; distinguish bundle preparation from archive
 delivery. Retain a mapping from historical anchors to included evidence.
 
 Record the independent privacy audit separately from evidence usefulness:
+
 - Privacy audit: CLEAN or unresolved misses.
 - Evidence support: supported or limited, with affected findings and reasons.
 

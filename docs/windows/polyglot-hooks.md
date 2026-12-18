@@ -7,6 +7,7 @@ Claude Code plugins need hooks that work on Windows, macOS, and Linux. This docu
 ## The Problem
 
 Claude Code runs hook commands through a shell:
+
 - **macOS/Linux**: bash or sh
 - **Windows with Git Bash installed**: Git Bash
 - **Windows without Git Bash**: PowerShell (older versions used CMD.exe)
