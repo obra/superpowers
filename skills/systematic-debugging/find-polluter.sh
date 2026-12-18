@@ -3,7 +3,7 @@
 # Usage: ./find-polluter.sh <file_or_dir_to_check> <test_pattern>
 # Example: ./find-polluter.sh '.git' 'src/**/*.test.ts'
 
-set -e
+set -eo pipefail
 
 if [ $# -ne 2 ]; then
   echo "Usage: $0 <file_to_check> <test_pattern>"
@@ -13,6 +13,11 @@ fi
 
 POLLUTION_CHECK="$1"
 TEST_PATTERN="$2"
+
+if [ -e "$POLLUTION_CHECK" ]; then
+  echo "Error: $POLLUTION_CHECK already exists before running tests. Remove it first so the polluter can be detected." >&2
+  exit 2
+fi
 
 echo "🔍 Searching for test that creates: $POLLUTION_CHECK"
 echo "Test pattern: $TEST_PATTERN"
@@ -24,7 +29,10 @@ TEST_PATTERN="${TEST_PATTERN#./}"
 # find -path can't match '**/' against zero directory levels, so a pattern
 # like src/**/*.test.ts would skip src/top.test.ts; also try the pattern
 # with '**/' collapsed to cover files directly under the base directory.
-TEST_FILES=$(find . \( -path "./$TEST_PATTERN" -o -path "./${TEST_PATTERN//\*\*\//}" \) | sort -u)
+if ! TEST_FILES=$(find . \( -path "./$TEST_PATTERN" -o -path "./${TEST_PATTERN//\*\*\//}" \) | sort -u); then
+  echo "Error: failed to search for test files matching: $TEST_PATTERN" >&2
+  exit 2
+fi
 if [ -z "$TEST_FILES" ]; then
   TOTAL=0
 else
@@ -38,11 +46,10 @@ COUNT=0
 for TEST_FILE in $TEST_FILES; do
   COUNT=$((COUNT + 1))
 
-  # Skip if pollution already exists
+  # Abort if pollution appeared before this test ran
   if [ -e "$POLLUTION_CHECK" ]; then
-    echo "⚠️  Pollution already exists before test $COUNT/$TOTAL"
-    echo "   Skipping: $TEST_FILE"
-    continue
+    echo "Error: $POLLUTION_CHECK already exists before test $COUNT/$TOTAL ($TEST_FILE); cannot continue bisecting." >&2
+    exit 2
   fi
 
   echo "[$COUNT/$TOTAL] Testing: $TEST_FILE"
