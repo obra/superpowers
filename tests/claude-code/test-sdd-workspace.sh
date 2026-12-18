@@ -1212,7 +1212,10 @@ EOF
     # owner, a FAT or network drive, WSL /mnt/c), the shared message alone
     # would be wrong, so git's own line has to follow it. git's test knob
     # GIT_TEST_ASSUME_DIFFERENT_OWNER simulates another owner without root.
-    local dub_err dub_msg="SDD scripts must run from inside the git working tree you're executing in, with at least one commit (current directory: $repo). If this is a new project, run 'git init' and make a first commit, then rerun."
+    # The diagnostic uses Bash's working directory, which can differ from git's drive-letter path.
+    local dub_cwd
+    dub_cwd="$(cd "$repo" && pwd)"
+    local dub_err dub_msg="SDD scripts must run from inside the git working tree you're executing in, with at least one commit (current directory: $dub_cwd). If this is a new project, run 'git init' and make a first commit, then rerun."
     if (cd "$repo" && GIT_TEST_ASSUME_DIFFERENT_OWNER=1 git rev-parse --show-toplevel >/dev/null 2>&1); then
         echo "  [SKIP] git refusing a dubious-ownership repo ($(git --version) ignores GIT_TEST_ASSUME_DIFFERENT_OWNER)"
     else
