@@ -467,6 +467,12 @@ of these actions (omit only what genuinely doesn't apply):
   flag needed to enable it
 - **create / update todos** (treat older `TodoWrite` references as this action)
 - **invoke a skill** — see Step 5
+- **ask your human partner a question** — decide this one on purpose, since
+  ports disagree: Kimi (`.kimi-plugin/plugin.json`) and Muse
+  (`references/muse-tools.md`) map it to a structured-question tool, Claude
+  Code keeps questions as plain text (#1773). If you map it to a tool, keep
+  plain text as the fallback — many harnesses drop that tool in headless mode
+  (Appendix B).
 
 **Get the real tool names from the harness; never invent them.** If the docs
 don't list them, the authoritative source is the harness itself: in a live
@@ -856,4 +862,15 @@ Use this as the live index; when in doubt, read the files, not this table.
   (Part 6). Invoke bundled scripts as `bash scripts/foo.sh` / `node scripts/foo.js`.
 - **Unregistered version.** A new manifest not added to `.version-bump.json`
   ships stale (Part 6).
+- **Ask-user tools vanish in headless mode.** `claude -p`, `copilot -p` and
+  `codex exec` don't offer theirs, so a one-prompt run can't show whether
+  brainstorming's questions reach the tool. Check the question phase in the
+  tmux session (Step 7). Sources:
+  [anthropics/claude-code#77994](https://github.com/anthropics/claude-code/issues/77994)
+  (`claude -p`),
+  [codex `exec` source](https://github.com/openai/codex/blob/25270df2615eb4da5b9d4a9a392226933fb096c5/codex-rs/exec/src/lib.rs#L2038-L2048)
+  (`codex exec`), and for `copilot -p`, whose
+  [CLI reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference)
+  only documents `--no-ask-user`, a
+  [probe log](https://github.com/iShaldam/askmux/blob/4279a94b6fa76a3c21bd3c02cc6b5deb2212fb4e/MATRIX.md#L38).
 - **Editing skills to fit the harness.** Never. The fix goes in the tool mapping.
