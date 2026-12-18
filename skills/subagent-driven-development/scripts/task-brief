@@ -201,6 +201,10 @@ TASK_BRIEF_PLAN="$plan" awk -v n="$n" '
     return ""
   }
 
+  function phase_heading(line) {
+    return line ~ /^#+[ \t]+(Chunk|Phase|Wave|Stage|Part|Milestone|Batch|Group)([ \t]+[0-9IVXivxA-Za-z]+|[ \t]*(:|—|–|-))/
+  }
+
   function emit_preamble(    s, e, i) {
     s = 1
     while (s <= pre_len && pre[s] ~ /^[ \t]*$/) s++
@@ -225,10 +229,15 @@ TASK_BRIEF_PLAN="$plan" awk -v n="$n" '
     f2["line"] = 0
   }
 
-  # Pass 1: record line number of the last non-fenced valid Task heading.
+  # Pass 1: find the last Task heading and whether the second H1 group
+  # comes after a task. Only headings outside fences count.
   NR == FNR {
     sub(/\r$/, "")
     fence_step($0, f1, FNR)
+    if (!f1["in"] && $0 ~ /^#[ \t]/ && phase_heading($0)) {
+      h1_groups++
+      if (h1_groups == 2 && last_task_line) second_group_line = FNR
+    }
     if (!f1["in"] && task_heading_id($0) != "") {
       last_task_line = FNR
     }
@@ -276,7 +285,11 @@ TASK_BRIEF_PLAN="$plan" awk -v n="$n" '
     }
 
     if (!seen_task) {
-      if (!f2["in"] && $0 ~ /^#+[ \t]+(Chunk|Phase|Wave|Stage|Part|Milestone|Batch|Group)([ \t]+[0-9IVXivxA-Za-z]+|[ \t]*(:|—|–|-))/) {
+      # An opening H1 like "# Phase 3" names the plan unless the next
+      # H1 group falls between tasks, making them sibling phases.
+      plan_title = !seen_content && $0 ~ /^#[ \t]/ && !(second_group_line && second_group_line < last_task_line)
+      if ($0 ~ /[^ \t]/) seen_content = 1
+      if (!plan_title && !f2["in"] && phase_heading($0)) {
         in_phase_intro = 1
       }
       if (!in_phase_intro) {

@@ -420,9 +420,9 @@ PLAN
         echo "    stderr: $fence_err"
     fi
 
-    # --- Preamble inclusion without controller leak (#2493) ---
+    # A phase in the plan title must not hide the preamble (#2806, #2493).
     cat > "$repo/plan-preamble.md" <<'PLAN'
-# Widget Implementation Plan
+# Phase 3 Implementation Plan: Widget
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task.
 > Continuation line of worker blockquote.
@@ -510,20 +510,19 @@ PLAN
         echo "    first line: $(head -n 1 "$qonly_out")"
     fi
 
-    # Chunked plan: the header is labelled and stops before phase/chunk headings,
-    # even when --- rules appear both above and below ## Global Constraints (#2493)
+    # A stage title precedes the shared constraints and real H1 chunks (#2806).
     cat > "$repo/plan-chunked.md" <<'PLAN'
-# Chunked Plan
+# Stage A: Widgets
 
 **Goal:** Build in chunks
 
-## Global Constraints
+## Requirements
 
 - Keep zero dependencies
 
 ---
 
-## Chunk 1: Storage
+# Chunk 1: Storage
 
 Chunk 1 is pure storage with no CLI changes.
 
@@ -535,7 +534,7 @@ STORE-BODY
 
 LOAD-BODY
 
-## Chunk 2: CLI
+# Chunk 2: CLI
 
 ### Task 3: Command
 
@@ -543,7 +542,7 @@ COMMAND-BODY
 PLAN
     local chunk_out="$TEST_ROOT/chunked-t3.md"
     (cd "$repo" && "$SDD_SCRIPTS/task-brief" plan-chunked.md 3 "$chunk_out" >/dev/null)
-    if grep -q '^## Global Constraints$' "$chunk_out" \
+    if grep -q '^- Keep zero dependencies$' "$chunk_out" \
         && grep -qF '> **From the plan header.** Its Global Constraints bind this task. The' "$chunk_out" \
         && grep -q 'COMMAND-BODY' "$chunk_out" \
         && ! grep -q 'Chunk 1' "$chunk_out"; then
@@ -551,6 +550,17 @@ PLAN
     else
         fail "chunked plan: Task 3's brief has the labelled plan header and not Chunk 1"
         sed 's/^/      /' "$chunk_out" 2>/dev/null || true
+    fi
+
+    # Without the plan header, the first chunk is still local to its tasks.
+    sed -n '/^# Chunk 1:/,$p' "$repo/plan-chunked.md" > "$repo/plan-no-header.md"
+    local no_header_out="$TEST_ROOT/no-header-t3.md"
+    (cd "$repo" && "$SDD_SCRIPTS/task-brief" plan-no-header.md 3 "$no_header_out" >/dev/null)
+    if grep -q 'COMMAND-BODY' "$no_header_out" && ! grep -q 'Chunk 1' "$no_header_out"; then
+        pass "task-brief keeps a leading chunk intro out of later chunks"
+    else
+        fail "task-brief keeps a leading chunk intro out of later chunks"
+        sed 's/^/      /' "$no_header_out"
     fi
 
     # --- Preamble keeps ## Global Constraints placed below a --- divider (#2493) ---
