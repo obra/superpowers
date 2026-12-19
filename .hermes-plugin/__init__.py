@@ -111,6 +111,22 @@ def register(ctx):
     # appended to the first turn's user message. delegate_task children run
     # with platform="subagent" and an empty history, so every child's first
     # turn would otherwise get the controller bootstrap too.
+    def _has_bootstrap(history) -> bool:
+        for msg in history:
+            if isinstance(msg, dict):
+                fields = (msg.get("api_content"), msg.get("content"))
+            else:
+                fields = (getattr(msg, "api_content", None), getattr(msg, "content", None))
+            for field in fields:
+                if isinstance(field, str) and BOOTSTRAP_MARKER in field:
+                    return True
+                if isinstance(field, list):
+                    for part in field:
+                        text = part.get("text") if isinstance(part, dict) else part
+                        if isinstance(text, str) and BOOTSTRAP_MARKER in text:
+                            return True
+        return False
+
     def pre_llm_call(
         session_id=None,
         user_message=None,
@@ -120,7 +136,13 @@ def register(ctx):
         platform=None,
         **kwargs,
     ):
-        if is_first_turn and platform != "subagent":
+        if platform == "subagent":
+            return None
+        if is_first_turn:
+            return {"context": bootstrap}
+        # Re-inject after context compaction removes the original message carrying
+        # the bootstrap marker from conversation_history.
+        if conversation_history and not _has_bootstrap(conversation_history):
             return {"context": bootstrap}
         return None
 

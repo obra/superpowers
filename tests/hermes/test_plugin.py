@@ -114,6 +114,45 @@ class TestBootstrapInjection:
         assert BOOTSTRAP_MARKER in result["context"]
 
 
+    def test_reinjects_when_history_loses_bootstrap_after_compaction(self, mock_ctx):
+        plugin = _load_plugin()
+        plugin.register(mock_ctx)
+        compacted = [{"role": "user", "content": "Summary of earlier turns"}]
+        result = _fire_pre_llm(
+            mock_ctx, is_first_turn=False, conversation_history=compacted
+        )
+        assert isinstance(result, dict)
+        assert BOOTSTRAP_MARKER in result["context"]
+
+    def test_skips_reinjection_when_bootstrap_in_history(self, mock_ctx):
+        plugin = _load_plugin()
+        plugin.register(mock_ctx)
+        for history in (
+            [{"role": "user", "content": "hi", "api_content": f"<EXTREMELY_IMPORTANT>\n{BOOTSTRAP_MARKER}"}],
+            [{"role": "user", "content": f"earlier {BOOTSTRAP_MARKER} text"}],
+            [{"role": "user", "content": [{"type": "text", "text": BOOTSTRAP_MARKER}]}],
+        ):
+            assert (
+                _fire_pre_llm(
+                    mock_ctx, is_first_turn=False, conversation_history=history
+                )
+                is None
+            )
+
+    def test_subagent_skips_reinjection_after_compaction(self, mock_ctx):
+        plugin = _load_plugin()
+        plugin.register(mock_ctx)
+        compacted = [{"role": "user", "content": "Summary of earlier turns"}]
+        assert (
+            _fire_pre_llm(
+                mock_ctx,
+                is_first_turn=False,
+                platform="subagent",
+                conversation_history=compacted,
+            )
+            is None
+        )
+
 class TestLayoutResolution:
     def _stage(self, tmp_path, layout):
         """Copy the plugin module + a minimal skills tree in the given layout."""
