@@ -35,6 +35,10 @@
         "path": "skills/receiving-code-review/SKILL.md"
       },
       {
+        "id": "implementing-a-fixed-spec",
+        "path": "skills/implementing-a-fixed-spec/SKILL.md"
+      },
+      {
         "id": "requesting-code-review",
         "path": "skills/requesting-code-review/SKILL.md"
       },
