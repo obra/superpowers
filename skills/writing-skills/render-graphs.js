@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 
 /**
- * Render graphviz diagrams from a skill's SKILL.md to SVG files.
+ * Render graphviz diagrams from a skill's Markdown files to SVG files.
  *
  * Usage:
  *   ./render-graphs.js <skill-directory>           # Render each diagram separately
  *   ./render-graphs.js <skill-directory> --combine # Combine all into one diagram
  *
- * Extracts all ```dot blocks from SKILL.md and renders to SVG.
+ * Extracts all ```dot blocks from SKILL.md and its supporting .md files,
+ * excluding the generated diagrams/ directory and node_modules/. Graphs from
+ * supporting files get a relative-path prefix so their output names stay
+ * distinct from SKILL.md graphs.
  * Useful for helping your human partner visualize the process flows.
  *
  * Requires: graphviz (dot) installed on system
@@ -30,6 +33,70 @@ function extractDotBlocks(markdown) {
     const name = nameMatch ? nameMatch[1] : `graph_${blocks.length + 1}`;
 
     blocks.push({ name, content });
+  }
+
+  return blocks;
+}
+
+function listMarkdownFiles(dir) {
+  const files = [];
+  const entries = fs.readdirSync(dir, { withFileTypes: true })
+    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+
+  for (const entry of entries) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === 'diagrams' || entry.name === 'node_modules') continue;
+      files.push(...listMarkdownFiles(fullPath));
+    } else if (entry.isFile() && entry.name.endsWith('.md')) {
+      files.push(fullPath);
+    }
+  }
+
+  return files;
+}
+
+function supportingFilePrefix(relativePath) {
+  return relativePath
+    .replace(/\.md$/i, '')
+    .replace(/[^A-Za-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '') + '_';
+}
+
+function uniqueGraphName(baseName, usedNames) {
+  const base = baseName || 'graph';
+  let name = base;
+  let suffix = 2;
+  while (usedNames.has(name.toLowerCase())) {
+    name = `${base}_${suffix}`;
+    suffix += 1;
+  }
+  usedNames.add(name.toLowerCase());
+  return name;
+}
+
+function collectBlocks(skillDir, skillFile) {
+  const supportingFiles = listMarkdownFiles(skillDir)
+    .filter((file) => path.resolve(file) !== path.resolve(skillFile))
+    .sort((a, b) => {
+      const relA = path.relative(skillDir, a).split(path.sep).join('/');
+      const relB = path.relative(skillDir, b).split(path.sep).join('/');
+      return relA < relB ? -1 : relA > relB ? 1 : 0;
+    });
+
+  const usedNames = new Set();
+  const blocks = [];
+
+  for (const file of [skillFile, ...supportingFiles]) {
+    const relativePath = path.relative(skillDir, file).split(path.sep).join('/');
+    const prefix = file === skillFile ? '' : supportingFilePrefix(relativePath);
+    for (const block of extractDotBlocks(fs.readFileSync(file, 'utf-8'))) {
+      blocks.push({
+        name: uniqueGraphName(prefix + block.name, usedNames),
+        content: block.content,
+        source: relativePath,
+      });
+    }
   }
 
   return blocks;
@@ -118,15 +185,15 @@ function main() {
     process.exit(1);
   }
 
-  const markdown = fs.readFileSync(skillFile, 'utf-8');
-  const blocks = extractDotBlocks(markdown);
+  const blocks = collectBlocks(skillDir, skillFile);
 
   if (blocks.length === 0) {
-    console.log('No ```dot blocks found in', skillFile);
+    console.log('No ```dot blocks found in', skillDir);
     process.exit(0);
   }
 
-  console.log(`Found ${blocks.length} diagram(s) in ${path.basename(skillDir)}/SKILL.md`);
+  const sources = [...new Set(blocks.map((block) => block.source))];
+  console.log(`Found ${blocks.length} diagram(s) in ${path.basename(skillDir)}/ (${sources.join(', ')})`);
 
   const outputDir = path.join(skillDir, 'diagrams');
   if (!fs.existsSync(outputDir)) {
