@@ -238,6 +238,97 @@ assert_contains "$tool_log" "<hooks/session-start>" "--all includes tracked exte
 assert_contains "$tool_log" "<tracked.sh>" "--all includes tracked .sh file"
 assert_not_contains "$tool_log" "untracked.sh" "--all ignores untracked shell files"
 
+# --- --syntax-only runs sh/bash -n without ShellCheck or shfmt on PATH ---
+syntax_bin="$TEST_ROOT/syntax-bin"
+syntax_log="$TEST_ROOT/syntax-tools.log"
+mkdir -p "$syntax_bin"
+: >"$syntax_log"
+real_bash="$(command -v bash)"
+real_sh="$(command -v sh)"
+
+write_shell_wrapper() {
+  local name="$1"
+  local target="$2"
+
+  cat >"$syntax_bin/$name" <<EOF
+#!/bin/sh
+printf '$name %s\\n' "\$*" >> "\$SUPERPOWERS_SYNTAX_TOOL_LOG"
+exec "$target" "\$@"
+EOF
+  chmod +x "$syntax_bin/$name"
+}
+write_shell_wrapper bash "$real_bash"
+write_shell_wrapper sh "$real_sh"
+
+syntax_rc=0
+syntax_output="$(cd "$fixture" && PATH="$syntax_bin" \
+  SUPERPOWERS_SYNTAX_TOOL_LOG="$syntax_log" \
+  "$real_bash" "$SCRIPT_UNDER_TEST" --syntax-only hooks/session-start tracked.sh README.md untracked.sh 2>&1)" || syntax_rc=$?
+if [[ "$syntax_rc" -eq 0 ]]; then
+  pass "--syntax-only exits 0 without shellcheck or shfmt on PATH"
+else
+  fail "--syntax-only exits 0 without shellcheck or shfmt on PATH (rc=$syntax_rc)"
+  printf '%s\n' "$syntax_output" | sed 's/^/      /'
+fi
+assert_contains "$syntax_output" "Checking syntax of 3 shell files" "--syntax-only reports the shell file count"
+assert_not_contains "$syntax_output" "Linting" "--syntax-only does not claim to run ShellCheck"
+assert_not_contains "$syntax_output" "shfmt:" "--syntax-only does not run shfmt"
+
+syntax_tool_log="$(cat "$syntax_log")"
+assert_contains "$syntax_tool_log" "sh -n hooks/session-start" "--syntax-only uses sh -n for a POSIX sh shebang"
+assert_contains "$syntax_tool_log" "bash -n tracked.sh" "--syntax-only uses bash -n for a bash shebang"
+assert_contains "$syntax_tool_log" "bash -n untracked.sh" "--syntax-only includes untracked shell files by default"
+assert_not_contains "$syntax_tool_log" "README.md" "--syntax-only ignores non-shell files"
+
+printf '#!/usr/bin/env bash\nif then\nfi\n' >"$fixture/broken.sh"
+: >"$syntax_log"
+broken_syntax_rc=0
+broken_syntax_output="$(cd "$fixture" && PATH="$syntax_bin" \
+  SUPERPOWERS_SYNTAX_TOOL_LOG="$syntax_log" \
+  "$real_bash" "$SCRIPT_UNDER_TEST" --syntax-only broken.sh 2>&1)" || broken_syntax_rc=$?
+if [[ "$broken_syntax_rc" -ne 0 ]]; then
+  pass "--syntax-only exits non-zero on a syntax error"
+else
+  fail "--syntax-only exits non-zero on a syntax error"
+fi
+assert_contains "$broken_syntax_output" "broken.sh" "--syntax-only names the file with a syntax error"
+rm -f "$fixture/broken.sh"
+
+all_syntax_rc=0
+all_syntax_output="$(cd "$fixture" && PATH="$syntax_bin:$PATH" \
+  SUPERPOWERS_SYNTAX_TOOL_LOG="$syntax_log" \
+  "$real_bash" "$SCRIPT_UNDER_TEST" --syntax-only --all 2>&1)" || all_syntax_rc=$?
+if [[ "$all_syntax_rc" -eq 0 ]]; then
+  pass "--syntax-only --all checks tracked shell files"
+else
+  fail "--syntax-only --all checks tracked shell files (rc=$all_syntax_rc)"
+  printf '%s\n' "$all_syntax_output" | sed 's/^/      /'
+fi
+assert_contains "$all_syntax_output" "Checking syntax of 2 shell files" "--syntax-only --all counts only tracked shell files"
+
+format_conflict_rc=0
+format_conflict_output="$(bash "$SCRIPT_UNDER_TEST" --syntax-only --format 2>&1)" || format_conflict_rc=$?
+if [[ "$format_conflict_rc" -ne 0 ]]; then
+  pass "--syntax-only --format exits non-zero"
+else
+  fail "--syntax-only --format exits non-zero"
+fi
+assert_contains "$format_conflict_output" "--format cannot be combined with --syntax-only" \
+  "--syntax-only --format explains the conflict"
+
+strict_conflict_rc=0
+strict_conflict_output="$(bash "$SCRIPT_UNDER_TEST" --syntax-only --strict 2>&1)" || strict_conflict_rc=$?
+if [[ "$strict_conflict_rc" -ne 0 ]]; then
+  pass "--syntax-only --strict exits non-zero"
+else
+  fail "--syntax-only --strict exits non-zero"
+fi
+assert_contains "$strict_conflict_output" "--strict cannot be combined with --syntax-only" \
+  "--syntax-only --strict explains the conflict"
+
+syntax_help_output="$(bash "$SCRIPT_UNDER_TEST" --help 2>&1)"
+assert_contains "$syntax_help_output" "--syntax-only" "--help documents --syntax-only"
+
 if [[ "$FAILURES" -eq 0 ]]; then
   echo "All shell lint script tests passed"
 else

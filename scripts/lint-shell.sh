@@ -3,11 +3,13 @@
 # Lint shell scripts in this repository.
 #
 # Usage:
-#   scripts/lint-shell.sh [--all] [--format] [--strict] [file ...]
+#   scripts/lint-shell.sh [--all] [--format] [--strict] [--syntax-only] [file ...]
 #
 # By default, runs ShellCheck and shell syntax checks on changed shell scripts.
 # Use --format to format with shfmt before linting. Use --all for the full tracked
-# baseline, or pass files explicitly to lint a smaller set.
+# baseline, or pass files explicitly to lint a smaller set. Use --syntax-only to
+# skip ShellCheck and shfmt and run only the sh/bash syntax checks, with no
+# external linters required.
 set -euo pipefail
 
 usage() {
@@ -143,6 +145,7 @@ run_syntax_checks() {
 format=false
 strict=false
 all=false
+syntax_only=false
 requested_files=()
 
 while [[ $# -gt 0 ]]; do
@@ -155,6 +158,9 @@ while [[ $# -gt 0 ]]; do
       ;;
     --strict)
       strict=true
+      ;;
+    --syntax-only)
+      syntax_only=true
       ;;
     -h | --help)
       usage
@@ -175,9 +181,18 @@ while [[ $# -gt 0 ]]; do
   shift
 done
 
-require_tool shellcheck
-if [[ "$format" == true ]]; then
-  require_tool shfmt
+if [[ "$syntax_only" == true ]]; then
+  if [[ "$format" == true ]]; then
+    die "--format cannot be combined with --syntax-only"
+  fi
+  if [[ "$strict" == true ]]; then
+    die "--strict cannot be combined with --syntax-only"
+  fi
+else
+  require_tool shellcheck
+  if [[ "$format" == true ]]; then
+    require_tool shfmt
+  fi
 fi
 
 files=()
@@ -191,6 +206,12 @@ fi
 
 if [[ "${#files[@]}" -eq 0 ]]; then
   echo "No shell files found."
+  exit 0
+fi
+
+if [[ "$syntax_only" == true ]]; then
+  echo "Checking syntax of ${#files[@]} shell files"
+  run_syntax_checks "${files[@]}"
   exit 0
 fi
 
