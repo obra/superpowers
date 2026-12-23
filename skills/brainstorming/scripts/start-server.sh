@@ -243,7 +243,7 @@ for _ in {1..50}; do
       sleep 0.1
     done
     if [[ "$alive" != "true" ]]; then
-      json_error "Server started but was killed. Retry in a persistent terminal with: $SCRIPT_DIR/start-server.sh${PROJECT_DIR:+ --project-dir $PROJECT_DIR} --host $BIND_HOST --url-host $URL_HOST --foreground"
+      json_error "Server started but was killed. In a persistent terminal, rerun your original command with --foreground instead of --background, preserving its environment settings."
       exit 1
     fi
     grep "server-started" "$LOG_FILE" | head -1

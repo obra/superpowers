@@ -99,6 +99,18 @@ function preferredPort() {
 let PORT = preferredPort();
 const HOST = process.env.BRAINSTORM_HOST || '127.0.0.1';
 const URL_HOST = process.env.BRAINSTORM_URL_HOST || (HOST === '127.0.0.1' ? 'localhost' : HOST);
+function configuredHttpsOrigin(value) {
+  if (!value) return null;
+  let url;
+  try { url = new URL(value); } catch (e) { /* report the same error below */ }
+  // Use the serialized browser origin, not a URL with a path or a list of origins.
+  if (!url || url.protocol !== 'https:' || value !== url.origin ||
+      !/^(?:[a-z0-9.-]+|\[[a-f0-9:]+\])$/.test(url.hostname)) {
+    throw new Error('BRAINSTORM_HTTPS_ORIGIN must be one canonical HTTPS origin, without a trailing slash');
+  }
+  return url;
+}
+const HTTPS_ORIGIN = configuredHttpsOrigin(process.env.BRAINSTORM_HTTPS_ORIGIN);
 const SESSION_DIR = process.env.BRAINSTORM_DIR || '/tmp/brainstorm';
 const CONTENT_DIR = path.join(SESSION_DIR, 'content');
 const STATE_DIR = path.join(SESSION_DIR, 'state');
@@ -294,7 +306,8 @@ function urlHostForHttp(host) {
 }
 
 function companionUrl() {
-  return 'http://' + urlHostForHttp(URL_HOST) + ':' + PORT + '/?key=' + TOKEN;
+  const origin = HTTPS_ORIGIN?.origin ?? ('http://' + urlHostForHttp(URL_HOST) + ':' + PORT);
+  return origin + '/?key=' + TOKEN;
 }
 
 function browserLauncherForPlatform(url, {
@@ -386,8 +399,15 @@ function securityHeaders(headers = {}) {
 
 function isAllowedWebSocketOrigin(req) {
   const origin = req.headers.origin;
-  if (!origin) return true;
   const host = req.headers.host;
+  if (HTTPS_ORIGIN) {
+    if (host === HTTPS_ORIGIN.host) return origin === HTTPS_ORIGIN.origin;
+    // In proxy mode the HTTP exception is for direct loopback browsers only.
+    // Both branches require Origin; forwarded headers don't select an origin.
+    return ['localhost', '127.0.0.1', '[::1]'].some(loopback => host === loopback + ':' + PORT) &&
+      origin === 'http://' + host;
+  }
+  if (!origin) return true;
   if (!host) return false;
   return origin === 'http://' + host;
 }
@@ -421,7 +441,8 @@ function handleRequest(req, res) {
   // authenticate after bootstrap. HttpOnly keeps it away from page scripts; the
   // WebSocket Origin check below is what blocks cross-origin localhost injection.
   res.setHeader('Set-Cookie',
-    COOKIE_NAME + '=' + TOKEN + '; HttpOnly; SameSite=Strict; Path=/');
+    COOKIE_NAME + '=' + TOKEN + '; HttpOnly; SameSite=Strict; Path=/' +
+    (HTTPS_ORIGIN && req.headers.host === HTTPS_ORIGIN.host ? '; Secure' : ''));
 
   const pathname = pathnameOf(req.url);
   const keyFromQuery = queryKey(req.url);
@@ -717,7 +738,7 @@ function startServer() {
     }
     const info = JSON.stringify({
       type: 'server-started', port: Number(PORT), host: HOST,
-      url_host: URL_HOST, url: companionUrl(),
+      url_host: HTTPS_ORIGIN?.hostname ?? URL_HOST, url: companionUrl(),
       screen_dir: CONTENT_DIR, state_dir: STATE_DIR, idle_timeout_ms: IDLE_TIMEOUT_MS
     });
     // Write the owner-only file containing the key before announcing readiness.
