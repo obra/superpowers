@@ -238,10 +238,18 @@ url_host='a"b\c'
 rc=0
 captured=$(CODEX_CI="" CURSOR_AGENT=1 CURSOR_EXTENSION_HOST_ROLE="" CURSOR_PLUGIN_ROOT="" MSYSTEM="" \
   PATH="$TEST_DIR/nonwin-bin:$PATH" run_bounded bash "$START_SCRIPT" --project-dir "$TEST_DIR/project" --background --url-host "$url_host") || rc=$?
-if field=$(json_error_field "$captured") && [[ "$rc" -eq 1 && "$field" == "Server started but was killed"*"$url_host"* ]]; then
+if field=$(json_error_field "$captured") && [[ "$rc" -eq 1 && "$field" == "Server started but was killed"* ]]; then
   pass "--background overrides Cursor auto-foreground"
 else
-  fail "--background overrides Cursor auto-foreground" "expected retry JSON with the original host, got rc=$rc output: $captured"
+  fail "--background overrides Cursor auto-foreground" "expected killed-server JSON, got rc=$rc output: $captured"
+fi
+
+if [[ "$field" == *"rerun your original command"* && "$field" == *"--foreground"* &&
+      "$field" == *"preserving its environment settings"* && "$field" != *"$url_host"* ]]; then
+  pass "killed-server retry preserves the original environment without echoing values"
+else
+  fail "killed-server retry preserves the original environment without echoing values" \
+       "expected guidance to reuse the original command and environment, got: $field"
 fi
 
 rm -rf "$TEST_DIR/project"/* "$TEST_DIR/project"/.superpowers
