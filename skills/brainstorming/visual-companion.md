@@ -112,6 +112,34 @@ bash scripts/start-server.sh \
 
 Use `--url-host` to control what hostname is printed in the returned URL JSON.
 
+### Behind an HTTPS reverse proxy
+
+Keep the companion on loopback when the proxy is on the same machine:
+
+```bash
+BRAINSTORM_HTTPS_ORIGIN=https://companion.example.com BRAINSTORM_PORT=52341 \
+  bash scripts/start-server.sh --project-dir /path/to/project
+```
+
+Set one exact HTTPS origin (include a non-default public port if needed, but
+no trailing slash or path). The companion still listens over HTTP; point
+the proxy at the **reported** loopback `port`, since the launcher can choose a
+different port if the requested one is busy. The proxy must terminate TLS,
+forward WebSocket upgrades, and preserve the public `Host` and browser
+`Origin` headers. Protect both HTTP and WebSocket traffic with the proxy's
+access controls. The companion still requires its session key.
+
+Use a dedicated hostname: browser cookies are scoped to a host, not a port.
+Omit or redact query strings and cookie headers in proxy and upstream access
+logs, including WebSocket upgrade requests.
+
+Privately share the full HTTPS `url` from the startup JSON, including its key.
+This setting takes precedence over `--url-host`. The browser connects over WSS
+and gets a Secure session cookie. Omit `--open` if the browser is on another
+machine. Leave `BRAINSTORM_HTTPS_ORIGIN` unset for the existing HTTP workflow.
+After a restart, repeat the HTTPS launch settings with the same `--project-dir`
+and confirm the proxy still targets the reported port.
+
 ## The Loop
 
 1. **Check server is alive**, then **write HTML** to a new file in `screen_dir`:

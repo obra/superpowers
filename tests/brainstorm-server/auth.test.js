@@ -42,9 +42,9 @@ async function sleep(ms) {
 }
 
 // Raw HTTP GET with optional key query and Cookie header.
-function get(pathname, { key, cookie } = {}) {
-  const url = `http://localhost:${TEST_PORT}${pathname}` + (key !== undefined ? `?key=${key}` : '');
-  const headers = {};
+function get(pathname, { key, cookie, host } = {}) {
+  const url = `http://127.0.0.1:${TEST_PORT}${pathname}` + (key !== undefined ? `?key=${key}` : '');
+  const headers = { Host: host || `localhost:${TEST_PORT}` };
   if (cookie) headers['Cookie'] = cookie;
   return new Promise((resolve, reject) => {
     http.get(url, { headers }, (res) => {
@@ -56,26 +56,38 @@ function get(pathname, { key, cookie } = {}) {
 }
 
 // Try to open a WebSocket; resolve 'opened' or 'rejected'.
-function wsConnect({ key, cookie, origin } = {}) {
-  const url = `ws://localhost:${TEST_PORT}/` + (key !== undefined ? `?key=${key}` : '');
-  const headers = {};
+function wsConnect({ key, cookie, origin, host, forwardedHost } = {}) {
+  const url = `ws://127.0.0.1:${TEST_PORT}/` + (key !== undefined ? `?key=${key}` : '');
+  const headers = { Host: host || `localhost:${TEST_PORT}` };
   if (cookie) headers['Cookie'] = cookie;
   if (origin) headers['Origin'] = origin;
-  const opts = Object.keys(headers).length ? { headers } : {};
-  const ws = new WebSocket(url, opts);
-  return new Promise((resolve) => {
-    let settled = false;
-    const done = (outcome) => { if (!settled) { settled = true; resolve({ outcome, ws }); } };
+  if (forwardedHost) headers['X-Forwarded-Host'] = forwardedHost;
+  const ws = new WebSocket(url, { headers });
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error('WebSocket handshake timed out'));
+      ws.terminate();
+    }, 1500);
+    const done = (outcome) => {
+      clearTimeout(timer);
+      resolve({ outcome, ws });
+    };
     ws.on('open', () => done('opened'));
     ws.on('error', () => done('rejected'));
     ws.on('close', () => done('rejected'));
-    setTimeout(() => done('rejected'), 1500);
   });
 }
 
-function startServer() {
+function startServer(httpsOrigin = '') {
   return spawn('node', [SERVER_PATH], {
-    env: { ...process.env, BRAINSTORM_PORT: TEST_PORT, BRAINSTORM_DIR: TEST_DIR, BRAINSTORM_TOKEN: TOKEN }
+    env: {
+      ...process.env,
+      BRAINSTORM_HOST: '127.0.0.1',
+      BRAINSTORM_PORT: TEST_PORT,
+      BRAINSTORM_DIR: TEST_DIR,
+      BRAINSTORM_TOKEN: TOKEN,
+      BRAINSTORM_HTTPS_ORIGIN: httpsOrigin
+    }
   });
 }
 
@@ -211,6 +223,7 @@ async function runTests() {
       assert(setCookie.includes(`${COOKIE_NAME}=${TOKEN}`), `should set ${COOKIE_NAME}`);
       assert(/HttpOnly/i.test(setCookie), 'cookie should be HttpOnly');
       assert(/SameSite=Strict/i.test(setCookie), 'cookie should be SameSite=Strict');
+      assert(!/;\s*Secure\b/i.test(setCookie), 'local HTTP cookie should not be Secure');
     });
 
     await test('GET / with valid cookie (no query key) serves the screen', async () => {
@@ -303,10 +316,60 @@ async function runTests() {
       return;
     }
   } finally {
-    server.kill();
-    await sleep(100);
+    await stopServer(server);
     cleanup();
   }
 }
 
-runTests().catch(err => { console.error('Test failed:', err); process.exit(1); });
+function stopServer(server) {
+  if (server.exitCode !== null || server.signalCode !== null) return;
+  return new Promise(resolve => {
+    server.once('exit', resolve);
+    server.kill();
+  });
+}
+
+async function runProxyTests() {
+  const publicHost = 'companion.example.test:8443';
+  const origin = `https://${publicHost}`;
+  const localHost = `localhost:${TEST_PORT}`;
+  const server = startServer(origin);
+  try {
+    const { stdout } = await waitForServer(server);
+    const info = assertStartedOnExpectedPort(stdout);
+    assert.strictEqual(info.url, `${origin}/?key=${TOKEN}`, 'startup URL must retain the key and use the configured origin');
+
+    const publicPage = await get('/', { host: publicHost, key: TOKEN });
+    assert.strictEqual(publicPage.status, 200);
+    const [setCookie] = publicPage.headers['set-cookie'];
+    assert.match(setCookie, /;\s*Secure\b/i);
+    const cookie = setCookie.split(';')[0];
+    assert.strictEqual((await get('/', { host: publicHost, cookie })).status, 200);
+    assert.strictEqual((await get('/', { host: publicHost })).status, 403);
+    const localPage = await get('/', { host: localHost, key: TOKEN });
+    assert(!/;\s*Secure\b/i.test(localPage.headers['set-cookie'][0]), 'local HTTP still uses a non-Secure cookie');
+
+    // Model requests after TLS termination: connect to HTTP on loopback,
+    // but pass the browser's original public Host and Origin.
+    async function check(expected, options, reason) {
+      const { outcome, ws } = await wsConnect({ host: publicHost, origin, key: TOKEN, ...options });
+      ws.terminate();
+      assert.strictEqual(outcome, expected, reason);
+    }
+    await check('opened', {}, 'exact HTTPS Origin and Host with valid key');
+    await check('opened', { key: undefined, cookie }, 'exact HTTPS Origin and Host with valid cookie');
+    await check('rejected', { origin: 'https://other.example.test:8443' }, 'unrelated HTTPS Origin');
+    await check('rejected', { origin: undefined }, 'missing Origin on public Host');
+    await check('rejected', { origin: `http://${publicHost}` }, 'HTTP Origin on public Host');
+    await check('rejected', { host: localHost, forwardedHost: publicHost }, 'forwarded Host does not replace actual Host');
+    await check('rejected', { key: undefined }, 'missing key');
+    await check('rejected', { key: 'wrong', cookie }, 'wrong query key cannot fall back to cookie');
+    await check('opened', { host: localHost, origin: `http://${localHost}` }, 'local HTTP still upgrades');
+    console.log('  PASS: HTTPS proxy launch link, cookie, WebSocket origin, and session key');
+  } finally {
+    await stopServer(server);
+    cleanup();
+  }
+}
+
+runTests().then(runProxyTests).catch(err => { console.error('Test failed:', err); process.exitCode = 1; });

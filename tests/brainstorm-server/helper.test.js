@@ -84,7 +84,7 @@ console.log('\n--- Reconnect state machine (mocked browser) ---');
 
 // Drive helper.js's browser code against mocked DOM/WebSocket/timers/clock so we
 // can exercise the actual reconnect/status/tombstone behaviour, not just grep it.
-function makeEnv() {
+function makeEnv(protocol = 'http:', host = 'localhost:7777') {
   const state = { now: 1000, timers: [], reloads: 0, replacements: [], appended: [], sessionKey: 'stored-key-abc' };
   const sockets = [];
   const statusEl = { textContent: '', style: { setProperty() {} } };
@@ -99,7 +99,8 @@ function makeEnv() {
     module: { exports: {} },
     window: {
       location: {
-        host: 'localhost:7777',
+        protocol,
+        host,
         reload() { state.reloads++; },
         replace(url) { state.replacements.push(url); }
       },
@@ -144,6 +145,13 @@ test('uses cookie-only WebSocket URL when no sessionStorage key is present', () 
   e.state.sessionKey = null;
   e.boot();
   assert.strictEqual(e.sockets[0].url, 'ws://localhost:7777');
+});
+
+test('uses WSS for HTTPS pages while preserving the host and encoded session key', () => {
+  const e = makeEnv('https:', 'companion.example.test:8443');
+  e.state.sessionKey = 'a+b';
+  e.boot();
+  assert.strictEqual(e.last().url, 'wss://companion.example.test:8443/?key=a%2Bb');
 });
 
 test('on disconnect shows Reconnecting and schedules a 500ms reconnect', () => {
