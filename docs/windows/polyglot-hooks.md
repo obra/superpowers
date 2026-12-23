@@ -50,7 +50,7 @@ hooks/
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" session-start",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" session-start",
             "powershell": "& \"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" session-start",
             "shell": "bash",
             "async": false
@@ -62,7 +62,10 @@ hooks/
 }
 ```
 
-The path is quoted because `${CLAUDE_PLUGIN_ROOT}` may contain spaces.
+The path is quoted because `${CLAUDE_PLUGIN_ROOT}` may contain spaces. The
+leading `bash` keeps Git Bash from handing the `.cmd` file to `cmd.exe`, which
+would treat an `&` in the plugin path as a command separator before
+`run-hook.cmd` starts.
 
 ### The `powershell` key
 
