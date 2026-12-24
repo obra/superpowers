@@ -150,12 +150,18 @@
     const target = e.target.closest('[data-choice]');
     if (!target) return;
 
-    sendEvent({
+    const event = {
       type: 'click',
       text: target.textContent.trim(),
       choice: target.dataset.choice,
       id: target.id || null
-    });
+    };
+    const multi = target.closest('[data-multiselect]');
+    if (multi) {
+      event.selected = Array.from(multi.querySelectorAll('[data-choice].selected'))
+        .map(o => o.dataset.choice);
+    }
+    sendEvent(event);
   });
 
   // Activate non-native [data-choice] controls via Enter / Space

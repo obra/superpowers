@@ -276,7 +276,15 @@ When the user clicks options in the browser, their interactions are recorded to 
 {"type":"click","choice":"b","text":"Option B - Hybrid","timestamp":1706000115}
 ```
 
-The full event stream shows the user's exploration path — they may click multiple options before settling. The last `choice` event is typically the final selection, but the pattern of clicks can reveal hesitation or preferences worth asking about.
+For `data-multiselect` containers, each click event also includes `selected`, an array of the `data-choice` values that remain selected after the click:
+
+```jsonl
+{"type":"click","choice":"a","text":"Option A","selected":["a"],"timestamp":1706000101}
+{"type":"click","choice":"b","text":"Option B","selected":["a","b"],"timestamp":1706000102}
+{"type":"click","choice":"a","text":"Option A","selected":["b"],"timestamp":1706000103}
+```
+
+Single-select click events do not include `selected`. The full event stream shows the user's exploration path — they may click multiple options before settling. For multi-select containers, use `selected` as the source of truth for the current selection; for single-select containers, the last `choice` event is typically the final selection.
 
 If `$STATE_DIR/events` doesn't exist, the user didn't interact with the browser — use only their terminal text.
 
