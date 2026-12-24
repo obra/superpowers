@@ -78,6 +78,7 @@ tests=(
     "test-worktree-finishing-mechanics.sh"
     "test-sdd-workspace.sh"
     "test-executing-plans-scripts.sh"
+    "test-sdd-model-selection.sh"
     "test-subagent-driven-development.sh"
 )
 
