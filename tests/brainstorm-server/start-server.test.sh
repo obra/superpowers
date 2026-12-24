@@ -265,6 +265,56 @@ else
 fi
 
 echo ""
+echo "--- start-server.sh --project-dir self-ignoring .gitignore ---"
+
+cat > "$TEST_DIR/fake-bin/node" <<'EOF'
+#!/usr/bin/env bash
+exit 0
+EOF
+chmod +x "$TEST_DIR/fake-bin/node"
+
+# Session files (the key in .last-token, logs, pid, mockups) must stay out of
+# `git status` so an agent's `git add -A` cannot commit them.
+repo="$TEST_DIR/git-project"
+rm -rf "$repo"
+mkdir -p "$repo"
+git -C "$repo" init -q
+PATH="$TEST_DIR/fake-bin:$PATH" MSYSTEM="" \
+  bash "$START_SCRIPT" --project-dir "$repo" --foreground >/dev/null 2>&1 || true
+touch "$repo/.superpowers/brainstorm/.last-token"
+untracked="$(git -C "$repo" status --porcelain --untracked-files=all)"
+if [[ -z "$untracked" ]] && git -C "$repo" check-ignore -q .superpowers/brainstorm/.last-token; then
+  pass "--project-dir keeps .superpowers/brainstorm/ out of git status"
+else
+  fail "--project-dir keeps .superpowers/brainstorm/ out of git status" \
+       "untracked: $untracked"
+fi
+
+# The same with the real server, which writes .last-token by itself.
+rm -rf "$repo/.superpowers"
+started="$(CODEX_CI="" CURSOR_AGENT="" CURSOR_EXTENSION_HOST_ROLE="" bash "$START_SCRIPT" --project-dir "$repo" --background 2>&1)"
+untracked="$(git -C "$repo" status --porcelain --untracked-files=all)"
+if [[ -s "$repo/.superpowers/brainstorm/.last-token" && -z "$untracked" ]]; then
+  pass "the real server's token stays out of git status"
+else
+  fail "the real server's token stays out of git status" "untracked: $untracked, server: $started"
+fi
+for session in "$repo"/.superpowers/brainstorm/*/; do
+  bash "$REPO_ROOT/skills/brainstorming/scripts/stop-server.sh" "${session%/}" >/dev/null 2>&1 || true
+done
+
+# Create-only: a .gitignore the project already put there is left alone.
+printf '*\n!keep.html\n' > "$repo/.superpowers/brainstorm/.gitignore"
+PATH="$TEST_DIR/fake-bin:$PATH" MSYSTEM="" \
+  bash "$START_SCRIPT" --project-dir "$repo" --foreground >/dev/null 2>&1 || true
+if [[ "$(cat "$repo/.superpowers/brainstorm/.gitignore")" == "$(printf '*\n!keep.html')" ]]; then
+  pass "--project-dir leaves an existing .superpowers/brainstorm/.gitignore unchanged"
+else
+  fail "--project-dir leaves an existing .superpowers/brainstorm/.gitignore unchanged" \
+       "got: $(cat "$repo/.superpowers/brainstorm/.gitignore")"
+fi
+
+echo ""
 echo "--- Results: $passed passed, $failed failed ---"
 if [[ $failed -gt 0 ]]; then
   exit 1
