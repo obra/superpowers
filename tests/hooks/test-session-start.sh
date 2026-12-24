@@ -182,11 +182,52 @@ claude_home="$(make_home claude-code)"
 assert_command_output \
     "Claude Code emits nested SessionStart additionalContext" \
     "nested" \
-    "" \
-    "" \
+    "Below is the full content" \
+    "Error reading using-superpowers skill" \
     "$claude_home" \
     CLAUDE_PLUGIN_ROOT="$REPO_ROOT" \
     bash "$HOOK_UNDER_TEST"
+
+name_only_home="$(make_home name-only)"
+mkdir -p "$name_only_home/.claude"
+printf '%s\n' '{"skillOverrides":{"superpowers:using-superpowers":"name-only"}}' \
+    > "$name_only_home/.claude/settings.json"
+assert_command_output \
+    "name-only override injects skill name and description instead of full SKILL.md" \
+    "nested" \
+    "superpowers:using-superpowers" \
+    "Below is the full content"$'\037'"<SUBAGENT-STOP>"$'\037'"## The Rule" \
+    "$name_only_home" \
+    CLAUDE_PLUGIN_ROOT="$REPO_ROOT" \
+    bash "$HOOK_UNDER_TEST"
+
+off_project="$TEST_ROOT/off-project"
+mkdir -p "$off_project/.claude"
+printf '%s\n' '{"skillOverrides":{"superpowers:using-superpowers":"off"}}' \
+    > "$off_project/.claude/settings.local.json"
+off_output="$(env -i PATH="${PATH:-}" HOME="$(make_home off-home)" PWD="$off_project" \
+    CLAUDE_PLUGIN_ROOT="$REPO_ROOT" bash -c 'cd "$1" && exec bash "$2"' _ "$off_project" "$HOOK_UNDER_TEST")"
+if printf '%s' "$off_output" | node -e '
+const fs = require("fs");
+const input = fs.readFileSync(0, "utf8");
+const payload = JSON.parse(input);
+if (payload.hookSpecificOutput) {
+  const context = payload.hookSpecificOutput.additionalContext;
+  if (typeof context === "string" && context.trim() !== "") {
+    process.exit(1);
+  }
+}
+if (Object.prototype.hasOwnProperty.call(payload, "additionalContext") ||
+    Object.prototype.hasOwnProperty.call(payload, "additional_context")) {
+  process.exit(1);
+}
+'; then
+    pass "off override emits no skill context"
+else
+    fail "off override emits no skill context"
+    echo "    output:"
+    echo "$off_output" | sed 's/^/      /'
+fi
 
 wrapper_home="$(make_home run-hook-wrapper)"
 assert_command_output \

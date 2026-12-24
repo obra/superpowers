@@ -59,6 +59,116 @@ if [ -r "$skill_md" ]; then
   done
 fi
 
+# Read Claude Code skill overrides without launching an external process.  This
+# hook runs during startup, sometimes with an empty PATH, so settings parsing
+# must use shell builtins only.
+skill_override=""
+
+read_shell_file() {
+  shell_file_content=""
+  first_line=1
+  while IFS= read -r line || [ -n "$line" ]; do
+    if [ "$first_line" -eq 1 ]; then
+      shell_file_content=$line
+      first_line=0
+    else
+      shell_file_content="${shell_file_content}${nl}${line}"
+    fi
+  done < "$1"
+}
+
+extract_skill_override() {
+  settings_file=$1
+  [ -r "$settings_file" ] || return 0
+  read_shell_file "$settings_file"
+  settings_json=$shell_file_content
+
+  # Reject empty and obviously invalid JSON before searching for the key.
+  while :; do
+    case "$settings_json" in
+      ' '* ) settings_json=${settings_json# } ;;
+      "$nl"* ) settings_json=${settings_json#"$nl"} ;;
+      "$tab"* ) settings_json=${settings_json#"$tab"} ;;
+      "$cr"* ) settings_json=${settings_json#"$cr"} ;;
+      *) break ;;
+    esac
+  done
+  while :; do
+    case "$settings_json" in
+      *' ' ) settings_json=${settings_json% } ;;
+      *"$nl" ) settings_json=${settings_json%"$nl"} ;;
+      *"$tab" ) settings_json=${settings_json%"$tab"} ;;
+      *"$cr" ) settings_json=${settings_json%"$cr"} ;;
+      *) break ;;
+    esac
+  done
+  case "$settings_json" in
+    \{*) ;;
+    *) return 0 ;;
+  esac
+  case "$settings_json" in
+    *\}) ;;
+    *) return 0 ;;
+  esac
+
+  case "$settings_json" in
+    *'"skillOverrides"'*'"superpowers:using-superpowers"'*) ;;
+    *) return 0 ;;
+  esac
+  rest=${settings_json#*'"superpowers:using-superpowers"'}
+  rest=${rest#*:}
+  while :; do
+    case "$rest" in
+      ' '* ) rest=${rest# } ;;
+      "$nl"* ) rest=${rest#"$nl"} ;;
+      "$tab"* ) rest=${rest#"$tab"} ;;
+      "$cr"* ) rest=${rest#"$cr"} ;;
+      *) break ;;
+    esac
+  done
+  case "$rest" in
+    \"*) rest=${rest#\"}; skill_override=${rest%%\"*} ;;
+    *) return 0 ;;
+  esac
+}
+
+if [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then
+  extract_skill_override "${CLAUDE_CONFIG_DIR}/settings.json"
+elif [ -n "${HOME:-}" ]; then
+  extract_skill_override "${HOME}/.claude/settings.json"
+fi
+
+if [ -n "${PWD:-}" ]; then
+  extract_skill_override "${PWD}/.claude/settings.json"
+  extract_skill_override "${PWD}/.claude/settings.local.json"
+fi
+
+skill_name=""
+skill_description=""
+if [ -r "$skill_md" ]; then
+  in_frontmatter=0
+  while IFS= read -r line || [ -n "$line" ]; do
+    case "$line" in
+      '---') if [ "$in_frontmatter" -eq 0 ]; then in_frontmatter=1; else break; fi ;;
+      'name:'*) if [ "$in_frontmatter" -eq 1 ]; then skill_name=${line#name:}; fi ;;
+      'description:'*) if [ "$in_frontmatter" -eq 1 ]; then skill_description=${line#description:}; fi ;;
+    esac
+  done < "$skill_md"
+fi
+while :; do
+  case "$skill_name" in
+    " "*|"$tab"*|"${cr}"*) skill_name=${skill_name#"${skill_name%%[![:space:]]*}"} ;;
+    *) break ;;
+  esac
+done
+while :; do
+  case "$skill_description" in
+    " "*|"$tab"*|"${cr}"*) skill_description=${skill_description#"${skill_description%%[![:space:]]*}"} ;;
+    *) break ;;
+  esac
+done
+[ -n "$skill_name" ] || skill_name="using-superpowers"
+
 # Escape string for JSON embedding without a $(...) subshell.
 case "${BASH_VERSION:-}" in
   [4-9].*|[1-9][0-9].*)
@@ -106,8 +216,22 @@ case "${BASH_VERSION:-}" in
     ;;
 esac
 
+if [ "$skill_override" = "name-only" ]; then
+  if [ -n "$skill_description" ]; then
+    using_superpowers_content="**Skill:** \`superpowers:${skill_name}\` - ${skill_description}"
+  else
+    using_superpowers_content="**Skill:** \`superpowers:${skill_name}\`"
+  fi
+else
+  :
+fi
+
 escape_for_json "$using_superpowers_content"
-session_context="<EXTREMELY_IMPORTANT>\nYou have superpowers.\n\n**Below is the full content of your 'superpowers:using-superpowers' skill - your introduction to using skills. For all other skills, use the 'Skill' tool:**\n\n${using_superpowers_escaped}\n</EXTREMELY_IMPORTANT>"
+if [ "$skill_override" = "name-only" ]; then
+  session_context="<EXTREMELY_IMPORTANT>\nYou have superpowers.\n\n${using_superpowers_escaped}\n</EXTREMELY_IMPORTANT>"
+else
+  session_context="<EXTREMELY_IMPORTANT>\nYou have superpowers.\n\n**Below is the full content of your 'superpowers:using-superpowers' skill - your introduction to using skills. For all other skills, use the 'Skill' tool:**\n\n${using_superpowers_escaped}\n</EXTREMELY_IMPORTANT>"
+fi
 
 # Output context injection as JSON.
 # Cursor hooks expect additional_context (snake_case).
@@ -133,6 +257,11 @@ emit_json() {
   # shellcheck disable=SC2059 # every caller passes a literal format string
   printf "$@" 2>/dev/null || true
 }
+
+if [ "$skill_override" = "off" ]; then
+  emit_json '{}\n'
+  exit 0
+fi
 
 if [ -n "${CURSOR_PLUGIN_ROOT:-}" ]; then
   # Cursor sets CURSOR_PLUGIN_ROOT (may also set CLAUDE_PLUGIN_ROOT)
