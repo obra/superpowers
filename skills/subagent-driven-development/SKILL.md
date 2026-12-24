@@ -162,17 +162,17 @@ small fix diffs take a cheap-to-mid tier.
 **Fix-loop escalation (rounds 4-5)**: use a model at least one tier above
 the implementer that got stuck.
 
-**Always specify the model explicitly when dispatching a subagent.** An
-omitted model inherits your session's model — often the most capable and
-most expensive — which silently defeats this section.
+**Omit `model` by default** so the harness's configured subagent model applies
+(Claude Code: `CLAUDE_CODE_SUBAGENT_MODEL`, e.g. sonnet), not the session model.
+Override only for a clear tier change. "Standard" and "mid-tier" are relative:
+they never mean upgrading past the configured default (Opus over Sonnet).
 
 **Turn count beats token price.** Wall-clock and context cost scale with how
 many turns a subagent takes, and the cheapest models routinely take 2-3× the
-turns on multi-step work — costing more overall. Use a mid-tier model as the
-floor for reviewers and for implementers working from prose descriptions.
-When the task's plan text contains the complete code to write, the
-implementation is transcription plus testing: use the cheapest tier for
-that implementer. Single-file mechanical fixes also take the cheapest tier.
+turns on multi-step work — costing more overall. When the task's plan text
+contains the complete code to write, the implementation is transcription plus
+testing: use the cheapest tier for that implementer. Single-file mechanical
+fixes also take the cheapest tier.
 
 **Task complexity signals (implementation tasks):**
 
