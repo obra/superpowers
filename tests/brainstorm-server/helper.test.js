@@ -222,7 +222,9 @@ function makeEl(tag, { id = '', classes = [], dataset = {}, textContent = '', is
     appendChild(child) { child.parentElement = el; el.children.push(child); return child; },
     matches(sel) {
       return sel.split(',').map(s => s.trim()).some(p =>
+        p === '[data-choice].selected' ? ((el.dataset.choice !== undefined || attrs.has('data-choice')) && classSet.has('selected')) :
         p === '[data-choice]' ? (el.dataset.choice !== undefined || attrs.has('data-choice')) :
+        p === '[data-multiselect]' ? (el.dataset.multiselect !== undefined || attrs.has('data-multiselect')) :
         p.startsWith('.') ? classSet.has(p.slice(1)) : el.tagName.toLowerCase() === p.toLowerCase()
       );
     },
@@ -332,6 +334,29 @@ test('data-multiselect toggles aria-pressed independently', () => {
   c.keydown(c.divA, ' ');
   assert.strictEqual(c.divA.getAttribute('aria-pressed'), 'false');
   assert.strictEqual(c.divB.getAttribute('aria-pressed'), 'true');
+});
+
+test('multi-select events track remaining selections after select, select, deselect', () => {
+  const c = makeChoiceEnv({ multiselect: true });
+  c.boot();
+  c.divA.click();
+  c.divB.click();
+  c.divA.click();
+  assert.deepStrictEqual(c.sentEvents.map(e => e.selected), [
+    ['a'],
+    ['a', 'b'],
+    ['b']
+  ]);
+});
+
+test('single-select click events omit selected', () => {
+  const c = makeChoiceEnv();
+  c.boot();
+  c.divA.click();
+  c.divB.click();
+  assert.strictEqual(c.sentEvents.length, 2);
+  assert(!Object.prototype.hasOwnProperty.call(c.sentEvents[0], 'selected'));
+  assert(!Object.prototype.hasOwnProperty.call(c.sentEvents[1], 'selected'));
 });
 
 test('picking another single-select choice deselects a [data-choice] button that is not an .option or .card', () => {
