@@ -360,6 +360,7 @@ Superpowers is built by [Jesse Vincent](https://blog.fsck.com) and the rest of t
 - **requesting-code-review** - Pre-review checklist
 - **receiving-code-review** - Responding to feedback
 - **using-git-worktrees** - Parallel development branches
+- **implementing-a-fixed-spec** - Tickets, issues and unattended runs: deliver the whole spec, change nothing else
 - **finishing-a-development-branch** - Merge/PR decision workflow
 - **subagent-driven-development** - Fast iteration with single-pass task review (spec compliance + code quality)
 

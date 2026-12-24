@@ -29,6 +29,7 @@ When multiple skills apply, process skills come first — they set the approach,
 
 - "Let's build X" → superpowers:brainstorming first, then implementation skills.
 - "Fix this bug" → superpowers:systematic-debugging first, then domain skills.
+- A ticket, issue or written spec to implement as given, or nobody available to ask → superpowers:implementing-a-fixed-spec first. It names the skills that apply.
 
 ## Red Flags
 
