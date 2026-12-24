@@ -479,6 +479,38 @@ PLAN
         fail "task-brief strips worker dispatch blockquote from preamble"
     fi
 
+    # A level-1 plan title beginning with Phase is not a grouping heading.
+    cat > "$repo/plan-phase-title.md" <<'PLAN'
+# Phase 3 Implementation Plan: widget cache
+
+**Goal:** Cache widget results
+
+## Global Constraints
+
+- Keep widget caching local
+
+## Phase 1
+
+Phase 1 setup prose.
+
+### Task 1: Add cache
+
+CACHE-BODY
+PLAN
+    local phase_title_out="$TEST_ROOT/phase-title-t1.md"
+    (cd "$repo" && "$SDD_SCRIPTS/task-brief" plan-phase-title.md 1 "$phase_title_out" >/dev/null)
+    if grep -q '^# Phase 3 Implementation Plan: widget cache$' "$phase_title_out" \
+        && grep -q '^\*\*Goal:\*\* Cache widget results$' "$phase_title_out" \
+        && grep -q '^## Global Constraints$' "$phase_title_out" \
+        && grep -q '^- Keep widget caching local$' "$phase_title_out" \
+        && grep -q 'CACHE-BODY' "$phase_title_out" \
+        && ! grep -q 'Phase 1 setup prose' "$phase_title_out"; then
+        pass "level-1 Phase title stays in the preamble; ## Phase 1 grouping is excluded"
+    else
+        fail "level-1 Phase title stays in the preamble; ## Phase 1 grouping is excluded"
+        sed 's/^/      /' "$phase_title_out" 2>/dev/null || true
+    fi
+
     # 0-preamble plan (or worker-blockquote-only header) gets no leading blank lines
     cat > "$repo/plan-zero-preamble.md" <<'PLAN'
 ### Task 1: Zero preamble
