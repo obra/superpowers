@@ -276,7 +276,7 @@ TASK_BRIEF_PLAN="$plan" awk -v n="$n" '
     }
 
     if (!seen_task) {
-      if (!f2["in"] && $0 ~ /^#+[ \t]+(Chunk|Phase|Wave|Stage|Part|Milestone|Batch|Group)([ \t]+[0-9IVXivxA-Za-z]+|[ \t]*(:|—|–|-))/) {
+      if (!f2["in"] && $0 ~ /^#{2,}[ \t]+(Chunk|Phase|Wave|Stage|Part|Milestone|Batch|Group)([ \t]+[0-9IVXivxA-Za-z]+|[ \t]*(:|—|–|-))/) {
         in_phase_intro = 1
       }
       if (!in_phase_intro) {
