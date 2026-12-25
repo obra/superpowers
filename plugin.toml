@@ -1,0 +1,5 @@
+# Maki package manifest. The entry point is plugin/superpowers.lua.
+min_maki_version = "0.8.2"
+
+[permissions]
+fs_read = true

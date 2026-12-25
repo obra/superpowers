@@ -23,6 +23,7 @@ Superpowers is a complete software development methodology for your coding agent
   - [Qwen Code](#qwen-code)
   - [Hermes Agent](#hermes-agent)
   - [Muse](#muse)
+  - [Maki](#maki)
 - [The Basic Workflow](#the-basic-workflow)
 - [When Something Goes Wrong](#when-something-goes-wrong)
 - [Community](#community)
@@ -304,6 +305,22 @@ Superpowers is available as a native Muse plugin — same repo, same skills, all
   ```
 
 Restart any active Muse sessions after installing so the `SessionStart` hook takes effect — skills are active immediately, hooks require approval on first install. To verify, start a fresh session and send `Let's make a react todo list` — a working install auto-triggers `brainstorming` before any code is written. Version is tracked in `.version-bump.json` so `scripts/bump-version.sh` keeps it in sync.
+
+### Maki
+
+Superpowers is a [Maki](https://maki.sh) package. Requires Maki 0.8.2 or newer.
+
+- Declare the package in your global `init.lua` (normally `~/.config/maki/init.lua`):
+
+  ```lua
+  maki.pack.add({ "https://github.com/obra/superpowers" })
+  ```
+
+- Restart Maki, then approve the install and the `fs_read` permission.
+
+- Update later with `/packupdate superpowers`.
+
+The package adds the `using-superpowers` bootstrap and an index of the skills to the main agent's system prompt. The agent loads a skill by reading its `SKILL.md` from the installed package.
 
 ## The Basic Workflow
 
