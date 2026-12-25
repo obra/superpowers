@@ -72,12 +72,14 @@ EXCLUDES=(
   "/gemini-extension.json"
   "/index.js"
   "/package.json"
+  "/plugin.toml"
 
   # Directories not shipped by canonical Codex plugins
   "/commands/"
   "/docs/"
   "/evals/"
   "/lib/"
+  "/plugin/"
   "/scripts/"
   "/tests/"
   "/tmp/"
