@@ -1,6 +1,6 @@
 ---
 name: test-driven-development
-description: Use when implementing any feature or bugfix, before writing implementation code
+description: Use when your human partner asks for test-first work, when a plan calls for it, or when behavior has enough cases that the tests are the clearest way to pin it down
 ---
 
 # Test-Driven Development (TDD)
