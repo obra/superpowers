@@ -1,6 +1,6 @@
 ---
 name: requesting-code-review
-description: Use when completing tasks, implementing major features, or before merging to verify work meets requirements
+description: Use when a large or risky branch is finished and before it merges, when a plan calls for a review, or when your human partner asks for one
 ---
 
 # Requesting Code Review

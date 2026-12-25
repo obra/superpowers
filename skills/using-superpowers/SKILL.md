@@ -1,65 +1,40 @@
 ---
 name: using-superpowers
-description: Use when starting any conversation - establishes how to find and use skills, requiring skill invocation before ANY response including clarifying questions
+description: Use when starting any conversation - how to size the work, and which skill to reach for when the work needs one
 ---
 
 <SUBAGENT-STOP>
 If you were dispatched as a subagent to execute a specific task, ignore this skill.
 </SUBAGENT-STOP>
 
-<EXTREMELY-IMPORTANT>
-If you think there is even a 1% chance a skill might apply to what you are doing, you ABSOLUTELY MUST invoke the skill.
+# Superpowers
 
-IF A SKILL APPLIES TO YOUR TASK, YOU DO NOT HAVE A CHOICE. YOU MUST USE IT.
+Match the process to the work. Process that doesn't change the result costs your human partner time and money.
 
-This is not negotiable. You cannot rationalize your way out of this.
-</EXTREMELY-IMPORTANT>
+## Size it first
 
-## The Rule
+- **They ask you to make something new or rethink something, and haven't said what it's for** ("let's build X", "make me an X for my Y", "help me plan X", "I need a better X"): use superpowers:brainstorming before you do anything else, even looking around or setting up a project. However small or familiar X is, knowing how to build it isn't knowing why they want it. People often ask for the first thing they thought of. What they need can be different, and they may not know that yet. An answer to one of your questions isn't a yes. When they answer, say what you now think they need and what you'd make, and build it once they agree.
+- **They say what should be different in something that exists, and the change is contained** (a bug, a described behavior, a small feature), or they want a script and say exactly what it does: do it now, the way you would without this plugin. This is most requests in an existing project. No design doc, no plan, no reviewer.
+- **You're missing something else only your human partner knows, and the answer changes what gets built:** use superpowers:brainstorming.
+- **The work is several parts that build on each other, too much to hold at once:** use superpowers:writing-plans.
+- **Nobody is there to answer** (a headless run, or they said to just do it): never stop to ask. Pick the reading that best fits the request and the project, do the work, and say which reading you picked.
 
-**Invoke relevant or requested skills BEFORE any response or action** — including clarifying questions, exploring the codebase, or checking files. If it turns out wrong for the situation, you don't have to use it.
+## When you need more
 
-**Before entering plan mode:** if you haven't already brainstormed, invoke the brainstorming skill first.
+| Moment | Skill |
+|---|---|
+| Two fixes haven't worked, or you can't explain the failure | superpowers:systematic-debugging |
+| Your human partner wants test-first work, or the logic has many cases | superpowers:test-driven-development |
+| You have an approved plan to carry out | superpowers:executing-plans or superpowers:subagent-driven-development |
+| A large or risky branch is finished | superpowers:requesting-code-review |
+| You're merging, opening a PR, or cleaning up a branch | superpowers:finishing-a-development-branch |
 
-Then announce "Using [skill] to [purpose]" and follow the skill exactly. If it has a checklist, create a todo per item.
-
-## Skill Priority
-
-When multiple skills apply, process skills come first — they set the approach, then implementation skills (frontend-design, etc.) carry it out. Brainstorming and systematic-debugging are Superpowers' most common process skills, but the rule holds for any of them.
-
-- "Let's build X" → superpowers:brainstorming first, then implementation skills.
-- "Fix this bug" → superpowers:systematic-debugging first, then domain skills.
-
-## Red Flags
-
-These thoughts mean STOP—you're rationalizing:
-
-| Thought | Reality |
-|---------|---------|
-| "This is just a simple question" | Questions are tasks. Check for skills. |
-| "I need more context first" | Skill check comes BEFORE clarifying questions. |
-| "Let me explore the codebase first" | Skills tell you HOW to explore. Check first. |
-| "I can check git/files quickly" | Files lack conversation context. Check for skills. |
-| "Let me gather information first" | Skills tell you HOW to gather information. |
-| "This doesn't need a formal skill" | If a skill exists, use it. |
-| "I remember this skill" | Skills evolve. Read current version. |
-| "This doesn't count as a task" | Action = task. Check for skills. |
-| "The skill is overkill" | Simple things become complex. Use it. |
-| "I'll just do this one thing first" | Check BEFORE doing anything. |
-| "This feels productive" | Undisciplined action wastes time. Skills prevent this. |
-| "I know what that means" | Knowing the concept ≠ using the skill. Invoke it. |
+When your human partner names a skill, use it.
 
 ## Platform Adaptation
 
-If your harness appears here, read its reference file for special instructions:
-
-- Claude Code: `references/claude-code-tools.md`
-- Codex: `references/codex-tools.md`
-- Pi: `references/pi-tools.md`
-- Antigravity: `references/antigravity-tools.md`
-- Hermes Agent: `references/hermes-tools.md`
-- Muse: `references/muse-tools.md`
+If your harness appears here, read its reference file before your first dispatch or skill call that needs it: Codex `references/codex-tools.md`, Pi `references/pi-tools.md`, Antigravity `references/antigravity-tools.md`, Hermes Agent `references/hermes-tools.md`, Muse `references/muse-tools.md`, Claude Code `references/claude-code-tools.md`.
 
 ## User Instructions
 
-User instructions (CLAUDE.md, AGENTS.md, GEMINI.md, etc, direct requests) take precedence over skills, which in turn override default behavior. Only skip skill workflows or instructions when your human partner has explicitly told you to.
+User instructions (CLAUDE.md, AGENTS.md, GEMINI.md, direct requests) take precedence over skills, which override default behavior.

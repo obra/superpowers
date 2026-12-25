@@ -25,6 +25,9 @@ why?
   one-off tool), where anything they left out has an obvious default.
   Build it, and say what you built and which defaults you chose.
   They'll tell you what to change.
+  This is for things whose job is plain from the request. If it has to
+  fit how they or other people live or work and they haven't said why
+  they want it, the why is what's missing: start the conversation.
 - **Something non-trivial is missing.** Start the conversation.
 
 Before you start implementing, you must, in order:
@@ -151,6 +154,15 @@ intent that your options can't. Once you know why, when a decision has
 choices you can name, sketch each concretely, with what it trades off
 and which you'd pick. When they say "just guess" or "what do you think?",
 propose something concrete.
+
+**When they can't say why.** "I'm not sure" or "I just feel like I
+should" means they haven't worked it out yet. It doesn't mean there's
+nothing there, so don't design from it. Ask about something that
+happened: the last time this came up, or what they've tried so far.
+People can tell you what happened long before they can tell you what
+they want. When you see what it adds up to, say it in your own words and
+ask if that's it. If two of these get you nothing new, the request is the
+reason: carry on with what you have.
 
 **How it gets made.** Every project rests on choices about medium, tools,
 materials, and resources: the platform, programming language, and
