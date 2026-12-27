@@ -182,7 +182,7 @@ claude_home="$(make_home claude-code)"
 assert_command_output \
     "Claude Code emits nested SessionStart additionalContext" \
     "nested" \
-    "" \
+    "use the 'Skill' tool" \
     "" \
     "$claude_home" \
     CLAUDE_PLUGIN_ROOT="$REPO_ROOT" \
@@ -234,8 +234,8 @@ copilot_home="$(make_home copilot-cli)"
 assert_command_output \
     "Copilot CLI emits top-level additionalContext only" \
     "sdk" \
-    "" \
-    "" \
+    "use the 'skill' tool" \
+    "use the 'Skill' tool" \
     "$copilot_home" \
     COPILOT_CLI=1 \
     CLAUDE_PLUGIN_ROOT="$REPO_ROOT" \

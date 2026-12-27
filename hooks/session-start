@@ -107,7 +107,14 @@ case "${BASH_VERSION:-}" in
 esac
 
 escape_for_json "$using_superpowers_content"
-session_context="<EXTREMELY_IMPORTANT>\nYou have superpowers.\n\n**Below is the full content of your 'superpowers:using-superpowers' skill - your introduction to using skills. For all other skills, use the 'Skill' tool:**\n\n${using_superpowers_escaped}\n</EXTREMELY_IMPORTANT>"
+# Copilot's skill tool is named 'skill' (lowercase); Claude Code's is 'Skill'.
+# Name the host's actual tool in the banner (#2729).
+if [ -n "${COPILOT_CLI:-}" ]; then
+  skill_tool_name="skill"
+else
+  skill_tool_name="Skill"
+fi
+session_context="<EXTREMELY_IMPORTANT>\nYou have superpowers.\n\n**Below is the full content of your 'superpowers:using-superpowers' skill - your introduction to using skills. For all other skills, use the '${skill_tool_name}' tool:**\n\n${using_superpowers_escaped}\n</EXTREMELY_IMPORTANT>"
 
 # Output context injection as JSON.
 # Cursor hooks expect additional_context (snake_case).
