@@ -1,0 +1,46 @@
+{
+  "name": "superpowers",
+  "version": "7.1.0",
+  "description": "Core skills library for Qoder: TDD, debugging, collaboration patterns, and proven techniques",
+  "author": {
+    "name": "Jesse Vincent",
+    "email": "jesse@fsck.com"
+  },
+  "homepage": "https://github.com/obra/superpowers",
+  "repository": "https://github.com/obra/superpowers",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "tdd",
+    "debugging",
+    "collaboration",
+    "best-practices",
+    "workflows"
+  ],
+  "skills": "./skills/",
+  "commands": {
+    "superpowers:brainstorming": "skills/brainstorming/SKILL.md",
+    "superpowers:systematic-debugging": "skills/systematic-debugging/SKILL.md",
+    "superpowers:test-driven-development": "skills/test-driven-development/SKILL.md",
+    "superpowers:subagent-driven-development": "skills/subagent-driven-development/SKILL.md",
+    "superpowers:executing-plans": "skills/executing-plans/SKILL.md",
+    "superpowers:writing-plans": "skills/writing-plans/SKILL.md",
+    "superpowers:dispatching-parallel-agents": "skills/dispatching-parallel-agents/SKILL.md",
+    "superpowers:verification-before-completion": "skills/verification-before-completion/SKILL.md",
+    "superpowers:receiving-code-review": "skills/receiving-code-review/SKILL.md",
+    "superpowers:requesting-code-review": "skills/requesting-code-review/SKILL.md",
+    "superpowers:finishing-a-development-branch": "skills/finishing-a-development-branch/SKILL.md",
+    "superpowers:using-git-worktrees": "skills/using-git-worktrees/SKILL.md",
+    "superpowers:writing-skills": "skills/writing-skills/SKILL.md",
+    "superpowers:using-superpowers": "skills/using-superpowers/SKILL.md",
+    "superpowers:diagnosing-superpowers": "skills/diagnosing-superpowers/SKILL.md"
+  },
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "hooks/session-start",
+        "timeoutMs": 5000
+      }
+    ]
+  }
+}

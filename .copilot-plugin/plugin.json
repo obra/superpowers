@@ -1,0 +1,31 @@
+{
+  "name": "superpowers",
+  "version": "7.1.0",
+  "description": "Core skills library for GitHub Copilot: TDD, debugging, collaboration patterns, and proven techniques",
+  "author": {
+    "name": "Jesse Vincent",
+    "email": "jesse@fsck.com"
+  },
+  "homepage": "https://github.com/obra/superpowers",
+  "repository": "https://github.com/obra/superpowers",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "tdd",
+    "debugging",
+    "collaboration",
+    "best-practices",
+    "workflows"
+  ],
+  "skills": "./skills/",
+  "agents": {
+    "superpowers": {
+      "description": "Superpowers skills framework agent",
+      "instruction": "skills/using-superpowers/SKILL.md",
+      "skillsDirectory": "./skills/"
+    }
+  },
+  "hooks": {
+    "onSessionStart": "hooks/session-start"
+  }
+}

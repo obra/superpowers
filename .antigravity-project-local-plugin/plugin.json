@@ -1,0 +1,28 @@
+{
+  "name": "superpowers",
+  "version": "7.1.0",
+  "description": "Core skills library for Antigravity (project-local): TDD, debugging, collaboration patterns, and proven techniques",
+  "author": {
+    "name": "Jesse Vincent",
+    "email": "jesse@fsck.com"
+  },
+  "homepage": "https://github.com/obra/superpowers",
+  "repository": "https://github.com/obra/superpowers",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "tdd",
+    "debugging",
+    "collaboration",
+    "best-practices",
+    "workflows"
+  ],
+  "skills": "./skills/",
+  "scope": "project-local",
+  "commands": {
+    "/superpowers": "skills/using-superpowers/SKILL.md"
+  },
+  "hooks": {
+    "sessionStart": "hooks/session-start"
+  }
+}
