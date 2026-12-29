@@ -66,6 +66,7 @@ ${BOOTSTRAP_MARKER}
 You have superpowers.
 
 The using-superpowers skill content is included below and is already loaded for this Pi session. Follow it now. Do not try to load using-superpowers again.
+Resolve relative paths below from \`${dirname(bootstrapSkillPath)}\`.
 
 ${body}
 
