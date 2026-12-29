@@ -85,6 +85,12 @@ test('startup context injects the bootstrap as one user message', async () => {
   assert.equal(result.messages[0].role, 'user');
   assert.match(textOf(result.messages[0]), /You have superpowers/);
   assert.match(textOf(result.messages[0]), /Pi tool mapping/);
+  assert.ok(
+    textOf(result.messages[0]).includes(
+      resolve(repoRoot, 'skills/using-superpowers'),
+    ),
+    'bootstrap should include the absolute skill directory',
+  );
   assert.equal(result.messages[1], originalMessages[0]);
 
   const repeatedProviderRequest = await context({ type: 'context', messages: originalMessages }, {});
