@@ -88,11 +88,30 @@ if not description or "Use when starting any conversation" not in description.gr
 
 # --- Layout agy depends on -------------------------------------------------
 # A root plugin.json would be read instead of .antigravity-plugin/plugin.json,
-# a root hooks.json would run on every model call, and Cursor loads any
-# rules/*.md shipped in a plugin.
-for stray in ["plugin.json", "hooks.json", "rules"]:
+# and Cursor loads any rules/*.md shipped in a plugin.
+# The root hooks.json is the Antigravity SessionStart bootstrap (agy 1.5.16+).
+for stray in ["plugin.json", "rules"]:
     if (root / stray).exists():
         fail(f"root {stray} must not exist")
+
+# --- Root hooks.json (Antigravity SessionStart bootstrap) --------------------
+# agy 1.5.16+ reads hooks.json from the plugin root and supports SessionStart.
+hooks_json = root / "hooks.json"
+if not hooks_json.is_file():
+    fail("root hooks.json missing; Antigravity SessionStart bootstrap requires it")
+hooks = json.loads(hooks_json.read_text(encoding="utf-8"))
+# Antigravity native format: named top-level hooks with SessionStart list
+if "superpowers-session-start" not in hooks:
+    fail("hooks.json missing 'superpowers-session-start' hook")
+session_start = hooks["superpowers-session-start"].get("SessionStart")
+if not isinstance(session_start, list) or len(session_start) != 1:
+    fail("hooks.json 'superpowers-session-start'.SessionStart must be a single-element list")
+handler = session_start[0]
+if handler.get("type") != "command":
+    fail("hooks.json SessionStart handler type must be 'command'")
+command = handler.get("command")
+if command != "./hooks/run-hook.cmd session-start":
+    fail(f"hooks.json SessionStart command must be './hooks/run-hook.cmd session-start', got {command!r}")
 
 if shutil.which("agy"):
     result = subprocess.run(["agy", "plugin", "validate", str(root), "--json"],

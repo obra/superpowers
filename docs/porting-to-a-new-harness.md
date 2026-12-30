@@ -524,23 +524,24 @@ honors the rule rather than breaking it. Distinguish three cases:
    the file-read tool when the skill applies** — the sanctioned mechanism here,
    the way `references/pi-tools.md` states it.
 
-   **For the bootstrap itself, prefer something the harness loads every
-   session (Part 6)** — a declared context file where the manifest has a
-   `contextFileName`-style field. Antigravity has none, and its other options
-   cost more than they buy, so it uses the surfaced skill index below:
-   - On agy 1.3.1, its hooks have no session-start event. `PreInvocation` runs before every
-     model call; an `ephemeralMessage` it injects is dropped on the next call,
-     and `invocationNum` resets on each user turn. A `userMessage` gated on
-     `invocationNum == 0` and `initialNumSteps == 1` injects exactly once per
-     conversation, but agy still starts the hook process on every model call.
-     `${PLUGIN_ROOT}` is not set in hooks (they run from the plugin root).
-     `hooks.json` must sit at the plugin root; no manifest field moves it.
-     `agy` 1.5.16+ adds a `SessionStart` hook event and sets a `PLUGIN_ROOT`
-     environment variable in plugin hook commands (since 1.5.3), still reading
-     `hooks.json` only from the plugin root. Superpowers keeps the skill-index
-     bootstrap chosen and validated on 1.3.1 (`tests/antigravity/test-plugin-manifest.sh`
-     forbids a root `hooks.json` unless deliberately migrating).
-   - It loads `rules/*.md` from a plugin every session, but harnesses that
+    **For the bootstrap itself, prefer something the harness loads every
+    session (Part 6)** — a declared context file where the manifest has a
+    `contextFileName`-style field. Antigravity has none, and its other options
+    cost more than they buy, so it uses the surfaced skill index below:
+    - On agy 1.3.1, its hooks had no session-start event. `PreInvocation` ran before
+      every model call; an `ephemeralMessage` it injected was dropped on the next call,
+      and `invocationNum` reset on each user turn. A `userMessage` gated on
+      `invocationNum == 0` and `initialNumSteps == 1` injected exactly once per
+      conversation, but agy started the hook process on every model call.
+      `${PLUGIN_ROOT}` is not set in hooks (they run from the plugin root).
+      `hooks.json` must sit at the plugin root; no manifest field moves it.
+      Agy 1.5.16+ added a `SessionStart` hook event and sets a `PLUGIN_ROOT`
+      environment variable in plugin hook commands (since 1.5.3), still reading
+      `hooks.json` only from the plugin root. We are now deliberately migrating to
+      the native `SessionStart` hook (root `hooks.json`) instead of relying solely on
+      the skill-index bootstrap.
+
+    - It loads `rules/*.md` from a plugin every session, but harnesses that
      install from the git repo share its root, and Cursor is one of them: it
      also loads any `rules/*.md` a plugin ships. A file in a shared plugin root
      is visible to every harness that reads that root — check before adding
@@ -811,7 +812,7 @@ Use this as the live index; when in doubt, read the files, not this table.
 
 | Harness | Entry point | Bootstrap mechanism | Tool mapping | Tests | Distribution |
 |---|---|---|---|---|---|
-| Antigravity (`agy`) | `.antigravity-plugin/plugin.json` | surfaced skill index: `using-superpowers`' description triggers it (chosen on agy 1.3.1 before `SessionStart`; see Part 5 Step 5) | `references/antigravity-tools.md` | `tests/antigravity/` | `agy plugin install` git URL; Antigravity Marketplace |
+| Antigravity (`agy`) | `.antigravity-plugin/plugin.json` | native `SessionStart` hook at the plugin root (`hooks.json` → `hooks/session-start`, agy 1.5.16+; skill-index fallback) | `references/antigravity-tools.md` | `tests/antigravity/` | `agy plugin install` git URL; Antigravity Marketplace |
 | Claude Code | `.claude-plugin/plugin.json` + `hooks/hooks.json` | shell hook → `hooks/session-start` (`hookSpecificOutput.additionalContext`) | native `Skill` tool; no adapter file needed | `tests/hooks/` | marketplace |
 | Codex | `.codex-plugin/plugin.json` (declares empty `hooks`) | native skill discovery (no session-start hook) | `references/codex-tools.md` | `tests/codex/`, `tests/codex-plugin-sync/` | fork sync (`scripts/sync-to-codex-plugin.sh`) |
 | Cursor | `.cursor-plugin/plugin.json` + `hooks/hooks-cursor.json` | shell hook → `hooks/session-start` (`additional_context`) | none needed (Claude Code–compatible tool surface) | `tests/hooks/` | hand-authored |
