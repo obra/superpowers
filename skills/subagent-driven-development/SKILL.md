@@ -74,7 +74,7 @@ description: Use when executing implementation plans with independent tasks in t
 🧠🐘⚠️ ➡️ 🎁📄 🚫📋🔤
 ⏳🐣 🚫🔁⏱️ 🚫🤐♾️
   🔨✔️ ➡️ 🔨
-  💤 ➡️ ⏳5️⃣↔️🔟 ⏩ 1️⃣📏📣 ⏩ 📋🐣🔍🏃 🔁
+  💤 ➡️ ⏳ `5-10 minutes` ⏩ 1️⃣📏📣 ⏩ 📋🐣🔍🏃 🔁
 
 1️⃣ 🐣👷
 🏁 `BASE` ⬅️ `git rev-parse HEAD` 📝🥇
