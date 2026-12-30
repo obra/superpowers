@@ -22,7 +22,7 @@ description: Use when a superpowers session went wrong and your human partner wa
 2️⃣ 📍
 🆔💬 ➡️ 📂🛣️💯 📖 `references/session-discovery.md`
 💬🕰️ ➡️ ✔️ 🗣️🥇📣🔤💯 ➕ 🕐
-💬🗂️🗂️ 🙅👉 ➡️ 📋 🆔🙅🌱 🆔🙅🌱 🔀 `none`
+📝 `Rejected candidates: <id — path — why rejected>, or "none".`
 🐣📜📋
 🆕 `~/.superpowers/diagnosing-superpowers/<session-id>/` ⏩ 🗣️🛣️🧑‍🤝‍🧑 ⏩ ✍️ `templates/case.md`
   🌍👀 ➕ 🧰👀 ➡️ 🫡📏📍 ⬅️ `templates/case.md`
@@ -50,7 +50,7 @@ description: Use when a superpowers session went wrong and your human partner wa
 📰 `§7` `possible` 🔀 `likely` 🔀 🧑‍🤝‍🧑🙏 ➡️ 🔎🎫🔓🔒 📖 `references/github-issues.md`
 👯✔️ ➡️ 👀👯🧑‍🤝‍🧑 ⏩ 💡💬👯🎯 🔀 ✍️ `templates/issue.md`
 🧽 `references/redaction-policy.md` ⏩ 💾 ⏩ 👀🔤💯 ⏩ 👍 ⏩ 📮
-🎫 `Summary` 🟰 🕳️ 🔀 💬 `Summary` 🟰 🕳️ ➡️ 🚫📮
+🎫 🔀 💬 ⬅️ `Human-authored summary` 🟰 🧑‍🤝‍🧑✍️☝️ 🚫🤖✍️ 🔀 🕳️ ➡️ 🚫📮
 `gh` 🚫📎 ➕ 📦✔️ ➡️ 📦🛣️🧑‍🤝‍🧑🌐
 
 6️⃣ 📦
@@ -84,7 +84,7 @@ description: Use when a superpowers session went wrong and your human partner wa
 🚧👍 🗜️ ⬅️ 👀📒📋 🔀 🎫 ⬅️ 👍🔤💯
 🎤⏩🔬 🧑‍🤝‍🧑💤 ➡️ ✍️❓ ⏩ 🛑 🚫🤖🎭🧑‍🤝‍🧑
 📏🎯✔️ 🟰 1️⃣🎬🎯 🔀 ❓🏃☀️ 🔀 🔬🏷️ ➡️ 💬💡🥇 ⏩ 🎤❓🥈
-💬💯🤷❓ 🟰 😤 ➡️ 🎤❓🥇
+💬🏁↔️🔚💯 `why` ❓ 🟰 😤 ➡️ 🎤❓🥇
 
 🚩🚩🚩
 💭💥☀️ ➡️ 🎤❓
