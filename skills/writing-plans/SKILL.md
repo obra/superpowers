@@ -6,22 +6,24 @@ description: Use when you have a spec or requirements for a multi-step task, bef
 📝🗺️
 
 👀
-👷🚫📚🚫📐 ➡️ ✍️ 📄 ➕ 🏷️🔌 ➕ 🔢📐 ➕ 🧪
+👷🆕 🚫👀📚 🚫👀📐 ➡️ ✍️ 📄 ➕ 🏷️🔌 ➕ 🔢📐 ➕ 🧪
 👷💪💻 ➡️ 🚫✍️💻💯
 📋🤏📋🤏📋🤏 👯🗑️ ✂️🎩 🔴🟢 💾💾💾
 📣🏁 `I'm using the writing-plans skill to create the implementation plan.`
-🌳 ⬅️ `superpowers:using-git-worktrees`
+🌳🧍❓ ✅ ➡️ 🌳 ⬅️ `superpowers:using-git-worktrees` ⏰🏃🗺️ 🙅⏰📝🗺️
 📍 `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md` 🔀 🧑‍🤝‍🧑📍👑
 
 📏❓
-📐🧩🔓🧩🔓🧩 ➡️ ✂️ 🗺️🗺️🗺️ ➡️ 🏃🧪✔️
+📐🧩🚫🔗🧩🚫🔗🧩 ➡️ 🗣️🧑‍🤝‍🧑💡✂️❓ 🧩🟰🗺️ 🧩🟰🗺️ 🚫🤐✂️
+🗺️🟰🏃🧪✔️
 
 📂🏗️
 📄📄📄🗺️🥇 🆕🔀✏️ ➕ 🎯
 📄 🟰 1️⃣🎯 🚧☀️ 🔌☀️
 📄🤏 👑 📄🐘
 🔀🤝 ➡️ 🏠🤝 ✂️🎯 🚫✂️🧅
-🏚️ ➡️ 🫡🧩 📄🐘✏️ ➡️ ✂️👌
+🏚️ ➡️ 🫡🧩 🚫🤐♻️📄🐘
+📄✏️🐘🐘 ➡️ 🗺️➕✂️👌
 
 📋📏
 📋 🟰 🤏 ➕ 🧪🔁 ➕ 🕵️🚧
@@ -120,18 +122,23 @@ git commit -m "add specific feature"
 🪜✔️ 🟰 👷➡️1️⃣👌☝️
 ☀️💯 🚫📏💯
 🧪🪜 🏷️ ➕ 🔍💻 ➕ 🔢📐
-💻🪜 🖊️ ➕ 📄 ➕ 🔢📐 🧠🧶☝️➡️💻💯
+💻🪜 🖊️ ➕ 📄 ➕ 🔢📐 🚫💻💯
+  🧠🧶🚫⬅️🖊️🧪 🔀 📐🔤💯 ☝️ ➡️ 💻💯
 🔍🪜 💻 ➕ 📤✅
 👉📋 🔌👀 🚫👯
 🗺️ 🟰 🔀🔀🔀 🗺️🐘💻 ➡️ ❌
-🚫🔜❓ 🚫🪓🌫️ 🚫🔍🌫️ 🚫🧪🌫️ 🚫🏷️👻
+🚫 `TBD` 🚫 `handle edge cases` 🚫 `add appropriate validation` 🚫 `write tests for the above` 🚫🏷️👻
 
 🪞🔍 🤖☝️ 🚫🐣
 1️⃣ 📐☂️ 📐📏➡️📋❓ 🕳️📋
-2️⃣ 🪜🔍 🪜➡️1️⃣👌 🕳️❌ 📜❌
+2️⃣ 🪜🔍 🪜➡️1️⃣👌☝️
+   📏🚫🗳️ 🟰 🕳️ ➡️ 🔧
+   💻💯 ⬅️ 🖊️🧪✔️ 🟰 📜 ➡️ ✂️
 3️⃣ 🏷️🟰🏷️ 📋3️⃣↔️📋7️⃣ 🙅🟰 ➡️ 🐛
-4️⃣ 🎯🕵️ 💥5️⃣ ➡️ 🧪📋 🕳️🟰🔍✔️🚫🙈
-5️⃣ ⚖️📏 🗺️🐘🐘📐 ➡️ ✂️💻➡️🖊️
+4️⃣ 🎯🕵️ 📐💥💯 ➡️ 📋🧪❓❓❓
+   🚫🧪 ➡️ 🔝5️⃣👥💢 ➡️ `Review Focus` ➕ 🧪➡️📋👑
+   `Review Focus` 0️⃣📏 🟰 🔍✔️0️⃣💡 🙅🟰 🙈🔍
+5️⃣ ⚖️📏 🗺️📏✖️🐘📐📏 🔀 💻📦👑🗺️ ➡️ 💻➡️🖊️➕🏷️🧪➕🔍 ⏩ 🪜➡️1️⃣👌❓
 💥 ➡️ 🔧🏃 🚫🔁🕵️ 📐🚫📋 ➡️ ➕📋
 
 🎁🏃

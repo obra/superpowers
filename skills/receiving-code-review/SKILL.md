@@ -29,36 +29,39 @@ description: Use when receiving code review feedback, before implementing sugges
 🖼️ 🧑‍🤝‍🧑 🔧1️⃣2️⃣3️⃣4️⃣5️⃣6️⃣
    🧠✔️ 1️⃣2️⃣3️⃣6️⃣ 🌫️ 4️⃣5️⃣
    ❌ 🔨1️⃣2️⃣3️⃣6️⃣ ⏩ ❓4️⃣5️⃣
-   ✅ ❓4️⃣5️⃣🥇 ⏩ 🔨
+   ✅ `I understand items 1,2,3,6. Need clarification on 4 and 5 before proceeding.`
 
 👥
-🧑‍🤝‍🧑 ➡️ 🤝✔️ 🧠⏩🔨 📏🌫️➡️❓ 🚫🎭 🏃🎬
+🧑‍🤝‍🧑 ➡️ 🤝✔️ 🧠⏩🔨 📏🌫️➡️❓ 🚫🎭 🏃🎬 🔀 🔬👍
 🌍🕵️ ➡️ 🤨🔍
    1️⃣ 🔬👉📚👌❓
    2️⃣ 💥⚙️❓
-   3️⃣ 🤷💻☀️❓
+   3️⃣ 🏚️💻 ⬅️ 🤷✔️❓
    4️⃣ 🖥️📱🔢👌❓
    5️⃣ 🕵️📚💯❓
    ❌💡 ➡️ 🙅🧠
-   🚫🔍👌 ➡️ 🗣️🚫🔍 ⏩ ❓🔭🙋🏃
+   🚫🔍👌 ➡️ `I can't verify this without [X]. Should I [investigate/ask/proceed]?`
    ⚔️🧑‍🤝‍🧑🔀 ➡️ 🛑🗣️🧑‍🤝‍🧑🥇
 
 ✂️🎩
 🕵️🎩✨ ➡️ `grep` 📚🏃❓
    💤 ➡️ 🗑️❓
    🏃✔️ ➡️ 🔨✨
-🧑‍🤝‍🧑📏 🤖🕵️➡️🧑‍🤝‍🧑 🚫🙏✨➡️🚫➕✨
+🧑‍🤝‍🧑📏 🤖➡️📰🧑‍🤝‍🧑 🕵️➡️📰🧑‍🤝‍🧑 ✨🙅🙏 ➡️ 🚫➕✨
 
 🔢🔨
 1️⃣ ❓🌫️🥇
-2️⃣ 🔴💥🔒 ⏩ 🤏🔤📦 ⏩ 🐘♻️🧠
+2️⃣ 🔨🔢
+   🥇 🛑 💥 🔒
+   🥈 🤏 ⌨️❌ 📥📦
+   🥉 🐘 ♻️ 🧠
 3️⃣ 🧪☝️🧪☝️
 4️⃣ 🚫🔙🐛
 
 🙅⏰
-💥⚙️ 🔀 🕵️🚫📚 🔀 ✂️🎩 🔀 ❌🖥️ 🔀 🏛️🤷 🔀 ⚔️🧑‍🤝‍🧑🏗️
+💥⚙️ 🔀 🕵️🚫📚 🔀 ✂️🎩 🔀 ❌🖥️ 🔀 🏛️💻🤝🔙 🔀 ⚔️🧑‍🤝‍🧑🏗️
 🙅🪜 🧠🚫😤 ➕ ❓🎯 ➕ 👉🧪💻 ➕ 🏗️➡️🧑‍🤝‍🧑
-😬🙅 ➡️ 🗣️😬 ⏩ 🗣️💥 🧑‍🤝‍🧑💖🪞
+🤖😬🙅 ➡️ 🗣️😬➡️🧑‍🤝‍🧑 ⏩ 🗣️💥👀➡️🧑‍🤝‍🧑 🚫🤐 🧑‍🤝‍🧑💖🪞
 
 👍✔️
 ✅ `Fixed. [Brief description of what changed]`
@@ -74,6 +77,7 @@ description: Use when receiving code review feedback, before implementing sugges
 🙇
 🤖🙅➡️❌ ➡️
 ✅ `You were right - I checked [X] and it does [Y]. Implementing now.`
+✅ `Verified this and you're correct. My initial understanding was wrong because [reason]. Fixing.`
 ❌ 🙇🙇🙇 ❌ 🛡️🤖 ❌ 📜📜📜
 
 🤦 ➡️ 🔧

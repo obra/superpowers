@@ -28,7 +28,8 @@ description: Use when implementing any feature or bugfix, before writing impleme
     ✅ ➡️ ♻️🧹 ⏩ 🔍🟢 ⏩ 🔁🔴
 
 🔴 ✍️🧪
-🧪1️⃣🎭 🏷️☀️ 💻✔️ 🚫🎭🤡
+🧪1️⃣🎭 🏷️☀️ 💻✔️ 🚫🤡
+  🚫🛤️👥 ☝️ ➡️ 🤡👌
 👍 🏷️🔁💥3️⃣✖️ ⏩ 💻✔️🏃 ⏩ 🟰🏆 ➕ 🟰3️⃣
 👎 🏷️🌫️ ⏩ 🤡🤡🤡 ⏩ 🤡🔢
 
@@ -49,12 +50,13 @@ npm test path/to/test.test.ts
 ```bash
 npm test path/to/test.test.ts
 ```
-🧪🟢 ➕ 🧪👥🟢 ➕ 📤🧼
+🧪🟢 ➕ 🧪👥🟢 ➕ 📤🧼 🟰 0️⃣❌ 0️⃣⚠️
 🧪🔴 ➡️ 🔧💻 🚫🔧🧪
-🧪👥🔴 ➡️ 🔧☀️
-🧪👥 🟰 🧪🏠💯 🚫📄☝️ `pytest` 🔀 `npm test` 🔀 `cargo test`
-📋1️⃣📄 ➡️ 🏃🧪💯🙂‍↕️
-🔴👀 ➡️ 📰🏷️ 🤐🟰🤥
+🧪👥🔴 ➡️ 🔧👥☀️ 🚫🔜
+🧪👥 🟰 🧪🏠💯 🚫📄☝️ `pytest` 🔀 `npm test` 🔀 `cargo test` 🔀 ⌨️🏠👉
+🏃🧪🏠💯 ⏩ 🗣️🏁
+📋🏷️🧪📄1️⃣☝️ ➡️ 🏃🧪🏠💯 🤷 📋🟰📏📦 🙅🟰 📏🔍
+🔴🤖💥 ➕ 🔴👥💥 ➡️ 📰🏷️🔴💯 🤐🔴 🟰 🤥
 
 ♻️ 🟢☝️
 👯🗑️ 🏷️✨ 🧰✂️ 🟢🔒 🚫➕🎭
@@ -65,11 +67,11 @@ npm test path/to/test.test.ts
 🤏 1️⃣🎯 🔗🏷️ ➡️ ✂️
 ☀️ 🏷️🎭 🚫 🏷️🧪1️⃣
 🎯 👀🔌💖
-✍️🧪 ➡️ 📖 `writing-good-tests.md`
-  🏷️🔀💻➡️🔴 ⏩🚪 ✍️
+✍️🧪 🔀 ✏️🧪 ➡️ 📖 `writing-good-tests.md`
+  🏷️ 🏭💻✏️❓➡️🧪🔴 🥇 ⏩ ✍️🧪 🥈
   🔍🎭✔️ 🚫🔍🤡
   🧪💻 ➡️ 📂🧪 🚫🏭
-  🧠🔗💥 ⏩ 🤡
+  🧠🔗🌊 🥇 ⏩ 🤡 🥈
 
 🙃💬
 💬🤏🙈 ➡️ 🤏💥✔️ 🧪3️⃣0️⃣⏱️
@@ -86,7 +88,7 @@ npm test path/to/test.test.ts
 
 🚩🛑🔁
 💻⏩🧪 🔨⏩🧪 🟢⚡ 🤷🔴 🧪🔜 ☝️😇
-💭🖐️✔️ 💭🔜🟰 💭👻🙅🔤 💭📚🔒 💭⏰💸 💭🎩📏 💭🦄
+💭🖐️✔️ 💭🔜🟰 💭👻🙅🔤 💭📚🔒 💭⏰💸 💭🔴🟢🟰🙏📿 💭👉🟰🦄
 ‼️ ➡️ 🗑️💻 🔁🔴
 
 🖼️🐛
@@ -95,7 +97,7 @@ npm test path/to/test.test.ts
 🔍🔴 `npm test` ➡️ `FAIL: expected 'Email required', got undefined`
 🟢 💻 📧🕳️❓ ➡️ 💥 `Email required`
 🔍🟢 `npm test` ➡️ `PASS`
-♻️ 📧📛📱 ➡️ 🧰✂️
+♻️ 📧📛📱❓ ➡️ 🧰✂️
 
 ☑️🏁
 ☑️ 🆕🔨 ➡️ 🧪
@@ -103,9 +105,9 @@ npm test path/to/test.test.ts
 ☑️ 🔴🔮✔️ 🕳️✨ 🚫🔤❌
 ☑️ 💻🤏
 ☑️ 🧪💯🟢
-☑️ 📤🧼
-☑️ 💻✔️ 🚫🤡
-☑️ 🪓💥✔️
+☑️ 📤🧼 0️⃣❌ 0️⃣⚠️
+☑️ 💻✔️ 🤡 ⬅️ 🚫🛤️👥 ☝️
+☑️ 📏🔚🧪 ➕ 💥🧪
 ☑️🕳️ ➡️ 🔴🟢🙈 ➡️ 🔁
 
 🧱😵

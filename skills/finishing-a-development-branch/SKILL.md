@@ -35,13 +35,13 @@ WORKTREE_PATH=$(git rev-parse --show-toplevel)
 ```bash
 git status --porcelain -uall
 ```
-📄✔️ ➡️ 🧹🛑 ⏩ 🧑‍🤝‍🧑🔀 6️⃣
+📄✔️ ➡️ 🚫🧹🌳 ⏳ 🧑‍🤝‍🧑🗳️📄 ⏰6️⃣ ➕ 🧪✅ 🎁✅ 🔀✅ 🏃☀️
 
 🦸📂🙈🌿 ➡️ 🌳🔝🔍📂
 ```bash
 find .superpowers/sdd .superpowers/brainstorm -mindepth 1 -maxdepth 1 -type d 2>/dev/null || true
 ```
-📂✔️ ➡️ 🧹🛑 ⏩ 🧑‍🤝‍🧑🔀 6️⃣
+📂✔️ ➡️ 🚫🧹🌳 ⏳ 🧑‍🤝‍🧑🗳️📂 ⏰6️⃣ ➕ 🧪✅ 🎁✅ 🔀✅ 🏃☀️
 
 `GIT_DIR == GIT_COMMON` ➡️ 🎁3️⃣ 🚫🌳🧹
 `GIT_DIR != GIT_COMMON` ➕ 🌿🏷️ ➡️ 🎁3️⃣ 🧹⬅️👤❓6️⃣
@@ -49,7 +49,7 @@ find .superpowers/sdd .superpowers/brainstorm -mindepth 1 -maxdepth 1 -type d 2>
 
 3️⃣ 🌿🌱
 🗺️💬🌿⬆️ ➡️ 🌱 🔀 🤷 ➡️ `This branch split from <your best guess> - is that correct?`
-🔀❌🌱 🟰 💸💸 ➡️ ❓🥇
+🌱❌🔀 🟰 💸💸 ➡️ ❓🌱✔️ ⏩ 🔀
 
 4️⃣ 🎁
 🌿🏷️ ➡️
@@ -95,8 +95,8 @@ git branch -d <feature-branch>
 2️⃣ 📤🐙
 🌿🏷️ ➡️ `git push -u origin <feature-branch>`
 🔝💔🌿 ➡️ `git push origin HEAD:refs/heads/<new-branch>`
-🐙🙏 ➡️ `<base-branch>` 🗂️🏠🫡 ⏩ 🔗🧑‍🤝‍🧑
-🟡🔜📋 ➡️ 🐙📝 `Deferred items`
+🐙🙏 ➡️ `<base-branch>` ⌨️🐙 🔀 📤➡️🔗 ➕ 🗂️🏠🫡 ⏩ 🔗🧑‍🤝‍🧑
+🗺️🏃💬🔚 🟡🔜📏 ➕ 🅿️💡📏 ➡️ 📋➡️🐙📝 `Deferred items`
 🌳🔒
 
 3️⃣ 🔒
@@ -125,7 +125,7 @@ git branch -D <feature-branch>
 1️⃣✅ 🗑️✔️✅ 2️⃣🚫 3️⃣🚫
 📂🏠🔝🧍 🚫🌳🧍 ➕ 2️⃣📝 `GIT_DIR` `GIT_COMMON` `WORKTREE_PATH`
 `GIT_DIR == GIT_COMMON` ➡️ 🏁
-`WORKTREE_PATH` ⬅️ `.worktrees/` 🔀 `worktrees/` 🔀 📂📜🏷️ ➡️ 🤖🧹
+`WORKTREE_PATH` ⬅️ `.worktrees/` 🔀 `worktrees/` 🔀 📜🧑‍🤝‍🧑👉📂🌳 ➡️ 🤖🧹
 🔍🔍 0️⃣📄 0️⃣📂 ‼️
 `git -C "$WORKTREE_PATH" status --porcelain -uall`
 `find "$WORKTREE_PATH/.superpowers/sdd" "$WORKTREE_PATH/.superpowers/brainstorm" -mindepth 1 -maxdepth 1 -type d 2>/dev/null || true`
@@ -150,9 +150,10 @@ d. Leave the worktree as it is
 
 Which?
 ```
+🧑‍🤝‍🧑👉☝️ ➡️ 🏃👉☝️ ⏩ 🔍🔍 0️⃣📄 0️⃣📂 ➡️ 🗑️🌳
 🤐 ➡️ `d` 🌳🔒
-🚫🤖👉 `c` 🚫🗣️🗑️🛟
-`.superpowers/` 🟰 🧫 ➡️ 🚚 `<main repo root>` 🔀 🗑️ 🔀 🔒 🚫💾 🚫 `git add -f`
+🚫🤖👉 `c` ➕ 📄🗑️ 🙅🟰 🛟 🚫🤥
+`.superpowers/` 🟰 🧫 ➡️ 🧑‍🤝‍🧑👉 🚚 `<main repo root>` 🔀 🗑️ 🔀 🔒 🚫💾 🚫 `git add -f`
 🌳👤 ➡️ 🔒 🔀 🚪🛠️✔️ ➡️ 🏃
 
 ⚡
@@ -167,9 +168,9 @@ Which?
 💬🏁🗑️❓ ➡️ 🎁💯
 💬👌🗑️ ➡️ ⌨️ `discard` ☝️
 💬🐙📤🌳🥀 ➡️ 🌳🔒🐙🔁
-💬🌳👥🥀 ➡️ `.worktrees/` `worktrees/` 📂📜🏷️ ☝️
+💬🌳👥🥀 ➡️ `.worktrees/` 🔀 `worktrees/` 🔀 📜🧑‍🤝‍🧑👉📂🌳 ☝️ 🌳👥🚫🖐️
 💬🙅➡️ `--force` ➡️ 💀📄 ❓🧑‍🤝‍🧑
-💬📄🗑️🥇 ➡️ 💪🟰🗑️ ❓
+💬📄🗑️🥇➡️🚫 `--force` ➡️ 📄🗑️ 🟰 `--force` 🟰 💀 ➡️ 👀📋 ❓🧑‍🤝‍🧑
 💬🧹👌📄 ➡️ 🙈📄 ❓
 💬❓🤐➡️🤖 ➡️ 🤐🙅🟰👍 🔒
 💬📝🥀 ➡️ 🧑‍🤝‍🧑💎❓

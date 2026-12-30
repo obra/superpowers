@@ -12,14 +12,18 @@ description: Use when executing implementation plans with independent tasks in t
 ♾️🏃 🚫⏸️🧑‍🤝‍🧑 🚫❓🏃
 ⚖️ 🚫🧱⏳ ⚔️🌫️🗺️❌ ➡️ 🤖⚖️ 📐👑 🗺️🥈 🧠🥉
 📒 `Ruling: <what you decided> — <why> — <what it costs if wrong>`
-⚖️❌🟰🔁👌 🔀 ⏳❓🟰☀️🌙💸
-🛑4️⃣☝️ 💣♾️ 🔀 🔒⚠️ 🔀 🌍🔀📤 🔀 🗺️💥🎲 ➡️ 🛑❓
+⚖️❌ ➡️ 🔁🔨👌 🔀 ⏳🧑‍🤝‍🧑❓ ➡️ 📅🗑️💸
+🛑4️⃣☝️ ➡️ ❓🧑‍🤝‍🧑
+  1️⃣ 💣♾️
+  2️⃣ 🔒⚠️
+  3️⃣ 🌳➡️🌍 🙏🥇 `git merge` 🔀 `git push` 🌿👥 🔀 🚀📦
+  4️⃣ 🗺️💥🎲🎲🎲
 
 ⏰
 🗺️✔️❓
-  ❌ ➡️ 🧠💡🥇
-  ✅ ➡️ 📋🔓📋❓
-    ❌🔗 ➡️ 🧠💡🥇
+  ❌ ➡️ 🖐️🔨 🔀 🧠💡🥇
+  ✅ ➡️ 📋🚫🔗📋🚫🔗📋❓
+    ❌🔗 ➡️ 🖐️🔨 🔀 🧠💡🥇
     ✅ ➡️ 🧑‍🤝‍🧑👉🏃 🔀 🚫🐣🛠️❓
       ✅ ➡️ `superpowers:executing-plans`
       ❌ ➡️ `superpowers:subagent-driven-development`
@@ -27,7 +31,7 @@ description: Use when executing implementation plans with independent tasks in t
 🐣🆕📋 🚫🧠🗑️ 🔀 1️⃣🧠
 🕵️📋📋📋 🔀 🕵️🔚
 💸💸💸 🔀 💸
-🤝 💬 📂 📒 ♾️
+🤝 💬🟰 📂🟰 📒🟰 ➕ 📋⏩📋 🚫⏸️
 
 🔁🗺️
 🧰🌳 ⏩ 📒🔍 ⏩ 📖🗺️ ⏩ 🔍⚔️
@@ -48,13 +52,13 @@ description: Use when executing implementation plans with independent tasks in t
 `superpowers:using-git-worktrees` ➡️ 🏝️ 🚫 `main` 🚫 `master` 🔀 🧑‍🤝‍🧑👍
 📖 `references/branch-guard.md` ⏩🚪 📋1️⃣
 🗜️ ➡️ 🧠💨 ➡️ 🔁📋💸💸💸 ➡️ 📒👑 ☑️🥈
-`bash scripts/sdd-workspace PLAN_FILE` 🛣️💯 📍🌳🔨 ➡️ `<repo-root>/.superpowers/sdd/` 📂🗺️☝️ 📒🗂️📰📦 🚫📂🗺️👥
+`bash scripts/sdd-workspace PLAN_FILE` 🛣️💯 📍🌳🔨 ⬅️ 🧰☝️📂 ➡️ `<repo-root>/.superpowers/sdd/` 📂🗺️☝️ 📒🗂️📰📦 🚫📂🗺️👥
 📒 `<workspace>/progress.md` ✔️ ➡️ 📖 `references/resuming.md` 🥇
 📒🆕 1️⃣📏 `# SDD ledger — plan: <plan file path>`
 🗜️ ➡️ 📒 ➕ `git log` 👑 🧠🥀
-`git clean -fdx` ➡️ 📂💀 ➡️ 📋⬅️ `git log` ⚖️💀
-📖🗺️1️⃣ ⏩ 📖📐 ⏩ 📌📋📋📋
-🚫📐 ➡️ 📒📝 ⚖️🌫️
+`git clean -fdx` ➡️ 📂💀 ➡️ 📋⬅️ `git log` ⚖️💀 🟡💀
+📖🗺️1️⃣ ➕ 📝 `Global Constraints` ⏩ 📖📐 ⏩ 📌📋📋📋
+🚫📐 ➡️ 📒📝🚫📐 ➕ ⚖️⏳🙅♾️
 📖 `references/preflight.md` ⏩ 🔍⚔️ ⏩ 📒
 
 🤖🎚️
@@ -65,7 +69,7 @@ description: Use when executing implementation plans with independent tasks in t
 🕵️ ➡️ 📏🧶⚠️ ⚖️🤖 🕵️🔁🤏 ➡️ 🤖🥉🥈
 🔧🔁4️⃣5️⃣ ➡️ 🤖⬆️➕
 🏷️🤖♾️ 🚫🏷️ ➡️ 🤖💸
-🔁🔢 👑 🪙💲 🤖🥉🐘 ➡️ 🔁✖️3️⃣💸
+🔁🔢 👑 🪙💲 🤷 🤖🥉 ➡️ 🔁✖️2️⃣↔️3️⃣ ➡️ 💸⬆️
 🕵️ ➕ 👷📜🔤 ➡️ 🤖🥈🪵
 👷📋💻💯 ➡️ 🤖🥉
 
@@ -74,14 +78,14 @@ description: Use when executing implementation plans with independent tasks in t
 🧠🐘⚠️ ➡️ 🎁📄 🚫📋🔤
 ⏳🐣 🚫🔁⏱️ 🚫🤐♾️
   🔨✔️ ➡️ 🔨
-  💤 ➡️ ⏳ `5-10 minutes` ⏩ 1️⃣📏📣 ⏩ 📋🐣🔍🏃 🔁
+  💤 ➡️ ⏳ `5-10 minutes` ⏩ 1️⃣📏📣 ⏩ 📋🐣🐣🐣 ⏩ 🐣🏁🤐 ➡️ 🏃🔎📰 🔁
 
 1️⃣ 🐣👷
 🏁 `BASE` ⬅️ `git rev-parse HEAD` 📝🥇
-🗂️ `bash scripts/task-brief PLAN_FILE N` 🛣️💯 📍🌳🔨 ➡️ 📄
+🗂️ `bash scripts/task-brief PLAN_FILE N` 🛣️💯 📍🌳🔨 ⬅️ 🧰☝️📂 ➡️ 🖨️🛣️📄 ➡️ 👷
 📨 1️⃣ 📍📋1️⃣📏
 📨 2️⃣ 🗂️🛣️ `read this first — it is your requirements, with the exact values to use verbatim`
-📨 3️⃣ 🔌🔀⬅️📋🕰️
+📨 3️⃣ 📋🕰️ ➡️ 🔌 ➕ 🗳️ 🙅📂🗂️
 📨 4️⃣ 🌫️⚖️
 📨 5️⃣ 📰🛣️📜
 🔢🔤💯 ➡️ 🗂️☝️ 🐣🚫📖🗺️💯
@@ -89,23 +93,23 @@ description: Use when executing implementation plans with independent tasks in t
 📰📄 ⬅️ 👷💯 🔀 🔙 🚦💾🧪📏😟
 📨 1️⃣📋 🚫📜🕰️
 🐣👷 🚫🐣🐣 🚫🐣🕵️
-🅿️💡📍 ➡️ 👉📒
+📋🕰️🅿️💡📍🟰 ➡️ 📨 👉📒🅿️
 🆔👷📝 ➡️ 🔧🔁1️⃣2️⃣3️⃣▶️
 🚫👷👷🟰⏱️ ⚔️
 📨🗂️ `implementer-prompt.md`
 
 2️⃣ 📰
-`DONE` ➡️ `bash scripts/review-package PLAN_FILE BASE HEAD` 🛣️💯 📍🌳🔨 🚫 `HEAD~1` ⏩ 🐣🕵️
+`DONE` ➡️ `bash scripts/review-package PLAN_FILE BASE HEAD` 🛣️💯 📍🌳🔨 ⬅️ 🧰☝️📂 🚫 `HEAD~1` ➡️ 🖨️🛣️📄 ➡️ 🐣🕵️
 `DONE_WITH_CONCERNS` 🔀 `NEEDS_CONTEXT` 🔀 `BLOCKED` ➡️ 📖 `references/handling-reports.md` ♾️
 👷❓ ➡️ 💬☀️💯 🚫🏃💨
 
 3️⃣ 🕵️
 🕵️📋 ♾️ 🚫🙈 📐✔️➕💎✔️‼️ 🪞🙅🟰🕵️
 📦📄 ➡️ 🕵️ 🚫🧠🤖 `BASE` ✔️ 🚫 `HEAD~1` 🚫📦➡️🚫🕵️
-🚫 `bash` ➡️ `git log` ➕ `git diff --stat` ➕ `git diff -U10` ➡️ 📄☝️
+🚫 `bash` ➡️ `BASE` ↔️ `HEAD` `git log` ➕ `git diff --stat` ➕ `git diff -U10` ➡️ 📄☝️
 🕵️ ⬅️ 🗂️ ➕ 📰 ➕ 📦 ➕ 🧱🌍
 🧱🌍 🔤💯 ⬅️ 🗺️📐 🔢📏🔗
-🚫🌌📨 🎯🤷‼️
+📨🕵️ 🚫🌌🙏 🔀 🎯📋🤷✔️ ➡️ 👌
 🚫🔁🧪👷✔️
 🚫🤫🕵️ 🚫🏷️🟡🥇 💡❌🤔 ➡️ 🕵️📣 ⏩ 🤖⚖️
 🛑 `do not flag` 🛑 `don't treat X as a defect` 🛑 `at most Minor` 🛑 `the plan chose`
@@ -120,18 +124,18 @@ description: Use when executing implementation plans with independent tasks in t
 🧼 ➡️ 📒 `Task <N>: complete (commits <base7>..<head7>, review clean)`
 🧢💥 ➡️ 📒 `Task <N>: complete (commits <base7>..<head7>, <K> parked)`
 ☑️ ⏩ 📋
-🔴🟠🔓 ➡️ 🚫⏩📋
+🔴🟠🔓 ➕ 🚫🔧 ➕ 🚫🅿️⚖️🧢 ➡️ 🚫⏩📋
 
 🔚🕵️
 📋💯✅ ➡️ 📖 `references/final-review.md` 🫡
 
 🙃💬
-💬📐🤏👌 ➡️ 🕳️🟰🚫🏁 🔧 🔀 🧢⚖️
+💬📐🤏👌 ➡️ 📐🕳️ 🟰 🚫🏁 ➡️ 🔧 🔀 🧢⚖️
 💬🤖🔧 ➡️ 🧠🗑️🙈🕵️ ▶️👷
-💬🔁1️⃣➕ ➡️ 🧢➡️🏛️💥 ⚖️
+💬🔁☝️➕ ➡️ 🔁⬆️🧢 🟰 🏛️💥 ➡️ ⚖️
 💬🕵️🆕💡♾️ ➡️ 🕵️🔁🎯🔧☝️ 🆕➡️📒
 💬💡❌🗑️ ➡️ 🧢⚖️📒 🚫🤫🗑️
 💬🔧🤏🙈🕵️ ➡️ 🔁🟰🕵️‼️
-💬🕵️🐌 ➡️ 🕵️🟰🛞🛑
+💬🕵️🐌 ➡️ 🔁🚫🕵️ 🟰 🌀🗑️ 🕵️ 🟰 🛑🧭
 💬📒🐘 ➡️ 📒🗜️🛟
-💬👷🐣🕵️🎁 ➡️ 👯🗑️ 🚩
+💬👷➡️🐣🕵️🎁 ➡️ 🕵️👯🗑️💸 ➡️ 🚩💥

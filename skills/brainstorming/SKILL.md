@@ -13,22 +13,23 @@ description: "You MUST use this before any creative work - creating features, bu
 🥇🤔 🧠✔️❓
 📨💯 ➡️ 🏃🔨 ⏩ 🗣️🎬
 🆕1️⃣📄 ➕ 🕳️⚙️👌 ➡️ 🔨 ⏩ 🗣️🎬⚙️
-🕳️🐘 ➡️ 💬🏁
+🕳️🐘 ➡️ ▶️💬🧑‍🤝‍🧑🤝🤖
 
 🔨🚪🪜
-1️⃣ 🛤️🛤️🛤️💬 ⏩ 🧑‍🤝‍🧑👉1️⃣
+1️⃣ 💬🛤️🛤️🛤️☝️ 🚫📐 ⏩ 🧑‍🤝‍🧑👉1️⃣
 2️⃣ ✍️📐
 3️⃣ 🧑‍🤝‍🧑👍📐
 4️⃣ 🏃 `superpowers:writing-plans`
-🚫❓ ➕ 1️⃣🛤️ ➡️ 1️⃣2️⃣3️⃣🟰1️⃣💬
-🔀💯📏💬 ➡️ 👀🔀 ➕ 🤷 ➕ 🙏👍 ⏩ 🧪🥇🔨 ⏩ 🚫📐🚫🗺️
-🚫🟰🔨 ➡️ 🧑‍🤝‍🧑👍🧫 ➕ 🧑‍🤝‍🧑🙅❓
+🚫❓ ➕ 1️⃣🛤️☝️ ➡️ 1️⃣2️⃣3️⃣ 🤝 1️⃣💬 ⏩ 🧑‍🤝‍🧑👍 ⏩ ✍️📐🤏 ⏩ `superpowers:writing-plans`
+✏️📏📏💯 🤏 1️⃣💬 ➡️ 👀✏️📏📏 🟰 📐 ⏩ 🗣️🤷 ⏩ 🙏👍 ⏩ 🧪🥇🔨 🚫📄📐 🚫🗺️
+🧑‍🤝‍🧑👍🧫 ➡️ ✅🔨🧫 🚫🪜
+🧑‍🤝‍🧑🗣️🙅❓ ➡️ ✅🔨 🚫🪜
 
 👀⏩❓
 📚📂✔️ ➡️ ⛏️📖 ⏩ 💬🥇
 📖📖📖 🔁 🤖🗣️⚙️☀️ ➕ 🔀📍☀️
 🚫❓ 📚💡✔️
-🚫🔓 🧑‍🤝‍🧑🔒🔀
+🧑‍🤝‍🧑✔️🗳️ ➡️ 🚫❓🔁
 
 💬🥇
 🧑‍🤝‍🧑🗣️💖✔️ ➡️ 💬🤏 2️⃣0️⃣0️⃣🔤
@@ -36,22 +37,25 @@ description: "You MUST use this before any creative work - creating features, bu
   🔍💡 ➕ ⚙️☀️ ➕ 🔀📍
   🧑‍🤝‍🧑💻🗣️ ➡️ 💡📄📍 🔀 🧑‍🤝‍🧑🚫💻🗣️ ➡️ 💡👀🚫📄
   💡😮 🧱⚔️💸 ➡️ 🗣️☀️
-  💡💥💖 ➡️ 🟰❓ 🔀 💡🚧 ➡️ 1️⃣📏📝
+  💡❌🎯 ➡️ 💡🟰❓☝️
+  💡🚧☝️ ➡️ 📝1️⃣📏 ⏩ 🏃
   🔚 1️⃣📏🙏✏️
   🤷🕳️ ➕ 📚👉🤷 ➡️ 🗣️ `I think` 🤷 ✏️👌
   🤷🕳️ ➕ 📚🚫🤷 ➡️ 1️⃣❓
   🤷✔️ ➕ 🔀🕳️ ➡️ 1️⃣❓🐘 ➕ 🖼️🖼️ ➕ ⚖️ ➕ 🤖👉
-  🚫🕳️ ➡️ 📐🤏 ➕ 🙏👍 ⏩ `superpowers:writing-plans`
+  🚫🕳️ ➡️ 📐🤏💬 ➕ 🙏👍 ⏩ ✍️📐🤏💾 ⏩ `superpowers:writing-plans`
 🧑‍🤝‍🧑🌫️ ➡️ 📂📖🥇 ⏩ 💡🗣️
-  🔒🧑‍🤝‍🧑🧠 ➡️ ❓1️⃣2️⃣ ➕ 🤷❓ ➕ 🔀🏗️
+  🔒🧑‍🤝‍🧑🧠 ➡️ ❓1️⃣↔️2️⃣ ➕ 🗣️ 🤷🤖❓ ➕ 🗣️ 💬↩️➡️🔀🏗️
 
 💬🔚
-🧑‍🤝‍🧑🙏🧠💡 ➡️ 🛑🔚
+🧑‍🤝‍🧑🙏🧠💡 ➡️ ❓ ⏩ 🔚💬 🚫🤖🎨📐
 🧑‍🤝‍🧑🚫🙏🧠💡 ➡️ ❓ ⏩ 🤖🎨📐 👀🎬📏 ⏩ 👍➡️🏃
+  📏 ➕2️⃣0️⃣0️⃣↔️3️⃣0️⃣0️⃣🔤 👀🎬 🚫⚙️
+  🧑‍🤝‍🧑🗣️⚙️✔️ ☝️ ➡️ ➕⚙️
   🗣️ `If I were designing this myself, I would...`
   🔚 `If that sounds right, say so and I'll run with it.`
 👍 ➡️ ✍️📐 ⏩ `superpowers:writing-plans`
-🙅❓🏗️ ➡️ 🧰🏁 ⏩ 1️⃣📏⚙️🔀 ⏩ 🔨
+🙅❓🏗️ ➡️ `superpowers:brainstorming` 🔚 ⏩ 🗣️⚙️1️⃣📏 ⏩ 🔨
 
 🗣️🔁
 ❓ ↔️ 🔀🏗️ ➕ 🚫📚💡
@@ -64,7 +68,7 @@ description: "You MUST use this before any creative work - creating features, bu
 🎤🧑‍🤝‍🧑
 🤷🕳️ ➡️ ❓🌌 🚫🍽️
 🤷✔️ ➡️ 🖼️🖼️🖼️ ➕ ⚖️ ➕ 🤖👉
-🗣️🎲❓ ➡️ 🤖🧱💡
+`just guess` 🔀 `what do you think?` ➡️ 🤖🧱💡
 
 ⚙️🏗️
 🧑‍🤝‍🧑🗣️⚙️ ➡️ 🖼️🖼️ ➕ 🤖👉
@@ -72,21 +76,22 @@ description: "You MUST use this before any creative work - creating features, bu
 🏚️✔️ ➡️ 🧱🏚️
 🤖🔀 ➡️ 📝🤖 🚫📝🧑‍🤝‍🧑
 
-🌍🗺️ 🚫📜
-✨❓ ⏰❓ 🏆❓ 🎯❓ 🙅🎯❓ ☠️❓ 🏛️❓ 📸☀️❓ 💎❓
-❓🎯🔬 🧱🗣️🔚 🧱💡 ➕ 🤷❓
+🔭🗺️ 🙅🟰 📜 🚫🗣️📋➡️❓❓❓
+✨ ⏰ 🏆 🎯 🙅🎯 ☠️ 👀👥💖💔 📸☀️ 💎
+❓🎯 ⬅️ 🧑‍🤝‍🧑💬🆕 🔀 🔍💡 ➕ 🗣️ 🤷🤖❓
 🔭📂🌐 ⏩ 🗣️🔍💡
 
 🛤️🛤️🛤️
-💖✔️ ⏩ ✍️🚪 ➡️ 💬🛤️
+💖✔️ ⏩ 💬🛤️🛤️🛤️☝️ 🚫📐 ⏩ 🧑‍🤝‍🧑👉 ⏩ 💬📐
 🛤️✖️🔢 ⏩ 🗑️🥀 ⏩ 🛤️2️⃣3️⃣ 🖼️⚖️
 🤖👉1️⃣ ➕ 🤷 ⏩ ❓🧑‍🤝‍🧑👉
+🧑‍🤝‍🧑🎁⚙️➡️🤖 ➡️ 🗣️🤖👉🏃 🚫❓👉
 1️⃣🛤️👌 ➡️ 🗣️🤷🙅🛤️
 
 🖼️🥇 🗣️🥈
-👀🧑‍🤝‍🧑 ➡️ 🖼️
-📱🪧🗓️🔀📊🗺️ ➡️ 🖼️
-🎨🔒🧑‍🤝‍🧑 ➡️ 🌐🖼️🎁
+👀🧑‍🤝‍🧑 ➡️ 💬⌨️🎨📏📏
+📱🪧🗓️🪜📊🗺️ ➡️ 💬⌨️🎨📏📏
+👀🎨🗳️🧑‍🤝‍🧑☝️ ➡️ 🎁🌐🖼️
 
 🧫⚡
 🤏🗑️🔨 ➡️ 💡💸⬇️
@@ -94,12 +99,13 @@ description: "You MUST use this before any creative work - creating features, bu
 🧫💡 ➡️ 💬🔙
 
 🪞🔁
-🧩✔️ ➡️ 🦜🧩 2️⃣0️⃣0️⃣↔️3️⃣0️⃣0️⃣🔤 ⏩ ❓🧩🆕 🔁
+🧩1️⃣🧠✔️ ➡️ ⚡🦜🧩1️⃣ 2️⃣0️⃣0️⃣↔️3️⃣0️⃣0️⃣🔤 ⏩ ❓🧩2️⃣ ⏩ 🦜🧩2️⃣ 🔁 🚫⏳🔚
 🧑‍🤝‍🧑🗣️ ➡️ 📝🧑‍🤝‍🧑 🔀 🤖🕳️🧱 ➡️ 📝🤖🤷
 🧩🔚 ➡️ ❓❌🕳️
-🧩👀📱🗓️ ➡️ 🖼️➕🗣️
+🧩👀📱🗓️ ➡️ ⌨️🎨➕🗣️
 
 📏🏗️
+🧑‍🤝‍🧑👉🛤️✔️ ⏩ 🗣️📏🏗️☀️ 🧑‍🤝‍🧑🔀📏👌
 🔀👀💯 ➡️ 🚫📐
 🔀🤏 ➡️ 📐🤏
 🏗️🐘 ➡️ 📐🐘
@@ -109,8 +115,9 @@ description: "You MUST use this before any creative work - creating features, bu
 
 📐✍️
 🎯🤷 🥅 🙅🥅 ☠️🥅 🧱 🛤️ 🧑‍🤝‍🧑🔀 👷🔓
-📍 `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
-💾📄☝️ 🚫📄📄 `git add -- "<path>" && git commit -m "<message>" -- "<path>"`
+💻📂❓ ✅ ➡️ `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
+  💾📄☝️ 🚫📄📄 `git add -- "<path>" && git commit -m "<message>" -- "<path>"`
+💻📂❓ ❌ ➡️ 📍👌 ⏩ 🗣️📍
 🧑‍🤝‍🧑📍👑
 
 👷🔍📐🐘
@@ -132,7 +139,7 @@ description: "You MUST use this before any creative work - creating features, bu
 🚩🚩🚩
 💭🍽️🎁 ➡️ 🎤🥇
 💭⚙️👌 ➡️ 🗣️📣⚙️
-💭➕➕ ➡️ 🙏📏 🚧📝1️⃣📏
+💭🧑‍🤝‍🧑🙏➕➕ ➡️ 🔨🙏☝️ 📝🚧1️⃣📏
 💭❓✔️✍️📐 ➡️ 🛤️🥇
 💭⚙️🪜🗣️🥇 ➡️ ❓☝️
 💭👍💡 ➡️ 👍🙅🟰👍📐
