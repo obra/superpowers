@@ -8,7 +8,7 @@ description: Use when a superpowers session went wrong and your human partner wa
 👀
 🧑‍🤝‍🧑🤝🤖 📍💥 ⏩ 📖📜💽 ⏩ 📰🔎🧾
 🤖📰 🚫🤖🩺🦸
-👑 💡 ➡️ 📜📍🔢 🔀 🚫📍 ➡️ 🚫💡
+👑 💡 ➡️ 📍 `path:line` 🔀 🚫📍 ➡️ 🚫💡
 🔢 ➡️ 📜💻 🚫🧠
 
 🪜 📌📌📌
@@ -20,38 +20,44 @@ description: Use when a superpowers session went wrong and your human partner wa
 🎯🐛🎫❓📝
 
 2️⃣ 📍
-🆔💬 ➡️ 📂🛣️💯 📂🔎📚
-💬🕰️ ➡️ 🗣️🥇📣 ➕ 🕐 ➕ 🙅📋🤷
+🆔💬 ➡️ 📂🛣️💯 📖 `references/session-discovery.md`
+💬🕰️ ➡️ 🗣️🥇📣 ➕ 🕐 ➕ 🙅📋🤷 🔀 `none`
 🐣📜📋
-📂🏠🆔 🆕 ⏩ 🗣️🛣️🧑‍🤝‍🧑 ⏩ ✍️📂📋🗂️
+🆕 `~/.superpowers/diagnosing-superpowers/<session-id>/` ⏩ 🗣️🛣️🧑‍🤝‍🧑 ⏩ ✍️ `templates/case.md`
 
 3️⃣ 🚑
 🤖📖💥📍 ⏩ 🐣🐣🐣🐣🐣🐣🐣 🟰⏱️
-🐣 ⬅️ 🗂️🛣️ ➕ 📂🧾👥 ➕ 📂🔭☝️
-🧰⏱️ 🗺️🫡 🔁🔨 🤕 💎🧾 ⚔️🙏 💸⏱️
+🐣 ⬅️ 🗂️🛣️ ➕ `prompts/analyst-common.md` ➕ ☝️⬇️
+  🧰⏱️ `prompts/skill-timeline.md`
+  🗺️🫡 `prompts/plan-adherence.md`
+  🔁🔨 `prompts/repeated-work.md`
+  🤕 `prompts/stumbles.md`
+  💎🧾 `prompts/quality-evidence.md`
+  ⚔️🙏 `prompts/request-conflicts.md`
+  💸⏱️ `prompts/cost-and-time.md`
 📜🐘 ➡️ ✂️🔢
-💡🚫📍 ➡️ 🗑️
+💡🚫 `path:line` ➡️ 🗑️
 
 4️⃣ 📰
-📂📰🗂️ 🧩💯🔢 ⏩ 💾 ⏩ 👀🧑‍🤝‍🧑 ➕ 🛣️
+`templates/report.md` 🧩💯🔢 ⏩ 💾 ⏩ 👀🧑‍🤝‍🧑 ➕ 🛣️
 🔎🧾⚖️
 
 5️⃣ 🐙🎫
-📰7️⃣🤔🦸 🔀 🧑‍🤝‍🧑🙏 ➡️ 🔎🎫🔓🔒 📂🐙📚
-👯✔️ ➡️ 💬👯 🔀 📂🎫🗂️✍️
-🧽📂🙈📚 ⏩ 💾 ⏩ 👀🔤💯 ⏩ 👍 ⏩ 📮
-🐙🚫📎 ➡️ 📦🛣️🧑‍🤝‍🧑🌐
+📰 `§7` 🤔🦸 🔀 🧑‍🤝‍🧑🙏 ➡️ 🔎🎫🔓🔒 📖 `references/github-issues.md`
+👯✔️ ➡️ 💬👯 🔀 ✍️ `templates/issue.md`
+🧽 `references/redaction-policy.md` ⏩ 💾 ⏩ 👀🔤💯 ⏩ 👍 ⏩ 📮
+`gh` 🚫📎 ➡️ 📦🛣️🧑‍🤝‍🧑🌐
 
 6️⃣ 📦
 🧑‍🤝‍🧑🙏☝️ 🚫🤖🙋
 🎯🐛🎫 ➡️ 1️⃣🗣️📦🆗 ⏩ ⏳
-🎚️❓ 🦴 🔀 🧾 🔀 💯
-📂📦🗂️ ⏩ 🐣🧽 ⏩ 🐣🔎🧽 🔁 🧼
-🧾⚖️ ⏩ 👀📒🧽 ➕ 📋📄 ⏩ 👍 ⏩ 🗜️
+🎚️❓ `skeleton` 🚫🛠️📤 🔀 `evidence` 📍📤☝️ 🔀 `full` 💯
+`templates/bundle-README.md` ⏩ 🐣 `prompts/scrub.md` ⏩ 🐣 `prompts/scrub-audit.md` 🔁 `CLEAN`
+🧾⚖️ ⏩ 👀📒🧽 ➕ 📋📄 ⏩ 👍 ⏩ 🗜️ `zip -r` 🔀 `tar -czf`
 🗣️🧽🕳️⚠️ ➡️ 🧑‍🤝‍🧑📖📄📄📄 ⏩ 📤
 
 7️⃣ 👯💬
-🙏 ➡️ 💡🖊️ ⏩ 📋🕐📏 ⏩ 🐣🐣🐣 ⏩ 📰9️⃣
+🙏 ➡️ 💡🖊️ ⏩ 📋🕐📏 ⏩ 🐣🐣🐣 `prompts/similar-session.md` ⏩ 📰 `§9`
 
 ⚡📚
 7️⃣🐣 ♾️🏃
@@ -63,7 +69,7 @@ description: Use when a superpowers session went wrong and your human partner wa
 😤🧰💤 ➡️ 🧰⏱️
 
 🚨📏
-🧠🛡️ 1️⃣📏🟰🐘 ➡️ 📂🧠🛡️📚 ♾️
+🧠🛡️ 1️⃣📏🟰🐘 ➡️ 📖 `references/context-safety.md` ♾️
 👀☝️ 🚫✏️🚫🚚🚫🗑️ 📜
 🛣️💯🐣 🚫☀️💬
 🧑‍🤝‍🧑🗣️☝️ 🙅 🪝🔔🛠️

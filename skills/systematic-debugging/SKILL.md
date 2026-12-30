@@ -22,13 +22,26 @@ description: Use when encountering any bug, test failure, or unexpected behavior
 1️⃣ 🌱🔍 ⏩🚪 🔧
 1️⃣ 📖💥💬💯 ⚠️ 📚📚 🔢📄🆔
 2️⃣ 🔁💥 🪜💯❓ ♾️❓ 🚫🔁 ➡️ 🧺📊 🚫🎲
-3️⃣ 🔀🕐❓ 🌿🔀 💾 📦🆕 ⚙️🔀 🏠🔀
+3️⃣ 🔀🕐❓ `git diff` `git log` 📦🆕 ⚙️🔀 🏠🔀
 4️⃣ 🧩➡️🧩➡️🧩 ➡️ 🧾🥇
    🧩🚧 ➡️ 📒📥 ➕ 📒📤 ➕ ⚙️🔍 ➕ 📸
    🏃1️⃣ ⏩ 📍💥 ⏩ 🔬🧩
+   ```bash
+   echo "=== Secrets available in workflow: ==="
+   echo "IDENTITY: $([ -n "${IDENTITY:-}" ] && echo SET || echo UNSET)"
+
+   echo "=== Env vars in build script: ==="
+   printenv IDENTITY >/dev/null 2>&1 && echo "IDENTITY in environment" || echo "IDENTITY not in environment"
+
+   echo "=== Keychain state: ==="
+   security list-keychains
+   security find-identity -v
+
+   codesign --sign "$IDENTITY" --verbose=4 "$APP"
+   ```
    🖼️ 🔑✅ ➡️ 🏗️✅ ➡️ 🖊️❌ ➡️ 📍🖊️
 5️⃣ 🌊📊⏪
-   💥🕳️⬇️ ➡️ 📂🌱🔍
+   💥🕳️⬇️ ➡️ 📖 `root-cause-tracing.md`
    ☠️🔢📍❓ ⬆️❓ ⬆️❓ 🌱 ➡️ 🔧🌱 🚫🩹
 
 2️⃣ 🧩🔬
@@ -44,9 +57,9 @@ description: Use when encountering any bug, test failure, or unexpected behavior
 4️⃣ 🤷 ➡️ 🗣️🤷 🚫🎭 🙋 🔭
 
 4️⃣ 🔨 🌱🔧 🚫🩹
-1️⃣ 🧪🔴🥇 🤏🔁 ‼️ 🧰🔴🟢
+1️⃣ 🧪🔴🥇 🤏🔁 ‼️ `superpowers:test-driven-development`
 2️⃣ 🔧1️⃣ 🚫✨ 🚫♻️
-3️⃣ 🧪🟢❓ 🧪👥🟢❓ 🐛💀❓ 🧰✅🔍🏁
+3️⃣ 🧪🟢❓ 🧪👥🟢❓ 🐛💀❓ `superpowers:verification-before-completion`
 4️⃣ 🔧❌ ➡️ 🛑🔢
    🔢⬇️3️⃣ ➡️ 1️⃣🔁
    🔢3️⃣⬆️ ➡️ 🛑🏛️❓ 🚫🔧4️⃣🚫🗣️
@@ -100,6 +113,6 @@ description: Use when encountering any bug, test failure, or unexpected behavior
 ⚠️ 9️⃣5️⃣➗💯 🚫🌱 🟰 🔍🌗
 
 📂
-📂🌱🔍 ⏪🐛
-📂🏰🧅 🔍🔍🔍
-📂⏳❓ ⏱️➡️❓
+`root-cause-tracing.md` ⏪🐛
+`defense-in-depth.md` 🔍🔍🔍
+`condition-based-waiting.md` ⏱️➡️❓

@@ -6,77 +6,153 @@ description: Use when implementation is complete, all tests pass, and you need t
 🏁🌿
 
 👑 🧪 ➡️ 🔍🏠 ➡️ 📋🎁 ➡️ 🏃👉 ➡️ 🧹
-📣🏁 🧰🏁🌿
+📣🏁 `I'm using the finishing-a-development-branch skill to complete this work.`
 
 📄🚫💾 🟰 🚫🗑️
-📄🚫💾 ➡️ 📍☝️ 🚫🌿 🚫📜 🚫🛟
-🚫🗑️ 🚫🧹 🚫🫙 🚫⏪ 🚫🌳💣
+`git status --porcelain` 📄🚫💾 ➡️ 📍☝️ 🚫🌿 🚫📜 🚫🛟
+🚫 `rm` 🚫 `git clean` 🚫 `git stash` 🚫 `git checkout` 🚫 `git restore` 🚫 `git worktree remove --force`
 🗣️🧹🌳 🙅🟰 🗣️🗑️📄☝️
 ❓🤐 ➡️ 📄🔒🌳🔒 ⏩ 🏃➕ ⏩ 💬🔚📋📄❓
 
 1️⃣ 🧪
-🏃🧪💯
-🔴 ➡️ 📰🔢💥 🛑 🚫🎁
+🏃🧪💯 `npm test` 🔀 `cargo test` 🔀 `pytest` 🔀 `go test ./...`
+🔴 ➡️ 🛑 🚫🎁
+```
+Tests failing (<N> failures). Must fix before completing:
+
+[Show failures]
+```
 🟢 ➡️ 2️⃣
 
 2️⃣ 🔍🏠
-📂🌿 ↔️ 📂🌿🤝 ➕ 🛣️🌳 📝⏩🚪
-📂🌿🙅🟰📂🌿🤝 ➡️ 🌿📸📋📄📄
+📝⏩🚪
+```bash
+GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
+GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
+WORKTREE_PATH=$(git rev-parse --show-toplevel)
+```
+`GIT_DIR != GIT_COMMON` ➡️ 📋📄📍☝️
+```bash
+git status --porcelain -uall
+```
 📄✔️ ➡️ 🧹🛑 ⏩ 🧑‍🤝‍🧑🔀 6️⃣
-🦸📂🐣🏭 ➕ 🦸📂🧠💡 🔍 🙈🌿 ➡️ 📂✔️ ➡️ 🧹🛑🧑‍🤝‍🧑
-📂🟰 ➡️ 🎁3️⃣ 🚫🌳🧹
-📂🙅🟰 ➕ 🌿🏷️ ➡️ 🎁3️⃣ 🧹⬅️👤❓6️⃣
-📂🙅🟰 ➕ 🔝💔🌿 ➡️ 🎁2️⃣ 🚫🔀 🌳🔒
+
+🦸📂🙈🌿 ➡️ 🌳🔝🔍📂
+```bash
+find .superpowers/sdd .superpowers/brainstorm -mindepth 1 -maxdepth 1 -type d 2>/dev/null || true
+```
+📂✔️ ➡️ 🧹🛑 ⏩ 🧑‍🤝‍🧑🔀 6️⃣
+
+`GIT_DIR == GIT_COMMON` ➡️ 🎁3️⃣ 🚫🌳🧹
+`GIT_DIR != GIT_COMMON` ➕ 🌿🏷️ ➡️ 🎁3️⃣ 🧹⬅️👤❓6️⃣
+`GIT_DIR != GIT_COMMON` ➕ 🔝💔🌿 ➡️ 🎁2️⃣ 🚫🔀 🌳🔒
 
 3️⃣ 🌿🌱
-🗺️💬🌿⬆️ ➡️ 🌱 🔀 🤷 ➡️ ❓🌿🌱✔️
+🗺️💬🌿⬆️ ➡️ 🌱 🔀 🤷 ➡️ `This branch split from <your best guess> - is that correct?`
 🔀❌🌱 🟰 💸💸 ➡️ ❓🥇
 
 4️⃣ 🎁
 🌿🏷️ ➡️
-   1️⃣ 🔀🏠💻
-   2️⃣ 📤🐙🙏
-   3️⃣ 🌿🔒🔜
-   ❓👉
+```
+Implementation complete. What would you like to do?
+
+1. Merge back to <base-branch> locally
+2. Push and create a Pull Request
+3. Keep the branch as-is (I'll handle it later)
+
+Which option?
+```
 🔝💔🌿 ➡️
-   1️⃣ 📤🆕🌿🐙🙏
-   2️⃣ 🔒🔜
-   ❓👉
+```
+Implementation complete. You're on a detached HEAD (externally managed workspace).
+
+1. Push as new branch and create a Pull Request
+2. Keep as-is (I'll handle it later)
+
+Which option?
+```
 🎁💯🔤 🚫➕🗑️ ⏳🧑‍🤝‍🧑
 
 5️⃣ 🏃👉
+
 1️⃣ 🔀💻
-   📂🏠🔝 ⏩ 🌿🌱 ⏩ 📥 ⏩ 🔀🌿 ⏩ 🧪💯
-   🔴 ➡️ 🛑 🌳🔒🌿🔒 🔍
-   🟢 ➡️ 6️⃣ ⏩ 🗑️🌿🪶
+```bash
+MAIN_ROOT=$(git -C "$(git rev-parse --git-common-dir)/.." rev-parse --show-toplevel)
+cd "$MAIN_ROOT"
+
+git checkout <base-branch>
+git pull
+git merge <feature-branch>
+
+<test command>
+```
+🔴 ➡️ 🛑 🌳🔒🌿🔒 🔍
+🟢 ➡️ 6️⃣ ⏩ 🗑️🌿
+```bash
+git branch -d <feature-branch>
+```
+
 2️⃣ 📤🐙
-   📤🌿⬆️ 🔀 🔝💔 ➡️ 📤🔝➡️🆕🌿
-   🐙🙏 🗂️🏠🫡 ⏩ 🔗🧑‍🤝‍🧑
-   🟡🔜📋 ➡️ 🐙📝
-   🌳🔒
+🌿🏷️ ➡️ `git push -u origin <feature-branch>`
+🔝💔🌿 ➡️ `git push origin HEAD:refs/heads/<new-branch>`
+🐙🙏 ➡️ `<base-branch>` 🗂️🏠🫡 ⏩ 🔗🧑‍🤝‍🧑
+🟡🔜📋 ➡️ 🐙📝 `Deferred items`
+🌳🔒
+
 3️⃣ 🔒
-   📰 🌿🔒 🌳🔒🛣️
+📰 `Keeping branch <name>. Worktree preserved at <path>.`
+
 🗑️🏗️ ⬅️ 🧑‍🤝‍🧑🗣️🗑️☝️
-   ⚠️ 🌿 ➕ 💾💾💾 ➕ 🌳🛣️ ➡️ ♾️💀
-   ⏳ ⌨️🗑️🔤💯
-   ✔️ ➡️ 📂🏠🔝 ⏩ 6️⃣ ⏩ 🗑️🌿💪
+```
+This will permanently delete:
+- Branch <name>
+- All commits: <commit-list>
+- Worktree at <path>
+
+Type 'discard' to confirm.
+```
+⏳ ⌨️ `discard` 🔤💯 ➡️
+```bash
+MAIN_ROOT=$(git -C "$(git rev-parse --git-common-dir)/.." rev-parse --show-toplevel)
+cd "$MAIN_ROOT"
+```
+⏩ 6️⃣ ⏩ 🗑️🌿💪
+```bash
+git branch -D <feature-branch>
+```
 
 6️⃣ 🧹🌳
 1️⃣✅ 🗑️✔️✅ 2️⃣🚫 3️⃣🚫
-📂🏠🔝🧍 🚫🌳🧍 ➕ 📝2️⃣
-📂🟰 ➡️ 🏁
-🌳📂🦸 🔀 🌳📂📜🏷️ ➡️ 🤖🧹
-   🔍🔍2️⃣ 0️⃣📄 0️⃣📂 ➡️ 🗑️🌳 ⏩ ✂️🥀
-🌳🙅🗑️ 🔀 📄✔️ ➡️ 🛑🧹 🌳🔒📄🔒🌿🔒 ⏩ ❓
-   🔀✔️🧪✔️ 📄📍🛣️🚫💾🚫📜 📋📄📄
-   🅰️ 💾🌿 ⏩ 🗑️🌳
-   🅱️ 🚚🏠 ⏩ 🗑️🌳
-   🌶️ 🗑️📄♾️💀
-   🧊 🌳🔒
-   ❓👉
-🤐 ➡️ 🧊
-🚫🤖👉🌶️ 🚫🗣️🗑️🛟
-🦸📂 🟰 🧫 ➡️ 🚚🏠 🔀 🗑️ 🔀 🔒 🚫💾💪
+📂🏠🔝🧍 🚫🌳🧍 ➕ 2️⃣📝 `GIT_DIR` `GIT_COMMON` `WORKTREE_PATH`
+`GIT_DIR == GIT_COMMON` ➡️ 🏁
+`WORKTREE_PATH` ⬅️ `.worktrees/` 🔀 `worktrees/` 🔀 📂📜🏷️ ➡️ 🤖🧹
+🔍🔍 0️⃣📄 0️⃣📂 ‼️
+`git -C "$WORKTREE_PATH" status --porcelain -uall`
+`find "$WORKTREE_PATH/.superpowers/sdd" "$WORKTREE_PATH/.superpowers/brainstorm" -mindepth 1 -maxdepth 1 -type d 2>/dev/null || true`
+⚠️ `git worktree remove` ➡️ 🗑️ `.superpowers/` 🤐
+🔍✅🔍✅ ➡️
+```bash
+git worktree remove "$WORKTREE_PATH"
+git worktree prune
+```
+`contains modified or untracked files` 🔀 2️⃣📄✔️ ➡️ 🛑🧹 🌳🔒📄🔒🌿🔒 ⏩ ❓
+```
+Merged and tested. I stopped before removing the worktree, because these
+files in <path> were never committed and exist nowhere else (not in git
+history):
+
+<file list>
+
+a. Commit them to <branch>, then I remove the worktree
+b. Move them into <main repo root>, then I remove the worktree
+c. Delete them permanently
+d. Leave the worktree as it is
+
+Which?
+```
+🤐 ➡️ `d` 🌳🔒
+🚫🤖👉 `c` 🚫🗣️🗑️🛟
+`.superpowers/` 🟰 🧫 ➡️ 🚚 `<main repo root>` 🔀 🗑️ 🔀 🔒 🚫💾 🚫 `git add -f`
 🌳👤 ➡️ 🔒 🔀 🚪🛠️✔️ ➡️ 🏃
 
 ⚡
@@ -89,10 +165,10 @@ description: Use when implementation is complete, all tests pass, and you need t
 💬🧪🕰️🟢 ➡️ 🏃🧪☀️
 💬🔀💖🤔 ➡️ 🎁⏳
 💬🏁🗑️❓ ➡️ 🎁💯
-💬👌🗑️ ➡️ ⌨️🗑️🔤☝️
+💬👌🗑️ ➡️ ⌨️ `discard` ☝️
 💬🐙📤🌳🥀 ➡️ 🌳🔒🐙🔁
-💬🌳👥🥀 ➡️ 🌳🦸☝️
-💬🙅➡️💪 ➡️ 💀📄 ❓🧑‍🤝‍🧑
+💬🌳👥🥀 ➡️ `.worktrees/` `worktrees/` 📂📜🏷️ ☝️
+💬🙅➡️ `--force` ➡️ 💀📄 ❓🧑‍🤝‍🧑
 💬📄🗑️🥇 ➡️ 💪🟰🗑️ ❓
 💬🧹👌📄 ➡️ 🙈📄 ❓
 💬❓🤐➡️🤖 ➡️ 🤐🙅🟰👍 🔒

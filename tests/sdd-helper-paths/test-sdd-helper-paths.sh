@@ -9,7 +9,7 @@
 # directory (the plugin cache) to make the path work, which puts the
 # helpers outside the working tree it is executing in (#2429). Every such
 # reference must carry the phrase "by its absolute path" within a few
-# lines after it.
+# lines after it, or its emoji form in the SKILL.md bodies.
 #
 # Usage: tests/sdd-helper-paths/test-sdd-helper-paths.sh
 set -euo pipefail
@@ -22,6 +22,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 # /...) don't match.
 invocation='`(bash )?(\.\./[a-z-]+/)?scripts/(sdd-workspace|task-brief|review-package|task-start|task-done)'
 phrase='by its absolute path'
+emoji_phrase='🛣️💯 📍🌳🔨'
 
 failed=0
 checked=0
@@ -32,8 +33,8 @@ while IFS=: read -r file line _; do
   # split the phrase), starting from the invocation itself.
   window=$(sed -n "${line},$((line + 2))p" "$file" | tr -s '[:space:]' ' ')
   after=$(printf '%s\n' "$window" | grep -oE "$invocation.*" | head -n 1)
-  if [[ "${after:0:240}" != *"$phrase"* ]]; then
-    echo "FAIL: ${file#"$REPO_ROOT"/}:$line runs a helper by a relative scripts/ path without \"$phrase\"" >&2
+  if [[ "${after:0:240}" != *"$phrase"* && "${after:0:240}" != *"$emoji_phrase"* ]]; then
+    echo "FAIL: ${file#"$REPO_ROOT"/}:$line runs a helper by a relative scripts/ path without \"$phrase\" or $emoji_phrase" >&2
     failed=1
   fi
 done < <(grep -rnE --include='*.md' "$invocation" "$REPO_ROOT/skills")

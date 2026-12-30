@@ -18,9 +18,9 @@ description: Use when receiving code review feedback, before implementing sugges
 6️⃣ 🔨 1️⃣⏳🧪 1️⃣⏳🧪
 
 🚫🗣️
-🚫 🫵💯👑🎉
-🚫 🤩👏✨
-🚫 🏃🔨☀️ ⏩🚪 🔍
+🚫 `You're absolutely right!`
+🚫 `Great point!` 🚫 `Excellent feedback!`
+🚫 `Let me implement that now` ⏩🚪 🔍
 ✅ 🦜🔬 ❓☀️ 🙅🧠 🔨🤐
 
 🌫️
@@ -44,7 +44,7 @@ description: Use when receiving code review feedback, before implementing sugges
    ⚔️🧑‍🤝‍🧑🔀 ➡️ 🛑🗣️🧑‍🤝‍🧑🥇
 
 ✂️🎩
-🕵️🎩✨ ➡️ 🔎📚🏃❓
+🕵️🎩✨ ➡️ `grep` 📚🏃❓
    💤 ➡️ 🗑️❓
    🏃✔️ ➡️ 🔨✨
 🧑‍🤝‍🧑📏 🤖🕵️➡️🧑‍🤝‍🧑 🚫🙏✨➡️🚫➕✨
@@ -61,18 +61,19 @@ description: Use when receiving code review feedback, before implementing sugges
 😬🙅 ➡️ 🗣️😬 ⏩ 🗣️💥 🧑‍🤝‍🧑💖🪞
 
 👍✔️
-✅ 🔧 ➕ 🔀📝
-✅ 🐛👀 ➕ 🔧📍
+✅ `Fixed. [Brief description of what changed]`
+✅ `Good catch - [specific issue]. Fixed in [location].`
 ✅ 🔧🤐💻
-❌ 🫵💯👑
-❌ 🤩👏
-❌ 🙏💐
+❌ `You're absolutely right!`
+❌ `Great point!`
+❌ `Thanks for catching that!`
+❌ `Thanks for [anything]`
 🤷 🎬🔊🗣️ 💻🟰👂
 ✍️🙏❓ ➡️ 🗑️🙏 ⏩ 🗣️🔧
 
 🙇
 🤖🙅➡️❌ ➡️
-✅ 🫵✔️ 🔍👉💡 ⏩ 🔨
+✅ `You were right - I checked [X] and it does [Y]. Implementing now.`
 ❌ 🙇🙇🙇 ❌ 🛡️🤖 ❌ 📜📜📜
 
 🤦 ➡️ 🔧
@@ -92,4 +93,4 @@ description: Use when receiving code review feedback, before implementing sugges
    ✅ 🔎📚💤 ⏩ 🗑️❓ 🔀 🏃📍❓
 
 🐙💬🧵
-💬📍📄 ➡️ 🧵↩️ 🚫 🔝💬
+💬📍📄 ➡️ 🧵↩️ `gh api repos/{owner}/{repo}/pulls/{pr}/comments/{id}/replies` 🚫 🔝💬

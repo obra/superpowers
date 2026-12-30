@@ -1,8 +1,10 @@
 #!/usr/bin/env node
-// Fails when the body of any skill's SKILL.md contains anything but emoji
-// and whitespace. YAML frontmatter is exempt: harnesses parse it for skill
-// discovery. Files next to SKILL.md (references, prompts, scripts) are not
-// checked.
+// Fails when the prose in any skill's SKILL.md body contains anything but
+// emoji and whitespace. Two things are exempt:
+//   - YAML frontmatter, which harnesses parse for skill discovery.
+//   - Code spans and fenced blocks. Commands, paths, skill names, templates
+//     and other strings an agent must reproduce exactly are spelled out there.
+// Files next to SKILL.md (references, prompts, scripts) are not checked.
 //
 // "Emoji" means a sequence Unicode recommends for general interchange
 // (RGI_Emoji), so bare digits, text-style arrows and symbols missing their
@@ -17,6 +19,9 @@ const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const skillsDir = join(repoRoot, "skills");
 const allowed = /\p{RGI_Emoji}|\s/gv;
 const frontmatter = /^---\n[\s\S]*?\n---\n/;
+const fence = /^[ \t]*(`{3,})[^\n]*\n[\s\S]*?^[ \t]*\1[ \t]*$/gm;
+const codeSpan = /(?<!`)(`+)(?!`)[^\n]*?[^`\n]\1(?!`)/g;
+const blankOut = (code) => code.replace(/[^\n]/g, " ");
 
 let failed = false;
 const fail = (message) => {
@@ -37,8 +42,8 @@ for (const file of skillFiles) {
     fail(`${name} has no YAML frontmatter`);
     continue;
   }
-  const body = text.slice(header.length);
-  if (body.trim() === "") fail(`${name} has an empty body`);
+  const body = text.slice(header.length).replace(fence, blankOut).replace(codeSpan, blankOut);
+  if (body.trim() === "") fail(`${name} has no emoji in its body`);
 
   const firstBodyLine = header.split("\n").length;
   const badLines = body
@@ -48,9 +53,9 @@ for (const file of skillFiles) {
   if (badLines.length > 0) {
     const { number, rest } = badLines[0];
     const codePoints = [...rest].slice(0, 5).map((c) => `U+${c.codePointAt(0).toString(16).toUpperCase()}`);
-    fail(`${name}: ${badLines.length} lines with non-emoji text, first at line ${number}: ${codePoints.join(" ")}`);
+    fail(`${name}: ${badLines.length} lines with non-emoji prose, first at line ${number}: ${codePoints.join(" ")}`);
   }
 }
 
 if (failed) process.exit(1);
-console.log(`PASS: ${skillFiles.length} SKILL.md bodies are entirely emoji`);
+console.log(`PASS: ${skillFiles.length} SKILL.md bodies have emoji-only prose`);
