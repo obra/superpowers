@@ -58,7 +58,7 @@ description: Use when executing implementation plans with independent tasks in t
 🗜️ ➡️ 📒 ➕ `git log` 👑 🧠🥀
 `git clean -fdx` ➡️ 📂💀 ➡️ 📋⬅️ `git log` ⚖️💀 🟡💀
 📖🗺️1️⃣ ➕ 📝 `Global Constraints` ⏩ 📖📐 ⏩ 📌📋📋📋
-🚫📐 ➡️ 📒📝🚫📐 ➕ ⚖️⏳🙅♾️
+🚫📐 ➡️ 📒📝🚫📐 ➕ ⚖️🌫️🔁👌
 📖 `references/preflight.md` ⏩ 🔍⚔️ ⏩ 📒
 
 🤖🎚️
@@ -67,7 +67,7 @@ description: Use when executing implementation plans with independent tasks in t
 🔨🧩📄📄📄🐛 ➡️ 🤖🥈
 🏛️🎨🕵️🌿💯 ➡️ 🤖🥇
 🕵️ ➡️ 📏🧶⚠️ ⚖️🤖 🕵️🔁🤏 ➡️ 🤖🥉🥈
-🔧🔁4️⃣5️⃣ ➡️ 🤖⬆️➕
+🔧🔁4️⃣5️⃣ ➡️ 🤖⬆️1️⃣➕ 👷😵
 🏷️🤖♾️ 🚫🏷️ ➡️ 🤖💸
 🔁🔢 👑 🪙💲 🤷 🤖🥉 ➡️ 🔁✖️2️⃣↔️3️⃣ ➡️ 💸⬆️
 🕵️ ➕ 👷📜🔤 ➡️ 🤖🥈🪵
@@ -88,7 +88,7 @@ description: Use when executing implementation plans with independent tasks in t
 📨 3️⃣ 📋🕰️ ➡️ 🔌 ➕ 🗳️ 🙅📂🗂️
 📨 4️⃣ 🌫️⚖️
 📨 5️⃣ 📰🛣️📜
-🔢🔤💯 ➡️ 🗂️☝️ 🐣🚫📖🗺️💯
+🔢🔤💯 ➕ 🖊️ ➕ 🧪 ➡️ 🗂️☝️ 🐣🚫📖🗺️💯
 🗂️ `…/task-N-brief.md` ➡️ 📰 `…/task-N-report.md`
 📰📄 ⬅️ 👷💯 🔀 🔙 🚦💾🧪📏😟
 📨 1️⃣📋 🚫📜🕰️
@@ -106,11 +106,11 @@ description: Use when executing implementation plans with independent tasks in t
 3️⃣ 🕵️
 🕵️📋 ♾️ 🚫🙈 📐✔️➕💎✔️‼️ 🪞🙅🟰🕵️
 📦📄 ➡️ 🕵️ 🚫🧠🤖 `BASE` ✔️ 🚫 `HEAD~1` 🚫📦➡️🚫🕵️
-🚫 `bash` ➡️ `BASE` ↔️ `HEAD` `git log` ➕ `git diff --stat` ➕ `git diff -U10` ➡️ 📄☝️
+🚫 `bash` ➡️ `BASE` ↔️ `HEAD` `git log` ➕ `git diff --stat` ➕ `git diff -U10` ➡️ 📄🏷️🦄☝️
 🕵️ ⬅️ 🗂️ ➕ 📰 ➕ 📦 ➕ 🧱🌍
 🧱🌍 🔤💯 ⬅️ 🗺️📐 🔢📏🔗
 📨🕵️ 🚫🌌🙏 🔀 🎯📋🤷✔️ ➡️ 👌
-🚫🔁🧪👷✔️
+🚫🔁🧪👷✔️ ⬅️ 💻🟰💻 📰🧾
 🚫🤫🕵️ 🚫🏷️🟡🥇 💡❌🤔 ➡️ 🕵️📣 ⏩ 🤖⚖️
 🛑 `do not flag` 🛑 `don't treat X as a defect` 🛑 `at most Minor` 🛑 `the plan chose`
 `⚠️ Cannot verify from diff` ➡️ 📖 `references/cannot-verify.md` ⏩🚪 🏁
@@ -133,9 +133,11 @@ description: Use when executing implementation plans with independent tasks in t
 💬📐🤏👌 ➡️ 📐🕳️ 🟰 🚫🏁 ➡️ 🔧 🔀 🧢⚖️
 💬🤖🔧 ➡️ 🧠🗑️🙈🕵️ ▶️👷
 💬🔁☝️➕ ➡️ 🔁⬆️🧢 🟰 🏛️💥 ➡️ ⚖️
-💬🕵️🆕💡♾️ ➡️ 🕵️🔁🎯🔧☝️ 🆕➡️📒
+💬🕵️🆕💡♾️ ➡️ 🕵️🔁🎯🔧☝️
+  🆕💡📍💻🚫🖐️ ➡️ 📒 🚫🔁
+  🆕💡📍🔧 ➡️ 🔁🔧 📖 `references/fix-loop.md`
 💬💡❌🗑️ ➡️ 🧢⚖️📒 🚫🤫🗑️
 💬🔧🤏🙈🕵️ ➡️ 🔁🟰🕵️‼️
 💬🕵️🐌 ➡️ 🔁🚫🕵️ 🟰 🌀🗑️ 🕵️ 🟰 🛑🧭
 💬📒🐘 ➡️ 📒🗜️🛟
-💬👷➡️🐣🕵️🎁 ➡️ 🕵️👯🗑️💸 ➡️ 🚩💥
+💬👷➡️🐣🕵️🎁 ➡️ 🕵️👯🗑️💸 🟰 💥 ➡️ 🚩📣

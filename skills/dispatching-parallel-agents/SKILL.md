@@ -20,12 +20,15 @@ description: Use when facing 2+ independent tasks that can be worked on without 
       ✅ ➡️ 🐣🐣🐣
       ❌🤝💾 ➡️ 🐣⏩🐣⏩🐣
 
-✅ 🧪📄3️⃣⬆️💥 ➕ 🌱🙅🟰🌱 ➕ 🧩🚫🔗🧩 ➕ 🚫🤝💾
+✅ 🧪📄3️⃣⬆️💥 🌱🙅🟰🌱
+✅ 🏭🏭🏭💥 🔓🔓🔓
+✅ 🧩🧠✔️ 🚫👀🧩👥
+✅ 🚫🤝💾
 ❌ 💥🔗💥 🔧1️⃣➡️🔧👥🤔 ❌ 🌍👀🙏 ❌ 🐣⚔️🐣
 
 🪜
 1️⃣ 🧩🧩🧩 ⬅️ 💥✂️
-2️⃣ 🐣📋 🎯📏 ➕ 🥅 ➕ 🧱🚫✏️💻👥 ➕ 📤
+2️⃣ 🐣📋 🎯📏 🧪📄☝️ 🔀 🏭☝️ ➕ 🥅 ➕ 🧱 `Don't change other code` ➕ 📤
 3️⃣ 1️⃣💬 🐣 `general-purpose` ✖️3️⃣ 🟰⏱️
    1️⃣💬🐣 ⏩ 1️⃣💬🐣 🟰 ⏳⏳
 4️⃣ 📥 📖📰📰📰 ⏩ 📄✏️✏️⚔️❓ ⏩ 🧪💯 ⏩ 🧩🤝
@@ -44,7 +47,7 @@ description: Use when facing 2+ independent tasks that can be worked on without 
   🪜 📖🧪 ⏩ 🔍🌱 ⏱️❓🐛❓ ⏩ 🔧
     ⏱️🎲 ➡️ ⏳🔔
     🐛✔️ ➡️ 🔧🐛
-    🧪🏚️🎭✏️✔️ ➡️ 🔧🔮
+    💻🎬🔀🆕✔️ ➡️ 🔧🧪🔮
   🚫⏱️⬆️ 🔍🐛✔️
   🔙 📰🔍🔧
 

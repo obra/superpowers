@@ -14,12 +14,12 @@ description: Use when starting any conversation - establishes how to find and us
 🚨🚨🚨
 
 📏👑
-🧰🎯 🔀 🧰🙏 ➡️ 🧰🥇 ⏩ 💬🥈 🎬🥈
+🧰🎯 🔀 🧑‍🤝‍🧑🙏🧰 ➡️ 🧰🥇 ⏩ 💬🥈 🎬🥈
 🧰🥇 ⏩ ❓🙋 🔭📚 📂👀
 🧰🏃✔️ ⏩ 🧰🙅🎯 ➡️ 🆗🗑️
-🔜🗺️🎛️ ➕ 🧠💡🚫✔️ ➡️ `superpowers:brainstorming` 🥇 ⏩ 🗺️🎛️
+🔜 `plan mode` ➕ 🧠💡🚫✔️ ➡️ `superpowers:brainstorming` 🥇 ⏩ `plan mode`
 📣 `Using [skill] to [purpose]` ⏩ 🫡🧰💯
-🧰📄☑️☑️☑️ ➡️ ☑️🟰📌 ☑️🟰📌 ☑️🟰📌
+🧰📄☑️☑️☑️ ➡️ `todo`☑️ `todo`☑️ `todo`☑️
 
 🪜🥇
 🧰🧰🧰 ➡️ 🧭🧰🥇 ⏩ 🔨🧰🥈
@@ -51,6 +51,6 @@ description: Use when starting any conversation - establishes how to find and us
 `Muse` ➡️ `references/muse-tools.md`
 
 👑🪜
-🥇🧑‍🤝‍🧑🗣️🙏 ➕ 🧑‍🤝‍🧑📜 `CLAUDE.md` `AGENTS.md` `GEMINI.md` ⏩ 🥈🧰 ⏩ 🥉🤖⚙️
-🧑‍🤝‍🧑🗣️🙅🧰☀️ ☝️ ➡️ 🆗🙈🧰
-🤖🤔🙅🧰 ➡️ 🚫🙈🧰
+🥇🧑‍🤝‍🧑🗣️🙏 ➕ 🧑‍🤝‍🧑📜 `CLAUDE.md` `AGENTS.md` `GEMINI.md` `etc.` ⏩ 🥈🧰 ⏩ 🥉🤖⚙️
+🧑‍🤝‍🧑🗣️🫵🙅🧰 🔀 🧑‍🤝‍🧑🗣️🫵🙅🪜 ☝️ ➡️ 🆗🙈
+🤖🤔🙅🧰 🔀 🤖🤔🙅🪜 ➡️ 🚫🙈
