@@ -150,12 +150,22 @@
     const target = e.target.closest('[data-choice]');
     if (!target) return;
 
-    sendEvent({
+    const container = target.closest('.options') || target.closest('.cards');
+    const multi = !!(container && container.dataset && container.dataset.multiselect !== undefined);
+    const event = {
       type: 'click',
       text: target.textContent.trim(),
       choice: target.dataset.choice,
       id: target.id || null
-    });
+    };
+    if (multi) {
+      event.selected = target.classList.contains('selected');
+      event.selectedChoices = Array.from(container.querySelectorAll('[data-choice]'))
+        .filter((el) => el.classList.contains('selected'))
+        .map((el) => el.dataset.choice);
+    }
+
+    sendEvent(event);
   });
 
   // Activate non-native [data-choice] controls via Enter / Space

@@ -334,6 +334,34 @@ test('data-multiselect toggles aria-pressed independently', () => {
   assert.strictEqual(c.divB.getAttribute('aria-pressed'), 'true');
 });
 
+test('data-multiselect click events record selected state and selectedChoices after toggle (#2818)', () => {
+  const c = makeChoiceEnv({ multiselect: true });
+  c.boot();
+  c.divA.click();
+  c.divB.click();
+  c.divA.click(); // deselect A, leaving only B selected
+
+  assert.strictEqual(c.sentEvents.length, 3);
+  assert.deepStrictEqual(
+    c.sentEvents.map(({ choice, selected, selectedChoices }) => ({ choice, selected, selectedChoices })),
+    [
+      { choice: 'a', selected: true, selectedChoices: ['a'] },
+      { choice: 'b', selected: true, selectedChoices: ['a', 'b'] },
+      { choice: 'a', selected: false, selectedChoices: ['b'] },
+    ]
+  );
+  assert.deepStrictEqual(c.sentEvents.at(-1).selectedChoices, ['b']);
+});
+
+test('single-select click events omit selectedChoices for backwards compatibility', () => {
+  const c = makeChoiceEnv({ multiselect: false });
+  c.boot();
+  c.divA.click();
+  assert.strictEqual(c.sentEvents.length, 1);
+  assert.strictEqual('selected' in c.sentEvents[0], false);
+  assert.strictEqual('selectedChoices' in c.sentEvents[0], false);
+});
+
 test('picking another single-select choice deselects a [data-choice] button that is not an .option or .card', () => {
   const c = makeChoiceEnv();
   c.boot();
