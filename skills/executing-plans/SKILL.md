@@ -78,7 +78,7 @@ description: Use when executing an implementation plan in the current session as
 2️⃣ 🪜
 🔴⏩🟢 🔢🫡
 🧪🥇✍️ 🧪🥇🏃 👀🔴
-🧪🆕 ➡️ 🟢 ⏩🚪 💻✍️ ➡️ 🧪💥 📝💡
+🧪🥇🏃 🟢 ➕ 🚫💻🕰️ ➡️ 🧪🤨 📝💡
 💻 ⏩ 📖📤 ⏩ ⚖️ `Expected:`
   ✅ ➡️ ⏩🪜
   ❌💻 ➡️ `superpowers:systematic-debugging` 🌱🔧 🚫🩹
@@ -90,7 +90,7 @@ description: Use when executing an implementation plan in the current session as
 🧪🏷️🗂️ ✔️🏃📖
 🧪🔚🟢 📒⬅️💻🚪📏📄
 `Expected:` ↔️ 📤✔️
-🔀🗂️ ➡️ 📒 `Ruling:`
+🔨🙅🟰🗂️ 💯 ➡️ 1️⃣🔀1️⃣📒 `Ruling:`
 ‼️ `superpowers:verification-before-completion`
 🕳️ ➡️ 🚫🏁
 
