@@ -194,7 +194,9 @@ Confirm:
 
 **Test fails?** Fix code, not test.
 
-**Other tests fail?** Fix now.
+**Other tests fail?** Fix now. Fix your code, not those tests, unless
+the requested behavior intentionally supersedes what that test asserts
+(confirm with your human partner if unsure).
 
 **"Other tests" means the project's suite, not just your file.** A
 green run of the test you wrote is not a green suite. Before you call
