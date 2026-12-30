@@ -181,6 +181,7 @@ You MUST complete each phase before proceeding to the next.
 
 2. **Implement Single Fix**
    - Address the root cause identified
+   - Fix it in the function that owns the behavior, not in a new path around it
    - ONE change at a time
    - No "while I'm here" improvements
    - No bundled refactoring

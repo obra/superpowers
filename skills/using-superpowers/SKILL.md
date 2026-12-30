@@ -60,6 +60,12 @@ If your harness appears here, read its reference file for special instructions:
 - Hermes Agent: `references/hermes-tools.md`
 - Muse: `references/muse-tools.md`
 
+## When Nobody Can Answer
+
+In an unattended or headless run (CI job, batch run, eval, or a prompt that explicitly says nobody will reply), skip skills and gates that wait on your human partner's answers (`brainstorming` dialogue, design-approval pauses, `finishing-a-development-branch` menus). Work directly in the checkout you were given without writing design or plan documents unless the request asks for one.
+
+Keep the engineering discipline skills active: `superpowers:systematic-debugging` for bugs, `superpowers:test-driven-development` for changes, `superpowers:verification-before-completion` before reporting done, and `superpowers:subagent-driven-development` or `superpowers:executing-plans` when the request supplies a plan or asks for subagents. State any judgment call you made in your final report. When your human partner is present, follow the normal skills.
+
 ## User Instructions
 
 User instructions (CLAUDE.md, AGENTS.md, GEMINI.md, etc, direct requests) take precedence over skills, which in turn override default behavior. Only skip skill workflows or instructions when your human partner has explicitly told you to.
