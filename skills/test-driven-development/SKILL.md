@@ -95,7 +95,7 @@ npm test path/to/test.test.ts
 🐛 📧🕳️👌
 🔴 🧪 📧🕳️ ➡️ 💬 `Email required`
 🔍🔴 `npm test` ➡️ `FAIL: expected 'Email required', got undefined`
-🟢 💻 📧🕳️❓ ➡️ 💥 `Email required`
+🟢 💻 📧🕳️❓ ➡️ `return { error: 'Email required' }`
 🔍🟢 `npm test` ➡️ `PASS`
 ♻️ 📧📛📱❓ ➡️ 🧰✂️
 
@@ -114,7 +114,7 @@ npm test path/to/test.test.ts
 🤷🧪 ➡️ ✍️🔌💖 🔍🥇 🙋🧑‍🤝‍🧑
 🧪🧶 ➡️ 🎨🧶 ➡️ 🤏🔌
 🤡💯 ➡️ 💻🔗🔗 ➡️ 💉📦
-🏗️🧪🐘 ➡️ 🧰✂️ ➡️ 🤏🎨
+🏗️🧪🐘 ➡️ 🧰✂️ ⏩ 🐘❓ ✅ ➡️ 🤏🎨
 
 🐛 ➡️ 🧪🔴 ⏩ 🟢 🚫🧪🟰🚫🔧
 

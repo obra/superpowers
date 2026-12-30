@@ -35,9 +35,9 @@ git rev-parse --show-superproject-working-tree 2>/dev/null
 1️⃣ 🏗️🏝️
 
 1️⃣🅰️ 🏠🛠️🥇
-`EnterWorktree` 🔀 `create_worktree` 🔀 `/worktree` 🔀 `--worktree` ❓ ➡️ ✅🏃
-  🛠️📥🆔❓ ✅ ➡️ `<START_HEAD>` ➡️🛠️
-  🛠️📥🆔❓ ❌ ➡️ 🏃🛠️ ⏩ 🔍🆔⬇️
+`EnterWorktree` 🔀 `create_worktree` 🔀 `/worktree` 🔀 `--worktree` 🔀 ✨👯 ❓ ➡️ ✅🏃
+  🛠️📥🆔❓ ✅ ➡️ 🏃🛠️⬅️`<START_HEAD>` 🔀 ❌ ➡️ 🏃🛠️
+  ✅🔀❌ ➡️ ‼️🔍🆔⬇️ ⏩🚪 2️⃣
 🏠🛠️ ➡️ 📍🌿🧹✔️ 🔀 `git worktree add` ➡️ 👻💥
 🌳🆕🧍 🔍🆔 2️⃣ 3️⃣ 🔨💯 ➡️ 📍🌳🆕 🚫📍🏚️
   `EnterWorktree` ➡️ 🤖🚚🌳

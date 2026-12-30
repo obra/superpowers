@@ -10,12 +10,13 @@ description: Use when implementation is complete, all tests pass, and you need t
 
 📄🚫💾 🟰 🚫🗑️
 `git status --porcelain` 📄🚫💾 ➡️ 📍☝️ 🚫🌿 🚫📜 🚫🛟
-🚫 `rm` 🚫 `git clean` 🚫 `git stash` 🚫 `git checkout` 🚫 `git restore` 🚫 `git worktree remove --force`
-🗣️🧹🌳 🙅🟰 🗣️🗑️📄☝️
+🚫🗑️📄🚫💾 ⬅️ `rm` 🔀 `git clean` 🔀 `git stash` 🔀 `git checkout` 🔀 `git restore` 🔀 `git worktree remove --force`
+  ✅ `git checkout <base-branch>` 🔀🌿
+`Clean up` 🔀 `remove the worktree` 🔀 `delete the branch` 🙅🟰 🗣️🗑️📄☝️
 ❓🤐 ➡️ 📄🔒🌳🔒 ⏩ 🏃➕ ⏩ 💬🔚📋📄❓
 
 1️⃣ 🧪
-🏃🧪💯 `npm test` 🔀 `cargo test` 🔀 `pytest` 🔀 `go test ./...`
+🏃🧪💯 `npm test` 🔀 `cargo test` 🔀 `pytest` 🔀 `go test ./...` 📍🌳🔀🔜☝️
 🔴 ➡️ 🛑 🚫🎁
 ```
 Tests failing (<N> failures). Must fix before completing:
@@ -25,7 +26,7 @@ Tests failing (<N> failures). Must fix before completing:
 🟢 ➡️ 2️⃣
 
 2️⃣ 🔍🏠
-📝⏩🚪
+📝☀️ 📍🌳 ⏩ 🚶🏠🔜
 ```bash
 GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
 GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
@@ -86,7 +87,7 @@ git merge <feature-branch>
 
 <test command>
 ```
-🔴 ➡️ 🛑 🌳🔒🌿🔒 🔍
+🔴 ➡️ 🛑 🌳🔒🌿🔒 🔍 🚫📤✔️ 🛟
 🟢 ➡️ 6️⃣ ⏩ 🗑️🌿
 ```bash
 git branch -d <feature-branch>
@@ -96,8 +97,8 @@ git branch -d <feature-branch>
 🌿🏷️ ➡️ `git push -u origin <feature-branch>`
 🔝💔🌿 ➡️ `git push origin HEAD:refs/heads/<new-branch>`
 🐙🙏 ➡️ `<base-branch>` ⌨️🐙 🔀 📤➡️🔗 ➕ 🗂️🏠🫡 ⏩ 🔗🧑‍🤝‍🧑
-🗺️🏃💬🔚 🟡🔜📏 ➕ 🅿️💡📏 ➡️ 📋➡️🐙📝 `Deferred items`
-🌳🔒
+🗺️🏃💬🔚 🟡🔜 ➕ 🅿️💡 ➡️ 📋➡️🐙📝 `Deferred items`
+🌳🔒 ♾️ ➡️ 🐙🔀✅
 
 3️⃣ 🔒
 📰 `Keeping branch <name>. Worktree preserved at <path>.`
@@ -152,7 +153,8 @@ Which?
 ```
 🧑‍🤝‍🧑👉☝️ ➡️ 🏃👉☝️ ⏩ 🔍🔍 0️⃣📄 0️⃣📂 ➡️ 🗑️🌳
 🤐 ➡️ `d` 🌳🔒
-🚫🤖👉 `c` ➕ 📄🗑️ 🙅🟰 🛟 🚫🤥
+🚫🤖👉 `c`
+📄🗑️✔️ ➡️ 💀♾️ 🚫🗣️🛟
 `.superpowers/` 🟰 🧫 ➡️ 🧑‍🤝‍🧑👉 🚚 `<main repo root>` 🔀 🗑️ 🔀 🔒 🚫💾 🚫 `git add -f`
 🌳👤 ➡️ 🔒 🔀 🚪🛠️✔️ ➡️ 🏃
 

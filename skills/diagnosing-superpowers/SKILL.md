@@ -12,20 +12,20 @@ description: Use when a superpowers session went wrong and your human partner wa
 🔢 ➡️ 📜💻 🚫🧠
 
 🪜 📌📌📌
-5️⃣6️⃣7️⃣ ➡️ ❓✔️☝️
+5️⃣6️⃣7️⃣ ➡️ 🏃 ⬅️ 🪜☝️❓✔️
 
 1️⃣ 🎤💥
-1️⃣❓⏳1️⃣❓ 🔁 ✍️ 🆔💬 ➕ 🔢↔️🔢 ➕ 🔮 ➕ 💥 ➕ 📏⏱️🪙🔁
+1️⃣❓⏳1️⃣❓ 🔁 ✍️ 🆔💬 ➕ 🔢↔️🔢 🤷👌 ➕ 🔮 ➕ 💥 ➕ 📏⏱️🪙🔁🎬
 `It took too long` 🟰 😤 🙅🟰 ✍️💥 ➡️ ❓🔁
 🎯🐛🎫❓📝
 
 2️⃣ 📍
 🆔💬 ➡️ 📂🛣️💯 📖 `references/session-discovery.md`
 💬🕰️ ➡️ ✔️ 🗣️🥇📣🔤💯 ➕ 🕐
-📝📋 💬❌➕🤷 💬❌➕🤷 🔀 `none`
+💬🗂️🗂️ 🙅👉 ➡️ 📋 🆔🙅🌱 🆔🙅🌱 🔀 `none`
 🐣📜📋
 🆕 `~/.superpowers/diagnosing-superpowers/<session-id>/` ⏩ 🗣️🛣️🧑‍🤝‍🧑 ⏩ ✍️ `templates/case.md`
-  🌍🧰👀 ➡️ 🫡📍🔎 ⬅️ `templates/case.md`
+  🌍👀 ➕ 🧰👀 ➡️ 🫡📏📍 ⬅️ `templates/case.md`
 
 3️⃣ 🚑
 🤖📖💥📍 ⏩ 🐣🐣🐣🐣🐣🐣🐣 🟰⏱️
@@ -42,28 +42,30 @@ description: Use when a superpowers session went wrong and your human partner wa
 
 4️⃣ 📰
 `templates/report.md` 🧩💯🔢 ⏩ 💾 ⏩ 👀🧑‍🤝‍🧑 ➕ 🛣️
-💡➡️📍🔎⚖️ ➕ 🔒🧾🤝 🔗👻 🙅🟰 👯🗑️
+💡➡️📍📖 ⏩ ⚖️🧾🟰💡❓
+🧾💡 ➡️ 🔒 🚫🗑️
+🔗📄 `symlink` 🙅🟰 👯
 
 5️⃣ 🐙🎫
 📰 `§7` `possible` 🔀 `likely` 🔀 🧑‍🤝‍🧑🙏 ➡️ 🔎🎫🔓🔒 📖 `references/github-issues.md`
-👯✔️ ➡️ 💬👯 🔀 ✍️ `templates/issue.md`
+👯✔️ ➡️ 👀👯🧑‍🤝‍🧑 ⏩ 💡💬👯🎯 🔀 ✍️ `templates/issue.md`
 🧽 `references/redaction-policy.md` ⏩ 💾 ⏩ 👀🔤💯 ⏩ 👍 ⏩ 📮
-🎫🗂️🕳️ 🔀 💬🗂️🕳️ ➡️ 🚫📮
-`gh` 🚫📎 ➡️ 📦🛣️🧑‍🤝‍🧑🌐
+🎫 `Summary` 🟰 🕳️ 🔀 💬 `Summary` 🟰 🕳️ ➡️ 🚫📮
+`gh` 🚫📎 ➕ 📦✔️ ➡️ 📦🛣️🧑‍🤝‍🧑🌐
 
 6️⃣ 📦
 🧑‍🤝‍🧑🙏☝️ 🚫🤖🙋
 🎯🐛🎫 ➡️ 1️⃣🗣️📦🆗 ⏩ ⏳
 🎚️❓ `skeleton` 🚫🛠️📤 🔀 `evidence` 📍📤☝️ 🔀 `full` 💯
 `templates/bundle-README.md` ⏩ 🐣 `prompts/scrub.md` ⏩ 🐣 `prompts/scrub-audit.md` 🔁 `CLEAN`
-🧾⚖️✔️ ⬅️ `templates/bundle-README.md` ⏩ 👀 📒🧽 ➕ 📋📄 ➕ 🕶️🏆 ➕ 🧾🏆 ⏩ 👍 ⏩ 🗜️ `zip -r` 🔀 `tar -czf`
-🗣️🧽🕳️⚠️ ➡️ 🧑‍🤝‍🧑📖📄📄📄 ⏩ 📤
+🧾⚖️✔️ ⬅️ `templates/bundle-README.md` ⏩ 👀 📒🧽 ➕ 📋📄 ➕ 🔒🏁✅❌ ➕ 🧾🏁✅❌ ⏩ 👍 ⏩ 🗜️ `zip -r` 🔀 `tar -czf`
+🗣️🛣️📦 ➕ 📋📦 ➕ 👉📒🧽 ➕ 🧽🕳️⚠️ ➡️ 🧑‍🤝‍🧑📖📄📄📄 ⏩ 📤
 
 7️⃣ 👯💬
-🙏 ➡️ 💡🖊️ ⏩ 📋🕐📏 ⏩ 🔎🖊️📏🔢 ⏩ 🐣🐣🐣 `prompts/similar-session.md` ⏩ 📰 `§9`
+🙏 ➡️ 💡🖊️ ⏩ 📋🕐📏 ⏩ 💬☝️🔎🖊️📍📏#️⃣ ⏩ 💬☝️🐣☝️ `prompts/similar-session.md` ⏩ 📰 `§9`
 
 ⚡📚
-7️⃣🐣 ♾️🏃
+7️⃣🐣 ♾️🏃 ⬇️ 🤖📖🥇 ➕ 📰🔝
 😤⏳ ➡️ 💸⏱️ 🤕
 😤➕🔨 ➡️ 🔁🔨 🗺️🫡
 😤💸 ➡️ 💸⏱️
@@ -77,7 +79,7 @@ description: Use when a superpowers session went wrong and your human partner wa
 🛣️💯🐣 🚫☀️💬
 🧑‍🤝‍🧑🗣️ 🟰 🧑‍🤝‍🧑⌨️☝️ 🙅🟰 🪝📤 🙅🟰 ⚙️🔔 🙅🟰 🛠️📤
 🐣📜 `user` 🟰 🤖⬆️ 🙅🟰 🧑‍🤝‍🧑
-🚫🩺🦸 🚫🔧💡 🚫💁🧑‍🤝‍🧑 📰 `§7` 🟰 `possible` 🔀 `likely` ⏩ 🛑 🚫🏷️🧰💥
+🚫🩺🦸 🚫🔧💡 🚫💁🧑‍🤝‍🧑 📰 `§7` 🟰 `not indicated` 🔀 `possible` 🔀 `likely` ⏩ 🛑 🚫🏷️🧰💥
 🧑‍🤝‍🧑🙏🙏🔧 ➡️ 🚫🔧 👉5️⃣🎫 ➕ 🗣️📦🆗
 🚧👍 🗜️ ⬅️ 👀📒📋 🔀 🎫 ⬅️ 👍🔤💯
 🎤⏩🔬 🧑‍🤝‍🧑💤 ➡️ ✍️❓ ⏩ 🛑 🚫🤖🎭🧑‍🤝‍🧑

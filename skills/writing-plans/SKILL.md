@@ -10,7 +10,7 @@ description: Use when you have a spec or requirements for a multi-step task, bef
 👷💪💻 ➡️ 🚫✍️💻💯
 📋🤏📋🤏📋🤏 👯🗑️ ✂️🎩 🔴🟢 💾💾💾
 📣🏁 `I'm using the writing-plans skill to create the implementation plan.`
-🌳🧍❓ ✅ ➡️ 🌳 ⬅️ `superpowers:using-git-worktrees` ⏰🏃🗺️ 🙅⏰📝🗺️
+🤖📍🌳✔️ ➡️ 🌳 ⬅️ `superpowers:using-git-worktrees` ⏰🏃🗺️ 🙅⏰📝🗺️
 📍 `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md` 🔀 🧑‍🤝‍🧑📍👑
 
 📏❓
@@ -126,28 +126,29 @@ git commit -m "add specific feature"
   🧠🧶🚫⬅️🖊️🧪 🔀 📐🔤💯 ☝️ ➡️ 💻💯
 🔍🪜 💻 ➕ 📤✅
 👉📋 🔌👀 🚫👯
-🗺️ 🟰 🔀🔀🔀 🗺️🐘💻 ➡️ ❌
+🗺️ 🟰 🗳️🗳️🗳️ 🗺️📏⬆️💻📏 ➡️ ❌
 🚫 `TBD` 🚫 `handle edge cases` 🚫 `add appropriate validation` 🚫 `write tests for the above` 🚫🏷️👻
 
 🪞🔍 🤖☝️ 🚫🐣
 1️⃣ 📐☂️ 📐📏➡️📋❓ 🕳️📋
 2️⃣ 🪜🔍 🪜➡️1️⃣👌☝️
-   📏🚫🗳️ 🟰 🕳️ ➡️ 🔧
+   📏🗺️ ➡️ 0️⃣🗳️ 🟰 🕳️ ➡️ 🔧
    💻💯 ⬅️ 🖊️🧪✔️ 🟰 📜 ➡️ ✂️
-3️⃣ 🏷️🟰🏷️ 📋3️⃣↔️📋7️⃣ 🙅🟰 ➡️ 🐛
+3️⃣ 🏷️🟰🏷️ 🖊️🟰🖊️ 📋3️⃣➡️📋7️⃣ 🙅🟰 ➡️ 🐛
 4️⃣ 🎯🕵️ 📐💥💯 ➡️ 📋🧪❓❓❓
    🚫🧪 ➡️ 🔝5️⃣👥💢 ➡️ `Review Focus` ➕ 🧪➡️📋👑
    `Review Focus` 0️⃣📏 🟰 🔍✔️0️⃣💡 🙅🟰 🙈🔍
-5️⃣ ⚖️📏 🗺️📏✖️🐘📐📏 🔀 💻📦👑🗺️ ➡️ 💻➡️🖊️➕🏷️🧪➕🔍 ⏩ 🪜➡️1️⃣👌❓
+5️⃣ ⚖️📏 🗺️📏✖️🐘📐📏 🔀 💻📦👑🗺️ ➡️ 💻➡️🖊️ ➕ 🏷️🧪 ➕ `assert` ⏩ 🪜➡️1️⃣👌❓
 💥 ➡️ 🔧🏃 🚫🔁🕵️ 📐🚫📋 ➡️ ➕📋
 
 🎁🏃
 💾🪞 ⏩ 🔗🗺️🧑‍🤝‍🧑📖
-🏃🔀✔️ ➡️ ⏳👍 ⏩ 🔨
+🧑‍🤝‍🧑🗣️🏃🔀🕰️❓ 🤖💭🙅🟰🧑‍🤝‍🧑🗣️
+✅ ➡️ ⏳👍🗺️ ⏩ 🔨🏃🔀🟰🧑‍🤝‍🧑🗣️
 ```
 Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review the plan. Does it capture what you want?
 ```
-🏃🔀❓ ➡️ ⏳👍🔀 ⏩ 🔨
+❌ ➡️ ⏳👍🗺️➕🏃🔀 ⏩ 🔨
 ```
 Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review the plan. Which execution approach would you prefer?
 
