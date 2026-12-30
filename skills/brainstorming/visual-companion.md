@@ -276,7 +276,9 @@ When the user clicks options in the browser, their interactions are recorded to 
 {"type":"click","choice":"b","text":"Option B - Hybrid","timestamp":1706000115}
 ```
 
-The full event stream shows the user's exploration path — they may click multiple options before settling. The last `choice` event is typically the final selection, but the pattern of clicks can reveal hesitation or preferences worth asking about.
+The full event stream shows the user's exploration path — they may click multiple options before settling. For single-select screens, the last `choice` event is typically the final selection, though the pattern of clicks can reveal hesitation or preferences worth asking about.
+
+For `data-multiselect` screens, each click event also includes `selected` (boolean indicating whether that click selected or deselected the option) and `selectedChoices` (the array of currently selected `choice` values after the toggle). Always read the last event's `selectedChoices` array as the final selection set rather than its `choice` field, because the final click may have been a deselection.
 
 If `$STATE_DIR/events` doesn't exist, the user didn't interact with the browser — use only their terminal text.
 
