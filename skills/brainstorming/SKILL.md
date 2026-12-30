@@ -13,7 +13,7 @@ description: "You MUST use this before any creative work - creating features, bu
 🥇🤔 🧠✔️❓
 📨💯 ➕ 🤏⚡ ☝️ `make the icon cornflower blue` ➡️ 🏃🔨 ⏩ 🗣️🎬
 📨💯 ➕ 🐘 ➡️ 🚫🔨 ⏩ 💬🥇⬇️
-🆕1️⃣📄 ➕ 🕳️⚙️👌 ➡️ 🔨 ⏩ 🗣️🎬⚙️
+🆕🧍1️⃣📄 🚫🏚️ ➕ 🕳️⚙️👌 ➡️ 🔨 ⏩ 🗣️🎬⚙️
 🐘🕳️ ➡️ ▶️💬🧑‍🤝‍🧑🤝🤖
 
 🔨🚪🪜
@@ -41,7 +41,7 @@ description: "You MUST use this before any creative work - creating features, bu
   💡❌🎯 ➡️ 💡🟰❓☝️
   💡🚧☝️ ➡️ 📝1️⃣📏 ⏩ 🏃
   🔚 1️⃣📏🙏✏️
-  🗺️📐🧑‍🤝‍🧑 🟰 🕳️🕳️❓ ➡️ ❓✔️🥇 ⏩ 🏗️
+  ♾️ 🗺️📐🧑‍🤝‍🧑 ➡️ ❓✔️🥇 ⏩ 🏗️
   💖🌱🚫🗣️ ➕ 📚👉💖🌱 ➡️ 🗣️ `I think` 💖🌱 ✏️👌
   💖🌱🚫🗣️ ➕ 📚🚫💖🌱 ➡️ 1️⃣❓💖🌱
   💖🌱✔️ ➕ 🔀🕳️ ➡️ 1️⃣❓🐘 ➕ 🖼️🖼️ ➕ ⚖️ ➕ 🤖👉
@@ -50,8 +50,8 @@ description: "You MUST use this before any creative work - creating features, bu
   🔒🧑‍🤝‍🧑🧠 ➡️ ❓1️⃣↔️2️⃣ ➕ 🗣️ 🌱❓ ➕ 🗣️ 💬↩️➡️🔀🏗️
 
 💬🔚
-🧑‍🤝‍🧑🙏🧠💡 ➡️ ❓ ⏩ 🔚💬 🚫🤖🎨📐
-🧑‍🤝‍🧑🚫🙏🧠💡 ➡️ ❓ ⏩ 🤖🎨📐 👀🎬📏 ⏩ 👍➡️🏃
+🧑‍🤝‍🧑🙏 🧠💡 🔀 🧰🧠💡 🔀 💬📐 ➡️ ❓ ⏩ 🔚💬 🚫🤖🎨📐
+🧑‍🤝‍🧑🚫🙏🧠💡 ➡️ ❓ ⏩ 🤖🎨📐 👀🎬 ➕ 📜✅🚫 ⏩ 👍➡️🏃
   📏 ➕2️⃣0️⃣0️⃣↔️3️⃣0️⃣0️⃣🔤 👀🎬 🚫⚙️
   🧑‍🤝‍🧑🗣️⚙️✔️ ☝️ ➡️ ➕⚙️
   🗣️ `If I were designing this myself, I would...`
@@ -79,7 +79,7 @@ description: "You MUST use this before any creative work - creating features, bu
 🤖🔀 ➡️ 📝🤖 🚫📝🧑‍🤝‍🧑
 
 ♾️🧠💡 🗺️📍📍📍 🙅🟰 📜 🚫🗣️📋➡️❓❓❓
-✨ 🔀 ⏰🌱 🔀 🏆 🔀 🎯 🔀 🙅🎯 🔀 ✅⚙️➕💔 🔀 🌐👯👀💖💔 🔀 📸☀️➕🕰️🔁 🔀 💎🔬
+✨ 🔀 ⏰🌱 🔀 🏆 🔀 🎯 🔀 🙅🎯 🔀 🏗️✅🟰💔❓ 🔀 🌐👯👀💖💔 🔀 📸🏚️☀️➕🔁❌🕰️ 🔀 🔬💖
 ❓🔬☝️ ⬅️ 🧑‍🤝‍🧑💬🆕 🔀 🔍💡 ➕ 🗣️ 🌱❓
 🔭📂🌐 ⏩ 🗣️🔍💡
 
@@ -109,16 +109,16 @@ description: "You MUST use this before any creative work - creating features, bu
   🎁🌐👍✔️ ➡️ 🧩🗣️➕🌐🖼️
 
 📏🏗️
-🧑‍🤝‍🧑👉🛤️✔️ ⏩ 🗣️📏🏗️☀️ 🧑‍🤝‍🧑🔀📏👌
+🧑‍🤝‍🧑👉🛤️✔️ ⏩ 🗣️🔨🤏🔀🔨🐘 🧑‍🤝‍🧑🔀👌
 💬👀✏️📏📏💯✔️ ➕ 🧑‍🤝‍🧑👍 ➡️ 🚫📄📐
 🔀🤏 ➡️ 📐🤏
 🏗️🐘 ➡️ 📐🐘
 📐 ➡️ 🛤️🛤️🛤️ ➕ ⚖️ ➕ 🧑‍🤝‍🧑👉 ➕ 🌱
 📈🏗️ ➡️ 🛑🗣️🪜⬆️
-🏗️🏗️🏗️🔓 ➡️ ✂️ ⏩ 🔢 ⏩ 1️⃣🧠💡⏳1️⃣
+🏗️🏗️🏗️🔓 ➡️ 🗣️ ➕ ✂️ ⏩ 🤝🧑‍🤝‍🧑🔢 ⏩ 1️⃣🧠💡⏳1️⃣
 
 📐✍️
-💖🌱 🥅 🙅🥅 ☠️🥅 🧱 🛤️ 🧑‍🤝‍🧑🔀 👷🔓
+💖🌱 🥅 🙅🥅 🏗️✅🟰💔 🧱 🛤️ 🧑‍🤝‍🧑🔀 👷🔓
 💻📂❓ ✅ ➡️ `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
   💾📄☝️ 🚫📄📄 `git add -- "<path>" && git commit -m "<message>" -- "<path>"`
 💻📂❓ ❌ ➡️ 📍👌 ⏩ 🗣️📍
@@ -155,6 +155,6 @@ description: "You MUST use this before any creative work - creating features, bu
 🌐🖼️🤝
 🛠️🙅🎛️
 ⏰👀🎯 ➡️ 1️⃣💬🎁☝️ `This might be easier if I show you. Want me to open a browser tab with some mockups?`
-🙅 ➡️ 🗣️🔤 🚫🔁🎁
+🙅 ➡️ 🗣️🔤 🚫🔁🎁 🔀 🧑‍🤝‍🧑🗣️🌐 ➡️ 👌
 ❓👀✨❓ ➡️ 🖼️🌐 🔀 🔤💬
 👍 ➡️ 📖 `visual-companion.md` 🥇 ⏩ 🖥️🏁
