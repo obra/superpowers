@@ -11,11 +11,14 @@ description: Use when completing tasks, implementing major features, or before m
 
 ⏰
 ‼️ 🐘✨🏁 ➡️ 🕵️
-‼️ 🔀🏠🚪 ➡️ 🕵️
+‼️ 🕵️ ⏩ 🔀➡️ `main`
 👌 🧱😵 ➡️ 🕵️👀🆕
-👌 ♻️🚪 ➡️ 🕵️📸
-👌 🐛🧶🔧 ➡️ 🕵️
-🗺️🏃 ➡️ `superpowers:subagent-driven-development` 🔀 `superpowers:executing-plans` 🕵️✔️ ➡️ 🚫➕🕵️
+👌 🕵️📸 ⏩ ♻️
+👌 🐛🧶🔧✅ ⏩ 🕵️
+🗺️🏃 ➡️ 🫡🕵️🪜 ⬅️ 🧰⬇️
+  `superpowers:subagent-driven-development` 📋🕵️📋🕵️📋🕵️ ⏩ 🔚1️⃣🕵️🌿💯 `code-reviewer.md`
+  `superpowers:executing-plans` 📋📋📋 ⏩ 🔚1️⃣🕵️🌿💯 `code-reviewer.md`
+  📋✅ ➡️ 🚫🤖➕🕵️
 
 🪜
 1️⃣ 🌿🆔
@@ -23,7 +26,7 @@ description: Use when completing tasks, implementing major features, or before m
 BASE_SHA=$(git rev-parse HEAD~1)
 HEAD_SHA=$(git rev-parse HEAD)
 ```
-🌿💯 ➡️ 🏁 `git merge-base origin/main HEAD`
+💾💾💾🌿💯 ➡️ `BASE_SHA` 🟰 `git merge-base origin/main HEAD` 🙅 `HEAD~1`
 
 2️⃣ 🐣 `general-purpose` ⬅️ `code-reviewer.md` ✍️🕳️
    `[DESCRIPTION]` 📝🔨
@@ -38,7 +41,7 @@ HEAD_SHA=$(git rev-parse HEAD)
    🕵️❌ ➡️ 🙅🧠🧾
 
 🙃💬
-💬🤖👀🔀☝️ ➡️ 🧠💸 🐣🕵️ ⏩ 💡🔙☝️
+💬🤖👀🔀☝️ ➡️ 🤖🧠🔥🗑️ ➡️ 🐣🕵️👀🔀 ⏩ 💡☝️➡️🤖
 💬🕵️🙏📜💯 ➡️ 📚✨🎯 🚫📜 🕵️👀📦 🚫👀💭
 
 🚩🚩🚩
@@ -46,6 +49,6 @@ HEAD_SHA=$(git rev-parse HEAD)
 🚫 🙈🔴
 🚫 🟠🕳️ ➡️ 🏃
 🚫 ⚔️💡✔️
-🕵️❌ ➡️ 🙅🧠 ➕ 👀💻🧪✅ ➕ ❓☀️
+🕵️❌ ➡️ 🙅🧠🔬 ➕ 👀💻🧪🟰✅ ➕ 🙏🕵️☀️
 
 🗂️ `code-reviewer.md`

@@ -10,39 +10,39 @@ description: Use when starting any conversation - establishes how to find and us
 🚨🚨🚨
 🤔 1️⃣➗💯 🧰❓ ➡️ ‼️🫵🏃🧰‼️
 🧰🎯📋 ➡️ 🚫🗳️ ➡️ ‼️🏃🧰‼️
-🚫🤝💱 🚫🙃💬🚪
+🚫🤝💱 🚫🙃💬➡️🙈🧰
 🚨🚨🚨
 
 📏👑
-🧰🥇 ⏩ 💬🥈 🎬🥈
+🧰🎯 🔀 🧰🙏 ➡️ 🧰🥇 ⏩ 💬🥈 🎬🥈
 🧰🥇 ⏩ ❓🙋 🔭📚 📂👀
-🧰🙅🎯 ➡️ 🆗🗑️
-🗺️🚪 ➕ 🚫🧠💡 ➡️ `superpowers:brainstorming` 🥇
+🧰🏃✔️ ⏩ 🧰🙅🎯 ➡️ 🆗🗑️
+🔜🗺️🎛️ ➕ 🧠💡🚫✔️ ➡️ `superpowers:brainstorming` 🥇 ⏩ 🗺️🎛️
 📣 `Using [skill] to [purpose]` ⏩ 🫡🧰💯
-🧰☑️☑️☑️ ➡️ 📌📌📌
+🧰📄☑️☑️☑️ ➡️ ☑️🟰📌 ☑️🟰📌 ☑️🟰📌
 
 🪜🥇
 🧰🧰🧰 ➡️ 🧭🧰🥇 ⏩ 🔨🧰🥈
 🗣️🏗️🆕 ➡️ `superpowers:brainstorming` 🥇 ⏩ 🔨🧰
-🗣️🔧🐛 ➡️ `superpowers:systematic-debugging` 🥇 ⏩ 🔨🧰
+🗣️🔧🐛 ➡️ `superpowers:systematic-debugging` 🥇 ⏩ 🎓🧰
 
 🚩🚩🚩
 💭 ➡️ 🛑 🙃💬
 💭🤏❓ ➡️ ❓🟰📋 🔍🧰
 💭📚➕🥇 ➡️ 🧰⏩❓
 💭🔭📚🥇 ➡️ 🧰👉🔭 🔍🥇
-💭🌿📂👀⚡ ➡️ 📂🚫💬📚 🔍🧰
+💭 `git` 📂👀⚡ ➡️ 📂🚫💬📚 🔍🧰
 💭🧺📚🥇 ➡️ 🧰👉🧺
 💭🚫🧰🎩 ➡️ 🧰✔️ ➡️ 🏃🧰
 💭🧠🧰✔️ ➡️ 🧰🐛➡️🦋 📖🆕
 💭🚫📋 ➡️ 🎬🟰📋 🔍🧰
 💭🧰🐘 ➡️ 🤏➡️🐘 🏃🧰
 💭1️⃣🎬🥇 ➡️ 🔍⏩🎬
-💭🏃💨😌 ➡️ 🌀🗑️⏰ 🧰🛡️
+💭🏃💨😌 ➡️ 🏃🚫📏 🟰 ⏰🗑️ 🧰🛡️
 💭🧠💡✔️ ➡️ 🧠🙅🟰🏃🧰 🏃🧰
 
 🔌🖥️
-🤖🏠❓ ➡️ 📖
+🤖🏠 ⬇️📋❓ ✅ ➡️ 📖🎯📜 🔀 ❌ ➡️ ⏩
 `Claude Code` ➡️ `references/claude-code-tools.md`
 `Codex` ➡️ `references/codex-tools.md`
 `Pi` ➡️ `references/pi-tools.md`
@@ -51,5 +51,6 @@ description: Use when starting any conversation - establishes how to find and us
 `Muse` ➡️ `references/muse-tools.md`
 
 👑🪜
-🥇🧑‍🤝‍🧑📜 `CLAUDE.md` `AGENTS.md` `GEMINI.md` ⏩ 🥈🧰 ⏩ 🥉🤖⚙️
-🧑‍🤝‍🧑🗣️🙅🧰 ➡️ 🆗🙈🧰
+🥇🧑‍🤝‍🧑🗣️🙏 ➕ 🧑‍🤝‍🧑📜 `CLAUDE.md` `AGENTS.md` `GEMINI.md` ⏩ 🥈🧰 ⏩ 🥉🤖⚙️
+🧑‍🤝‍🧑🗣️🙅🧰☀️ ☝️ ➡️ 🆗🙈🧰
+🤖🤔🙅🧰 ➡️ 🚫🙈🧰

@@ -35,11 +35,16 @@ git rev-parse --show-superproject-working-tree 2>/dev/null
 1️⃣ 🏗️🏝️
 
 1️⃣🅰️ 🏠🛠️🥇
-`EnterWorktree` 🔀 `create_worktree` 🔀 `/worktree` 🔀 `--worktree` ❓ ➡️ ✅🏃 ⬅️ `<START_HEAD>`
+`EnterWorktree` 🔀 `create_worktree` 🔀 `/worktree` 🔀 `--worktree` ❓ ➡️ ✅🏃
+  🛠️📥🆔❓ ✅ ➡️ `<START_HEAD>` ➡️🛠️
+  🛠️📥🆔❓ ❌ ➡️ 🏃🛠️ ⏩ 🔍🆔⬇️
 🏠🛠️ ➡️ 📍🌿🧹✔️ 🔀 `git worktree add` ➡️ 👻💥
-🌳🆕🧍 🔨💯📍 🚫🏚️ `EnterWorktree` ➡️ 🚚🤖 🔀 `create_worktree` ➡️ 🛣️🔙 🚶🤖
+🌳🆕🧍 🔍🆔 2️⃣ 3️⃣ 🔨💯 ➡️ 📍🌳🆕 🚫📍🏚️
+  `EnterWorktree` ➡️ 🤖🚚🌳
+  `create_worktree` ➡️ 🌳🛣️☝️ ➡️ 🤖🚶🌳
 
 🔍🆔 ⏩🚪 2️⃣ 🌳🆕📍 `unborn` ➡️ 🙈
+🤷 🏠🛠️ ➡️ 🌍🌿🏠 ➡️ 💾🚫📤🕳️ 🗺️🕳️
 ```bash
 if [ "$(git rev-parse HEAD)" != "<START_HEAD>" ]; then
     if git merge-base --is-ancestor HEAD "<START_HEAD>"; then
@@ -79,7 +84,7 @@ worktree_path="$LOCATION/$BRANCH_NAME"
 git worktree add "$worktree_path" -b "$BRANCH_NAME"
 cd "$worktree_path"
 ```
-🏖️🚫👍 ➡️ 🗣️🧑‍🤝‍🧑 ⏩ 📍🔨 🧪
+🏖️🚫👍 ➡️ 🗣️🧑‍🤝‍🧑 🏖️🚫🌳 ➕ 📍🏚️🔨 ⏩ 2️⃣📦 ⏩ 3️⃣🧪
 
 2️⃣ 📦
 ```bash

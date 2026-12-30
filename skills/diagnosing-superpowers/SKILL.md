@@ -16,14 +16,16 @@ description: Use when a superpowers session went wrong and your human partner wa
 
 1️⃣ 🎤💥
 1️⃣❓⏳1️⃣❓ 🔁 ✍️ 🆔💬 ➕ 🔢↔️🔢 ➕ 🔮 ➕ 💥 ➕ 📏⏱️🪙🔁
-😤⏳ 🙅🟰 ✍️💥
+`It took too long` 🟰 😤 🙅🟰 ✍️💥 ➡️ ❓🔁
 🎯🐛🎫❓📝
 
 2️⃣ 📍
 🆔💬 ➡️ 📂🛣️💯 📖 `references/session-discovery.md`
-💬🕰️ ➡️ 🗣️🥇📣 ➕ 🕐 ➕ 🙅📋🤷 🔀 `none`
+💬🕰️ ➡️ ✔️ 🗣️🥇📣🔤💯 ➕ 🕐
+📝📋 💬❌➕🤷 💬❌➕🤷 🔀 `none`
 🐣📜📋
 🆕 `~/.superpowers/diagnosing-superpowers/<session-id>/` ⏩ 🗣️🛣️🧑‍🤝‍🧑 ⏩ ✍️ `templates/case.md`
+  🌍🧰👀 ➡️ 🫡📍🔎 ⬅️ `templates/case.md`
 
 3️⃣ 🚑
 🤖📖💥📍 ⏩ 🐣🐣🐣🐣🐣🐣🐣 🟰⏱️
@@ -40,12 +42,13 @@ description: Use when a superpowers session went wrong and your human partner wa
 
 4️⃣ 📰
 `templates/report.md` 🧩💯🔢 ⏩ 💾 ⏩ 👀🧑‍🤝‍🧑 ➕ 🛣️
-🔎🧾⚖️
+💡➡️📍🔎⚖️ ➕ 🔒🧾🤝 🔗👻 🙅🟰 👯🗑️
 
 5️⃣ 🐙🎫
-📰 `§7` 🤔🦸 🔀 🧑‍🤝‍🧑🙏 ➡️ 🔎🎫🔓🔒 📖 `references/github-issues.md`
+📰 `§7` `possible` 🔀 `likely` 🔀 🧑‍🤝‍🧑🙏 ➡️ 🔎🎫🔓🔒 📖 `references/github-issues.md`
 👯✔️ ➡️ 💬👯 🔀 ✍️ `templates/issue.md`
 🧽 `references/redaction-policy.md` ⏩ 💾 ⏩ 👀🔤💯 ⏩ 👍 ⏩ 📮
+🎫🗂️🕳️ 🔀 💬🗂️🕳️ ➡️ 🚫📮
 `gh` 🚫📎 ➡️ 📦🛣️🧑‍🤝‍🧑🌐
 
 6️⃣ 📦
@@ -53,18 +56,18 @@ description: Use when a superpowers session went wrong and your human partner wa
 🎯🐛🎫 ➡️ 1️⃣🗣️📦🆗 ⏩ ⏳
 🎚️❓ `skeleton` 🚫🛠️📤 🔀 `evidence` 📍📤☝️ 🔀 `full` 💯
 `templates/bundle-README.md` ⏩ 🐣 `prompts/scrub.md` ⏩ 🐣 `prompts/scrub-audit.md` 🔁 `CLEAN`
-🧾⚖️ ⏩ 👀📒🧽 ➕ 📋📄 ⏩ 👍 ⏩ 🗜️ `zip -r` 🔀 `tar -czf`
+🧾⚖️✔️ ⬅️ `templates/bundle-README.md` ⏩ 👀 📒🧽 ➕ 📋📄 ➕ 🕶️🏆 ➕ 🧾🏆 ⏩ 👍 ⏩ 🗜️ `zip -r` 🔀 `tar -czf`
 🗣️🧽🕳️⚠️ ➡️ 🧑‍🤝‍🧑📖📄📄📄 ⏩ 📤
 
 7️⃣ 👯💬
-🙏 ➡️ 💡🖊️ ⏩ 📋🕐📏 ⏩ 🐣🐣🐣 `prompts/similar-session.md` ⏩ 📰 `§9`
+🙏 ➡️ 💡🖊️ ⏩ 📋🕐📏 ⏩ 🔎🖊️📏🔢 ⏩ 🐣🐣🐣 `prompts/similar-session.md` ⏩ 📰 `§9`
 
 ⚡📚
 7️⃣🐣 ♾️🏃
 😤⏳ ➡️ 💸⏱️ 🤕
 😤➕🔨 ➡️ 🔁🔨 🗺️🫡
 😤💸 ➡️ 💸⏱️
-😤🤯🏃 ➡️ 🧰⏱️ 📝⏳
+😤🤯⏳🏃 ➡️ 🧰⏱️ ➕ 📰📝 `in-progress`
 😤🙈🗺️ ➡️ 🗺️🫡 🗜️🥇
 😤🧰💤 ➡️ 🧰⏱️
 
@@ -72,16 +75,19 @@ description: Use when a superpowers session went wrong and your human partner wa
 🧠🛡️ 1️⃣📏🟰🐘 ➡️ 📖 `references/context-safety.md` ♾️
 👀☝️ 🚫✏️🚫🚚🚫🗑️ 📜
 🛣️💯🐣 🚫☀️💬
-🧑‍🤝‍🧑🗣️☝️ 🙅 🪝🔔🛠️
-🚫🩺🦸 🚫🔧💡 🧑‍🤝‍🧑😤🔧 ➡️ 👉🎫 📦🆗 🚫💁
+🧑‍🤝‍🧑🗣️ 🟰 🧑‍🤝‍🧑⌨️☝️ 🙅🟰 🪝📤 🙅🟰 ⚙️🔔 🙅🟰 🛠️📤
+🐣📜 `user` 🟰 🤖⬆️ 🙅🟰 🧑‍🤝‍🧑
+🚫🩺🦸 🚫🔧💡 🚫💁🧑‍🤝‍🧑 📰 `§7` 🟰 `possible` 🔀 `likely` ⏩ 🛑 🚫🏷️🧰💥
+🧑‍🤝‍🧑🙏🙏🔧 ➡️ 🚫🔧 👉5️⃣🎫 ➕ 🗣️📦🆗
 🚧👍 🗜️ ⬅️ 👀📒📋 🔀 🎫 ⬅️ 👍🔤💯
 🎤⏩🔬 🧑‍🤝‍🧑💤 ➡️ ✍️❓ ⏩ 🛑 🚫🤖🎭🧑‍🤝‍🧑
-📏🎯✔️ ➡️ 💬💡🥇 ⏩ ❓
+📏🎯✔️ 🟰 1️⃣🎬🎯 🔀 ❓🏃☀️ 🔀 🔬🏷️ ➡️ 💬💡🥇 ⏩ 🎤❓🥈
+💬💯🤷❓ 🟰 😤 ➡️ 🎤❓🥇
 
 🚩🚩🚩
 💭💥☀️ ➡️ 🎤❓
 💭💤🧑‍🤝‍🧑🎭 ➡️ ✍️❓🛑
-💭🧹💯 ⏩ ❓ ➡️ ❓🥇 💸🛡️
+💭🧹💯🥇 ❓🔚 ➡️ ❓🥇 🧹🚫🎯🟰💸🗑️
 💭🐛🎫📦 ➡️ 🙏📦🥇
 💭🤏✏️🧰 ➡️ 📰🧾☝️
 💭🪙💵🧠 ➡️ 📍 🔀 🗑️
