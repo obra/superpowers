@@ -19,7 +19,7 @@ description: "You MUST use this before any creative work - creating features, bu
 1️⃣ 🛤️🛤️🛤️💬 ⏩ 🧑‍🤝‍🧑👉1️⃣
 2️⃣ ✍️📐
 3️⃣ 🧑‍🤝‍🧑👍📐
-4️⃣ 🏃📝🗺️🧰
+4️⃣ 🏃 `superpowers:writing-plans`
 🚫❓ ➕ 1️⃣🛤️ ➡️ 1️⃣2️⃣3️⃣🟰1️⃣💬
 🔀💯📏💬 ➡️ 👀🔀 ➕ 🤷 ➕ 🙏👍 ⏩ 🧪🥇🔨 ⏩ 🚫📐🚫🗺️
 🚫🟰🔨 ➡️ 🧑‍🤝‍🧑👍🧫 ➕ 🧑‍🤝‍🧑🙅❓
@@ -38,17 +38,19 @@ description: "You MUST use this before any creative work - creating features, bu
   💡😮 🧱⚔️💸 ➡️ 🗣️☀️
   💡💥💖 ➡️ 🟰❓ 🔀 💡🚧 ➡️ 1️⃣📏📝
   🔚 1️⃣📏🙏✏️
-  🤷🕳️ ➕ 📚👉🤷 ➡️ 🗣️🤔🤷 ✏️👌
+  🤷🕳️ ➕ 📚👉🤷 ➡️ 🗣️ `I think` 🤷 ✏️👌
   🤷🕳️ ➕ 📚🚫🤷 ➡️ 1️⃣❓
   🤷✔️ ➕ 🔀🕳️ ➡️ 1️⃣❓🐘 ➕ 🖼️🖼️ ➕ ⚖️ ➕ 🤖👉
-  🚫🕳️ ➡️ 📐🤏 ➕ 🙏👍 ⏩ 📝🗺️
+  🚫🕳️ ➡️ 📐🤏 ➕ 🙏👍 ⏩ `superpowers:writing-plans`
 🧑‍🤝‍🧑🌫️ ➡️ 📂📖🥇 ⏩ 💡🗣️
   🔒🧑‍🤝‍🧑🧠 ➡️ ❓1️⃣2️⃣ ➕ 🤷❓ ➕ 🔀🏗️
 
 💬🔚
 🧑‍🤝‍🧑🙏🧠💡 ➡️ 🛑🔚
 🧑‍🤝‍🧑🚫🙏🧠💡 ➡️ ❓ ⏩ 🤖🎨📐 👀🎬📏 ⏩ 👍➡️🏃
-👍 ➡️ ✍️📐 ⏩ 📝🗺️
+  🗣️ `If I were designing this myself, I would...`
+  🔚 `If that sounds right, say so and I'll run with it.`
+👍 ➡️ ✍️📐 ⏩ `superpowers:writing-plans`
 🙅❓🏗️ ➡️ 🧰🏁 ⏩ 1️⃣📏⚙️🔀 ⏩ 🔨
 
 🗣️🔁
@@ -107,11 +109,12 @@ description: "You MUST use this before any creative work - creating features, bu
 
 📐✍️
 🎯🤷 🥅 🙅🥅 ☠️🥅 🧱 🛤️ 🧑‍🤝‍🧑🔀 👷🔓
-📍 📂📐📅🏷️ ⏩ 💾🌿📄☝️ 🚫📄📄
+📍 `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
+💾📄☝️ 🚫📄📄 `git add -- "<path>" && git commit -m "<message>" -- "<path>"`
 🧑‍🤝‍🧑📍👑
 
 👷🔍📐🐘
-🐣🆕📖📐 ⏩ ❓❓❓
+🐣🆕 ⬅️ `builder-check-prompt.md` 📖📐 ⏩ ❓❓❓
 📚✔️ ➡️ ✍️📐
 ❓🤏 ➡️ 🤖🔀📝
 ❓🔒🧑‍🤝‍🧑 ➡️ 1️⃣💬 🐘🥇 ⏩ ✍️📐 ⏩ 🎁🧑‍🤝‍🧑 ➕ 🤖🔀📋
@@ -123,7 +126,7 @@ description: "You MUST use this before any creative work - creating features, bu
 📖🔭 ➡️ 👌
 🙅❓🧑‍🤝‍🧑 ➡️ 🚧🔓
 🧫👍 ➡️ 🔨🗑️🏷️ 🔀 🧫💖 ➡️ 🆕🙏🔙🚧
-📐👍 ➡️ 📝🗺️🧰☝️ 🚫🧰🧰
+📐👍 ➡️ `superpowers:writing-plans` ☝️ 🚫🧰🧰
 🚨🚧🚨
 
 🚩🚩🚩
@@ -137,7 +140,7 @@ description: "You MUST use this before any creative work - creating features, bu
 
 🌐🖼️🤝
 🛠️🙅🎛️
-⏰👀🎯 ➡️ 1️⃣💬🎁☝️ 🌐🖼️❓
+⏰👀🎯 ➡️ 1️⃣💬🎁☝️ `This might be easier if I show you. Want me to open a browser tab with some mockups?`
 🙅 ➡️ 🗣️🔤 🚫🔁🎁
 ❓👀✨❓ ➡️ 🖼️🌐 🔀 🔤💬
-👍 ➡️ 📂🌐🖼️📖🥇 ⏩ 🖥️🏁
+👍 ➡️ 📖 `visual-companion.md` 🥇 ⏩ 🖥️🏁

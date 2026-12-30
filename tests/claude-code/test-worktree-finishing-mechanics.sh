@@ -75,7 +75,7 @@ run_case() {
 # .gitignore edits on exit 1.
 ignore_check_uses_selected_dir() {
     local check repo outside out rc
-    check="$(skill_fence "$USING_SKILL" '#### Safety Verification (project-local directories only)')"
+    check="$(skill_fence "$USING_SKILL" '🛡️ 📂🏠')"
     if [[ -z "$check" ]]; then
         fail "no bash fence under Safety Verification"
         return
@@ -131,8 +131,8 @@ run_base_check() {
 # DIVERGED: without resetting when HEAD and <START_HEAD> diverged.
 base_check_states() {
     local step0 check seed origin user a b c step0_out start_a start_b branch out rc
-    step0="$(skill_fence "$USING_SKILL" '## Step 0: Detect Existing Isolation')"
-    check="$(skill_fence "$USING_SKILL" '**Verify the base commit before Step 2.**')"
+    step0="$(skill_fence "$USING_SKILL" '0️⃣ 🔍🏝️❓')"
+    check="$(skill_fence "$USING_SKILL" '🔍🆔 ⏩🚪 2️⃣')"
     if [[ -z "$check" ]]; then
         fail "no bash fence after \"Verify the base commit before Step 2.\""
         return
@@ -219,7 +219,7 @@ creation_snippet_keeps_path_under_zsh() {
         echo "  [SKIP] zsh is not installed"
         return
     fi
-    create="$(skill_fence "$USING_SKILL" '#### Create the Worktree')"
+    create="$(skill_fence "$USING_SKILL" '🏗️🌳')"
     if [[ -z "$create" ]]; then
         fail "no bash fence under Create the Worktree"
         return
@@ -256,7 +256,7 @@ setup_runs_poetry() {
 # fence runs.
 poetry_install_only_for_poetry_projects() {
     local setup bin dir
-    setup="$(skill_fence "$USING_SKILL" '## Step 2: Project Setup')"
+    setup="$(skill_fence "$USING_SKILL" '2️⃣ 📦')"
     if [[ -z "$setup" ]]; then
         fail "no bash fence under Step 2: Project Setup"
         return
@@ -301,10 +301,10 @@ poetry_install_only_for_poetry_projects() {
 # The two Step 2 checks in finishing-a-development-branch, by the line that
 # leads into each: untracked/modified files, then surviving .superpowers/
 # workspace and brainstorm directories.
-UNTRACKED_CHECK='If `GIT_DIR != GIT_COMMON`, list files that exist only in this worktree:'
-SUPERPOWERS_CHECK="Superpowers' own plan workspaces and persisted brainstorm sessions ignore"
+UNTRACKED_CHECK='`GIT_DIR != GIT_COMMON` ➡️ 📋📄📍☝️'
+SUPERPOWERS_CHECK='🦸📂🙈🌿'
 # The section whose first bash fence is the plain `git worktree remove` block.
-CLEANUP_HEADING='## Step 6: Cleanup Workspace'
+CLEANUP_HEADING='6️⃣ 🧹🌳'
 
 # Make REPO with one commit whose .gitignore holds IGNORES, and a linked
 # worktree for branch feat at REPO/.worktrees/feat.

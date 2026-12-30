@@ -33,7 +33,9 @@ description: Use when implementing any feature or bugfix, before writing impleme
 👎 🏷️🌫️ ⏩ 🤡🤡🤡 ⏩ 🤡🔢
 
 🔴🔍 ‼️🚫🙈
-🏃🧪📄
+```bash
+npm test path/to/test.test.ts
+```
 🧪🔴 🚫💥 ➕ 💬🔮✔️ ➕ ⬅️🕳️✨ 🚫🔤❌
 🟢❓ ➡️ 🧪🏚️ 🔧🧪
 💥❓ ➡️ 🔧💥 🔁 🔴✔️
@@ -44,10 +46,13 @@ description: Use when implementing any feature or bugfix, before writing impleme
 🚫➕✨ 🚫♻️👥
 
 🟢🔍 ‼️
-🏃🧪 ⏩ 🧪🟢 ➕ 🧪👥🟢 ➕ 📤🧼
+```bash
+npm test path/to/test.test.ts
+```
+🧪🟢 ➕ 🧪👥🟢 ➕ 📤🧼
 🧪🔴 ➡️ 🔧💻 🚫🔧🧪
 🧪👥🔴 ➡️ 🔧☀️
-🧪👥 🟰 🧪🏠💯 🚫📄☝️
+🧪👥 🟰 🧪🏠💯 🚫📄☝️ `pytest` 🔀 `npm test` 🔀 `cargo test`
 📋1️⃣📄 ➡️ 🏃🧪💯🙂‍↕️
 🔴👀 ➡️ 📰🏷️ 🤐🟰🤥
 
@@ -60,7 +65,7 @@ description: Use when implementing any feature or bugfix, before writing impleme
 🤏 1️⃣🎯 🔗🏷️ ➡️ ✂️
 ☀️ 🏷️🎭 🚫 🏷️🧪1️⃣
 🎯 👀🔌💖
-✍️🧪 ➡️ 📖📂💎🧪
+✍️🧪 ➡️ 📖 `writing-good-tests.md`
   🏷️🔀💻➡️🔴 ⏩🚪 ✍️
   🔍🎭✔️ 🚫🔍🤡
   🧪💻 ➡️ 📂🧪 🚫🏭
@@ -86,10 +91,10 @@ description: Use when implementing any feature or bugfix, before writing impleme
 
 🖼️🐛
 🐛 📧🕳️👌
-🔴 🧪 📧🕳️ ➡️ 💬📧🙏
-🔍🔴 🏃 ➡️ ❌ 🔮📧🙏 👻
-🟢 💻 📧🕳️❓ ➡️ 💥📧🙏
-🔍🟢 🏃 ➡️ ✅
+🔴 🧪 📧🕳️ ➡️ 💬 `Email required`
+🔍🔴 `npm test` ➡️ `FAIL: expected 'Email required', got undefined`
+🟢 💻 📧🕳️❓ ➡️ 💥 `Email required`
+🔍🟢 `npm test` ➡️ `PASS`
 ♻️ 📧📛📱 ➡️ 🧰✂️
 
 ☑️🏁

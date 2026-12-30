@@ -7,11 +7,12 @@ description: Use when creating new skills, editing existing skills, or verifying
 
 👀
 👑 ✍️🧰 🟰 🔴🟢♻️📚
-🏠🧰📂 ⬅️ 🤖🏠 📂📚📖🛣️
+🏠🧰📂 `~/.claude/skills/` ⬅️ `Claude Code` 🔀 `~/.agents/skills/` ⬅️ `Codex` `Copilot CLI` `Gemini CLI`
+📖 `../using-superpowers/references/gemini-tools.md` ⬅️ `Gemini CLI`
 🧪🐣😰 ⏩ 👀🔴 ⏩ ✍️🧰 ⏩ 👀🟢 ⏩ ♻️🕳️
 🚫👀🐣❌ ➡️ 🤷🧰🎯
-‼️🧰🔴🟢 🥇🧠
-📂🏛️✨📚
+‼️ `superpowers:test-driven-development` 🥇🧠
+🏛️✨📚 `references/anthropic-best-practices.md`
 
 🧰❓
 🧰 🟰 📚 🪜🧩🛠️ ♻️
@@ -39,18 +40,21 @@ description: Use when creating new skills, editing existing skills, or verifying
 📚 📖🔌
 
 📂
-📂🧰🧰🧰
-  📂🧰🏷️
-    📄🧰‼️
-    📄➕❓
+```
+skills/
+  skill-name/
+    SKILL.md
+    supporting-file.*
+```
+‼️ `SKILL.md` ❓ `supporting-file.*`
 🥞🏷️🔎
 📄✂️ ⬅️ 📚🐘💯📏 🔀 🛠️♻️
 📄🤝 ⬅️ 👑🧩 🔀 💻🤏 🔀 ➕
 
 ✍️🧰📄
-🏷️📝 🟰 ⏰☝️ 🚫🪜 🤷 🐣📖🏷️➡️🙈🧰
-🏷️🔀✂️ ➡️ 📖📂🔎🥇
-🔀🗺️ ➡️ 📖📂🔀🗺️🥇
+`description` 🟰 `Use when...` ⏰☝️ 🚫🪜 🤷 🐣📖🏷️➡️🙈🧰
+🏷️🔀✂️ ➡️ 📖 `references/discovery.md` 🥇
+🔀🗺️ ➡️ 📖 `references/flowcharts.md` 🥇
 
 🖼️💻
 1️⃣💎 👑 🥉🥉🥉
@@ -62,7 +66,7 @@ description: Use when creating new skills, editing existing skills, or verifying
 🧰📄☝️ ⬅️ 📏🤏
 🧰📄➕🛠️ ⬅️ 💻♻️
 🧰📄➕📚📚➕🛠️ ⬅️ 📚🐘
-🛠️🏃 ⬅️ 🐚🛠️ 🔀 🟩🛠️ 🚫🛠️☝️ 🤷 🚫👍💥
+🛠️🏃 ✅ `bash scripts/tool.sh` ✅ `node scripts/tool.js` ❌ `scripts/tool.sh` 🤷 `Permission denied`
 
 ⚖️🔩
 🚨 🚫🧪🔴 ➡️ 🚫🧰 🚨
@@ -89,7 +93,7 @@ description: Use when creating new skills, editing existing skills, or verifying
 ‼️ ➡️ 🧪⏩🚀 🚫🚪
 
 🎨↔️💥
-😰💔📏 ➡️ ✅ 🚫➕🙃💬➕🚩 📂🛡️ 🔀 ❌ 🪶💁
+😰💔📏 ➡️ ✅ 🚫➕🙃💬➕🚩 📖 `references/bulletproofing.md` 🔀 ❌ 🪶💁
 📤🎨❌ ➡️ ✅ 🍳🧩🔢 🔀 ❌ 🚫🚫🚫
 📤🕳️ ➡️ ✅ 🗂️‼️🕳️ 🔀 ❌ 💬🔔
 🎭⬅️❓ ➡️ ✅ ❓👀➡️🎬 🔀 ❌ ♾️➕🚪
@@ -98,7 +102,7 @@ description: Use when creating new skills, editing existing skills, or verifying
 🚫🚪📏 ➡️ 🏗️🔁
 
 🛡️🙃
-📏💥 ➡️ 📖📂🛡️🥇 🕳️🔒 👻🔤 🙃💬 🚩📋
+📏💥 ➡️ 📖 `references/bulletproofing.md` 🥇 🕳️🔒 👻🔤 🙃💬 🚩📋
 
 🔴🟢♻️🧰
 🔴 🐣😰🚫🧰 ➡️ 📝 🔀❓ 🙃💬💯❓ 😰❓
@@ -111,7 +115,7 @@ description: Use when creating new skills, editing existing skills, or verifying
   4️⃣ 🖐️📖🚩🚩🚩
   5️⃣ 📊🔀 👯👯👯✅ 🔀 🎲🎲🎲➡️🔩
 🔬🔤 🙅🟰 🐣😰
-📂🧪🐣📚
+📖 `references/testing-skills-with-subagents.md`
 
 👎
 ❌ 📖👴🕰️ 🤷 ☝️🎯
@@ -130,9 +134,9 @@ description: Use when creating new skills, editing existing skills, or verifying
 ☑️ 🏃🚫🧰📝💯
 ☑️ 🙃🧩🔎
 🟢
-☑️ 🏷️🔡🔢➖ 🟰📂🏷️
-☑️ 🏷️➕📝 📏🧢
-☑️ 📝⏰🎯
+☑️ `name` 🔡🔢➖ 🟰📂🏷️ ⬇️6️⃣4️⃣
+☑️ `name` ➕ `description` ⬇️1️⃣0️⃣2️⃣4️⃣ 📖 `https://agentskills.io/specification`
+☑️ `Use when...` 🎯
 ☑️ 📝👤🥉
 ☑️ 🔎🔑🔤
 ☑️ 👀👑
