@@ -62,11 +62,15 @@ class TestBootstrapContent:
         assert content.rstrip().endswith("</EXTREMELY_IMPORTANT>")
 
     def test_contains_using_superpowers_body(self):
+        m = _load()
         content = _bootstrap()
-        # A distinctive line from the skill body proves the real SKILL.md was
-        # embedded, not a stub.
         assert "You have superpowers" in content
-        assert "## The Rule" in content
+        # The whole skill body is embedded, not a stub or an excerpt.
+        skill = os.path.join(m._skills_dir(), "using-superpowers", "SKILL.md")
+        with open(skill, encoding="utf-8") as f:
+            body = f.read().split("\n---\n", 1)[1].strip()
+        assert body
+        assert body in content
 
     def test_frontmatter_stripped(self):
         content = _bootstrap()
