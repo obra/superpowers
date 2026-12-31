@@ -15,23 +15,21 @@ let cachedBootstrap: string | null | undefined;
 
 export default function superpowersPiExtension(pi: ExtensionAPI) {
 	let injectBootstrap = true;
-
-	pi.on("resources_discover", async () => ({
-		skillPaths: [skillsDir],
-	}));
+	let bootstrapTimestamp = Date.now();
 
 	pi.on("session_start", async () => {
 		injectBootstrap = true;
+		bootstrapTimestamp = Date.now();
 	});
 
 	pi.on("session_compact", async () => {
 		injectBootstrap = true;
+		bootstrapTimestamp = Date.now();
 	});
 
-	pi.on("agent_end", async () => {
-		injectBootstrap = false;
-	});
-
+	// Messages returned from a context handler are sent to the provider but never
+	// written to session history, so the bootstrap has to be injected into every
+	// provider request, on every prompt, for the whole session.
 	pi.on("context", async (event) => {
 		if (!injectBootstrap) return;
 		if (event.messages.some(messageContainsBootstrap)) return;
@@ -42,7 +40,7 @@ export default function superpowersPiExtension(pi: ExtensionAPI) {
 		const bootstrapMessage = {
 			role: "user" as const,
 			content: [{ type: "text" as const, text: bootstrap }],
-			timestamp: Date.now(),
+			timestamp: bootstrapTimestamp,
 		};
 
 		const insertAt = firstNonCompactionSummaryIndex(event.messages);

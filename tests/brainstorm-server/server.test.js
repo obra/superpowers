@@ -9,6 +9,7 @@
  */
 
 const { spawn } = require('child_process');
+const { once } = require('events');
 const http = require('http');
 const WebSocket = require('ws');
 const fs = require('fs');
@@ -32,6 +33,19 @@ function cleanup() {
 
 async function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+// fs.watch delivery latency varies widely by platform: on macOS, FSEvents
+// has been observed delivering events anywhere from ~100ms to over 2s after
+// the write. File-watching tests poll for the outcome instead of sleeping a
+// fixed interval, so a slow event neither fails its own test nor arrives
+// during the next one.
+async function waitFor(condition, message, timeoutMs = 5000) {
+  const deadline = Date.now() + timeoutMs;
+  while (!condition()) {
+    if (Date.now() > deadline) throw new Error(message);
+    await sleep(25);
+  }
 }
 
 async function fetch(url) {
@@ -58,12 +72,14 @@ function startServer() {
 async function waitForServer(server) {
   let stdout = '';
   let stderr = '';
+  const waitForError = message =>
+    waitFor(() => stderr.includes(message), `Expected stderr to include ${message}`);
 
   return new Promise((resolve, reject) => {
     server.stdout.on('data', (data) => {
       stdout += data.toString();
       if (stdout.includes('server-started')) {
-        resolve({ stdout, stderr, getStdout: () => stdout });
+        resolve({ stdout, waitForError });
       }
     });
     server.stderr.on('data', (data) => { stderr += data.toString(); });
@@ -115,7 +131,38 @@ async function runTests() {
 
   const server = startServer();
   let stdoutAccum = '';
-  server.stdout.on('data', (data) => { stdoutAccum += data.toString(); });
+  // Unlike stdoutAccum, never reset: lets a test wait until the server has
+  // processed a specific file event.
+  let serverLog = '';
+  server.stdout.on('data', (data) => {
+    stdoutAccum += data.toString();
+    serverLog += data.toString();
+  });
+  const screenLogged = (type, filePath) =>
+    serverLog.includes(JSON.stringify({ type, file: filePath }));
+
+  // Drains file events still in flight from earlier tests, which can each
+  // trigger a reload and clear state/events. fs.watch delivers events in
+  // order, so once the server has processed a file written now, every
+  // earlier event has been handled too.
+  let barrierCount = 0;
+  async function settleWatcher() {
+    const barrier = path.join(CONTENT_DIR, `barrier-${++barrierCount}.html`);
+    fs.writeFileSync(barrier, '<h2>Barrier</h2>');
+    await waitFor(() => screenLogged('screen-added', barrier),
+      'Server should process the barrier file');
+  }
+
+  // The server logs a screen on stdout and broadcasts its reload in the same
+  // tick, but the two reach this process on separate channels, so stdout can
+  // win. The server answers a ping on the same socket after the reload, so
+  // once the pong arrives, every reload sent before it has arrived too.
+  function drainSocket(ws) {
+    let ponged = false;
+    ws.once('pong', () => { ponged = true; });
+    ws.ping();
+    return waitFor(() => ponged, 'Server should answer the ping');
+  }
 
   let initialStdout = '';
   let passed = 0;
@@ -140,7 +187,7 @@ async function runTests() {
   }
 
   try {
-    const { stdout } = await waitForServer(server);
+    const { stdout, waitForError } = await waitForServer(server);
     initialStdout = stdout;
     assertStartedOnExpectedPort(initialStdout);
 
@@ -209,6 +256,20 @@ async function runTests() {
       assert(!res.body.includes('<!-- CONTENT -->'), 'Placeholder should be replaced');
       assert(res.body.includes('Pick a layout'), 'Fragment content should be present');
       assert(res.body.includes('data-choice="a"'), 'Fragment interactive elements intact');
+    });
+
+    await test('preserves literal replacement tokens in content fragments', async () => {
+      const tokens = ["$'", '$`', '$&', '$$', '$1', '$<name>'];
+      const fragment = '<h2>Literal tokens</h2><pre>' + tokens.join(' | ') + '</pre>';
+      fs.writeFileSync(path.join(CONTENT_DIR, 'literal-tokens.html'), fragment);
+      await sleep(300);
+
+      const res = await fetch(`http://localhost:${TEST_PORT}/`);
+      assert.strictEqual(res.status, 200);
+      assert(res.body.includes(fragment), 'Fragment must be inserted verbatim');
+      assert.strictEqual(res.body.split('<div class="header">').length - 1, 1, 'Frame chrome must not be duplicated');
+      assert(!res.body.includes('<!-- CONTENT -->'), 'Replacement tokens must not restore the placeholder');
+      assert(res.body.includes('WebSocket'), 'Helper must still be injected');
     });
 
     await test('serves newest file by mtime', async () => {
@@ -352,6 +413,7 @@ async function runTests() {
 
     await test('writes choice events to state/events', async () => {
       // Clean up events from prior tests
+      await settleWatcher();
       const eventsFile = path.join(STATE_DIR, 'events');
       if (fs.existsSync(eventsFile)) fs.unlinkSync(eventsFile);
 
@@ -402,10 +464,9 @@ async function runTests() {
       });
 
       fs.writeFileSync(path.join(CONTENT_DIR, 'multi-client.html'), '<h2>Multi</h2>');
-      await sleep(500);
 
-      assert(ws1Reload, 'Client 1 should receive reload');
-      assert(ws2Reload, 'Client 2 should receive reload');
+      await waitFor(() => ws1Reload, 'Client 1 should receive reload');
+      await waitFor(() => ws2Reload, 'Client 2 should receive reload');
       ws1.close();
       ws2.close();
     });
@@ -417,8 +478,10 @@ async function runTests() {
       await sleep(100);
 
       // This should not throw even though ws1 is closed
-      fs.writeFileSync(path.join(CONTENT_DIR, 'after-close.html'), '<h2>After</h2>');
-      await sleep(300);
+      const afterClose = path.join(CONTENT_DIR, 'after-close.html');
+      fs.writeFileSync(afterClose, '<h2>After</h2>');
+      await waitFor(() => screenLogged('screen-added', afterClose),
+        'Server should process the new screen');
       // If we got here without error, the test passes
     });
 
@@ -449,16 +512,16 @@ async function runTests() {
       });
 
       fs.writeFileSync(path.join(CONTENT_DIR, 'watch-new.html'), '<h2>New</h2>');
-      await sleep(500);
 
-      assert(gotReload, 'Should send reload on new file');
+      await waitFor(() => gotReload, 'Should send reload on new file');
       ws.close();
     });
 
     await test('sends reload on .html file change', async () => {
       const filePath = path.join(CONTENT_DIR, 'watch-change.html');
       fs.writeFileSync(filePath, '<h2>Original</h2>');
-      await sleep(500);
+      await waitFor(() => screenLogged('screen-added', filePath),
+        'Server should process the original file');
 
       const ws = new WebSocket(`ws://localhost:${TEST_PORT}/?key=${TOKEN}`);
       await new Promise(resolve => ws.on('open', resolve));
@@ -469,41 +532,46 @@ async function runTests() {
       });
 
       fs.writeFileSync(filePath, '<h2>Modified</h2>');
-      await sleep(500);
 
-      assert(gotReload, 'Should send reload on file change');
+      await waitFor(() => gotReload, 'Should send reload on file change');
       ws.close();
     });
 
     await test('does NOT send reload for non-.html files', async () => {
+      await settleWatcher();
       const ws = new WebSocket(`ws://localhost:${TEST_PORT}/?key=${TOKEN}`);
       await new Promise(resolve => ws.on('open', resolve));
 
-      let gotReload = false;
+      let reloads = 0;
       ws.on('message', (data) => {
-        if (JSON.parse(data.toString()).type === 'reload') gotReload = true;
+        if (JSON.parse(data.toString()).type === 'reload') reloads++;
       });
 
       fs.writeFileSync(path.join(CONTENT_DIR, 'data.txt'), 'not html');
-      await sleep(500);
+      await settleWatcher();
+      await drainSocket(ws);
 
-      assert(!gotReload, 'Should NOT reload for non-HTML files');
+      // The only reload is the one for settleWatcher's own file.
+      assert.strictEqual(reloads, 1, 'Should NOT reload for non-HTML files');
       ws.close();
     });
 
     await test('does NOT send reload for ._*.html resource-fork dotfiles', async () => {
+      await settleWatcher();
       const ws = new WebSocket(`ws://localhost:${TEST_PORT}/?key=${TOKEN}`);
       await new Promise(resolve => ws.on('open', resolve));
 
-      let gotReload = false;
+      let reloads = 0;
       ws.on('message', (data) => {
-        if (JSON.parse(data.toString()).type === 'reload') gotReload = true;
+        if (JSON.parse(data.toString()).type === 'reload') reloads++;
       });
 
       fs.writeFileSync(path.join(CONTENT_DIR, '._sidecar.html'), 'resource fork');
-      await sleep(500);
+      await settleWatcher();
+      await drainSocket(ws);
 
-      assert(!gotReload, 'a ._ dotfile appearing must not trigger a reload');
+      // The only reload is the one for settleWatcher's own file.
+      assert.strictEqual(reloads, 1, 'a ._ dotfile appearing must not trigger a reload');
       ws.close();
     });
 
@@ -514,29 +582,27 @@ async function runTests() {
       assert(fs.existsSync(eventsFile));
 
       fs.writeFileSync(path.join(CONTENT_DIR, 'clear-events.html'), '<h2>New screen</h2>');
-      await sleep(500);
 
-      assert(!fs.existsSync(eventsFile), 'state/events should be cleared on new screen');
+      await waitFor(() => !fs.existsSync(eventsFile), 'state/events should be cleared on new screen');
     });
 
     await test('logs screen-added on new file', async () => {
       stdoutAccum = '';
       fs.writeFileSync(path.join(CONTENT_DIR, 'log-test.html'), '<h2>Log</h2>');
-      await sleep(500);
 
-      assert(stdoutAccum.includes('screen-added'), 'Should log screen-added');
+      await waitFor(() => stdoutAccum.includes('screen-added'), 'Should log screen-added');
     });
 
     await test('logs screen-updated on file change', async () => {
       const filePath = path.join(CONTENT_DIR, 'log-update.html');
       fs.writeFileSync(filePath, '<h2>V1</h2>');
-      await sleep(500);
+      await waitFor(() => screenLogged('screen-added', filePath),
+        'Server should process V1');
 
       stdoutAccum = '';
       fs.writeFileSync(filePath, '<h2>V2</h2>');
-      await sleep(500);
 
-      assert(stdoutAccum.includes('screen-updated'), 'Should log screen-updated');
+      await waitFor(() => stdoutAccum.includes('screen-updated'), 'Should log screen-updated');
     });
 
     // ========== Helper.js Content ==========
@@ -575,9 +641,61 @@ async function runTests() {
       return Promise.resolve();
     });
 
+    // ========== File Errors ==========
+    console.log('\n--- File Errors ---');
+    const root = `http://localhost:${TEST_PORT}/`;
+
+    await test('an unreadable screen returns 500 on both routes and recovers', async () => {
+      if (process.platform === 'win32' || process.getuid() === 0) skip('needs non-root POSIX permissions');
+      const screen = path.join(CONTENT_DIR, 'locked.html');
+      fs.writeFileSync(screen, '<h2>Recovered</h2>', { mode: 0o000 });
+      try {
+        const page = await fetch(root);
+        assert.strictEqual(page.status, 500);
+        assert(!page.body.includes(CONTENT_DIR), 'error page should hide local paths');
+        assert.strictEqual((await fetch(root + 'files/locked.html')).status, 500);
+        await waitForError('Request failed: GET /:');
+        await waitForError('Request failed: GET /files/locked.html:');
+      } finally { fs.chmodSync(screen, 0o644); }
+      const recovered = await fetch(root);
+      assert.strictEqual(recovered.status, 200);
+      assert(recovered.body.includes('Recovered'));
+    });
+
+    await test('the next screen reloads even when recording and clearing choices fail', async () => {
+      await settleWatcher();
+      const events = path.join(STATE_DIR, 'events');
+      fs.mkdirSync(events); // A directory blocks both append and unlink, even as root.
+      const ws = new WebSocket(`ws://localhost:${TEST_PORT}/?key=${TOKEN}`);
+      try {
+        await once(ws, 'open');
+        ws.send(JSON.stringify({ type: 'click', choice: 'a' }));
+        await waitForError('Failed to record choice:');
+        let reloaded = false;
+        ws.on('message', data => { if (JSON.parse(data).type === 'reload') reloaded = true; });
+        fs.writeFileSync(path.join(CONTENT_DIR, 'next.html'), '<h2>Next</h2>');
+        await waitForError('Failed to clear events:');
+        await waitFor(() => reloaded, 'the next screen should reload');
+      } finally {
+        ws.close();
+        fs.rmdirSync(events);
+      }
+    });
+
+    // Run last because the tests share the watched directory.
+    await test('the server keeps answering 500 after its content folder disappears', async () => {
+      fs.rmSync(CONTENT_DIR, { recursive: true });
+      const page = await fetch(root);
+      assert.strictEqual(page.status, 500);
+      assert(page.body.includes('WebSocket'), 'error page should keep the reload helper');
+      assert.strictEqual((await fetch(root)).status, 500);
+      await waitForError('Request failed: GET /: ENOENT');
+    });
+
     // ========== Summary ==========
     console.log(`\n--- Results: ${passed} passed, ${failed} failed, ${skipped} skipped ---`);
-    if (failed > 0) process.exit(1);
+    // exitCode, not exit(): exit() would skip the finally below and orphan the server.
+    if (failed > 0) process.exitCode = 1;
 
   } finally {
     server.kill();

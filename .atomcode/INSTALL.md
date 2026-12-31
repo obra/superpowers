@@ -2,7 +2,9 @@
 
 ## Prerequisites
 
-- [AtomCode](https://atomgit.com) installed (5.0.0+; hooks support is required)
+- [AtomCode](https://atomgit.com) 5.3.2 or later. Earlier versions install the
+  plugin but reject its session-start hook (`hooks/run-hook.cmd`), so the
+  bootstrap never loads.
 
 ## Installation
 
@@ -37,7 +39,7 @@ version directly:
 
 ```bash
 atomcode plugin marketplace add https://github.com/obra/superpowers
-atomcode plugin install superpowers@superpowers
+atomcode plugin install superpowers@superpowers-dev
 atomcode plugin trust superpowers
 ```
 
@@ -45,7 +47,7 @@ A local checkout works the same way with a `file://` URL:
 
 ```bash
 atomcode plugin marketplace add file:///path/to/superpowers
-atomcode plugin install superpowers@superpowers
+atomcode plugin install superpowers@superpowers-dev
 atomcode plugin trust superpowers
 ```
 
@@ -83,9 +85,12 @@ atomcode plugin trust superpowers
 ### Bootstrap not appearing
 
 1. Check that the plugin is installed: `atomcode plugin list`
-2. Check that the plugin's hooks are trusted: `atomcode plugin list` shows
-   trust state — if untrusted, run `atomcode plugin trust superpowers`
-3. Restart AtomCode after install/trust changes
+2. Check that the plugin's hooks are trusted: `atomcode hooks list` lists
+   untrusted plugin hooks — if Superpowers is there, run
+   `atomcode plugin trust superpowers`
+3. If trusting fails because the hook configuration is incompatible, update
+   AtomCode to 5.3.2 or later
+4. Restart AtomCode after install/trust changes
 
 ### Skills not found
 

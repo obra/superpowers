@@ -8,6 +8,21 @@
 # artifacts. A stale ledger misread as current progress makes controllers
 # skip whole task sequences — plan-scoping removes that failure structurally.
 #
+# Basename slugs collide when two plans share a filename (docs/alpha/plan.md
+# vs docs/beta/plan.md), so each workspace records its owning plan's path in
+# a plan-path marker (repo-relative in-repo, absolute outside). A workspace
+# owned by a different plan is skipped and the slug disambiguated with the
+# plan's parent-directory name, then a counter up to 100. Each candidate is
+# claimed lock-free by staging a populated .plan-path.<pid> file and atomically
+# linking it to plan-path (falling back to noclobber creation on filesystems
+# without hardlinks). A workspace with no marker
+# predates the marker scheme and is adopted for the current plan so in-flight
+# workspaces keep resolving — which means the first collision on such a
+# legacy workspace adopts instead of detecting; acceptable, marker-less
+# workspaces age out as plans finish. A plan file that no longer exists
+# resolves to the workspace whose marker already names it (#2630), so the
+# tasks after the one that deleted it still complete and review.
+#
 # The workspace lives in the working tree (not under .git/) because Claude Code
 # treats .git/ as a protected path and denies agent writes there — which blocks
 # an implementer subagent from writing its report file. A self-ignoring
@@ -17,24 +32,201 @@
 # Single source of truth for the workspace location, so task-brief and
 # review-package cannot drift to different directories.
 #
-# Usage: sdd-workspace PLAN_FILE
+# The repository is the current directory's (see sdd-repo). -C DIR runs as
+# if started in DIR, the way git -C does: a caller working on another
+# checkout or worktree needs no `cd DIR ;` prefix, a compound that harnesses
+# cannot allowlist because DIR differs on every run (#1799).
+#
+# Usage: sdd-workspace [-C DIR] PLAN_FILE
 set -euo pipefail
 
+here=$(cd "$(dirname "$0")" && pwd)
+if [ "${1:-}" = "-C" ]; then
+  [ -d "${2:-}" ] || { echo "bad -C directory: ${2:-}" >&2; exit 2; }
+  cd "$2"
+  shift 2
+fi
+
 if [ $# -ne 1 ]; then
-  echo "usage: sdd-workspace PLAN_FILE" >&2
+  echo "usage: sdd-workspace [-C DIR] PLAN_FILE" >&2
   exit 2
 fi
 
 plan=$1
-[ -f "$plan" ] || { echo "no such plan file: $plan" >&2; exit 2; }
+[ ! -e "$plan" ] || [ -f "$plan" ] || { echo "no such plan file: $plan" >&2; exit 2; }
 
 slug=$(basename "$plan" .md)
 [ -n "$slug" ] && [ "$slug" != "." ] && [ "$slug" != ".." ] \
   || { echo "cannot derive a workspace name from: $plan" >&2; exit 2; }
 
-root=$(git rev-parse --show-toplevel)
+# Physical path, spelled the way pwd -P spells the plan path below: on Git
+# Bash, rev-parse prints C:/Users/... while pwd prints /c/Users/..., and the
+# repo-relative marker check needs both in the same form. Two steps, so a
+# failing sdd-repo stops the script instead of handing cd an empty path.
+# Invoke via bash rather than direct exec: some extractors (Python zipfile)
+# strip Unix exec bits when unpacking marketplace packages (#2040).
+toplevel=$("${BASH:-bash}" "$here/sdd-repo")
+root=$(CDPATH='' cd -- "$toplevel" && pwd -P)
 base="$root/.superpowers/sdd"
-dir="$base/$slug"
-mkdir -p "$dir"
-printf '*\n' > "$base/.gitignore"
-cd "$dir" && pwd
+
+# Normalize the plan path (physical directory, so relative/absolute/../
+# spellings of one plan compare equal) and express it as the marker value:
+# repo-relative when the plan lives under the repo root, absolute otherwise.
+# Collapse lexical . and .. segments, then walk up to the deepest existing ancestor
+# so deleted plans under removed subdirectories still resolve their claimed workspace.
+case "$plan" in
+  /*|[A-Za-z]:/*) raw_abs=$plan ;;
+  *) raw_abs="$(pwd -P)/$plan" ;;
+esac
+
+IFS=/ read -r -a raw_parts <<< "$raw_abs"
+parts=()
+for seg in "${raw_parts[@]}"; do
+  case "$seg" in
+    ""|.) continue ;;
+    ..) [ ${#parts[@]} -gt 0 ] && unset "parts[$((${#parts[@]} - 1))]" || true ;;
+    *) parts+=("$seg") ;;
+  esac
+done
+
+lex_abs=""
+for seg in "${parts[@]+"${parts[@]}"}"; do
+  case "$lex_abs" in
+    ""|[A-Za-z]:) lex_abs="${lex_abs}${lex_abs:+/}$seg" ;;
+    *) lex_abs="$lex_abs/$seg" ;;
+  esac
+done
+[ -n "$lex_abs" ] || lex_abs="/"
+case "$raw_abs" in
+  [A-Za-z]:/*) ;;
+  *) [ "${lex_abs#/}" != "$lex_abs" ] || lex_abs="/$lex_abs" ;;
+esac
+
+plan_base=${lex_abs##*/}
+probe=${lex_abs%/*}
+[ -n "$probe" ] || probe="/"
+tail=""
+while [ ! -d "$probe" ]; do
+  seg=${probe##*/}
+  tail="${seg}${tail:+/$tail}"
+  parent_probe=${probe%/*}
+  [ -n "$parent_probe" ] || parent_probe="/"
+  [ "$parent_probe" = "$probe" ] && break
+  probe=$parent_probe
+done
+[ -d "$probe" ] || { echo "no such plan file: $plan" >&2; exit 2; }
+
+probe_phys=$(CDPATH='' cd -- "$probe" && pwd -P)
+[ "$probe_phys" = "/" ] && probe_phys=""
+plan_dir="${probe_phys}${tail:+/$tail}"
+[ -n "$plan_dir" ] || plan_dir="/"
+plan_abs="$plan_dir/$plan_base"
+case "$plan_abs" in
+  "$root"/*) plan_id=${plan_abs#"$root"/} ;;
+  *)         plan_id=$plan_abs ;;
+esac
+
+parent=$(basename "$plan_dir")
+
+# On Windows (Git Bash, MSYS2, Cygwin) print C:/Users/... rather than
+# /c/Users/... or /tmp/...: the caller may be PowerShell or another native
+# tool, which can't resolve MSYS paths, and bash accepts this form too.
+# Only the printed path changes; the plan-path markers above keep pwd -P's
+# spelling, so existing workspaces still match their plans.
+print_dir() {
+  CDPATH='' cd -- "$1"
+  if command -v cygpath >/dev/null 2>&1; then cygpath -m "$PWD"; else pwd; fi
+}
+
+find_claimed() {
+  local cand="$base/$slug"
+  if [ -f "$cand/plan-path" ] && [ "$(cat "$cand/plan-path")" = "$plan_id" ]; then
+    printf '%s\n' "$cand"; return 0
+  fi
+  cand="$base/$slug-$parent"
+  if [ -f "$cand/plan-path" ] && [ "$(cat "$cand/plan-path")" = "$plan_id" ]; then
+    printf '%s\n' "$cand"; return 0
+  fi
+  local n=2
+  while [ "$n" -le 100 ]; do
+    cand="$base/$slug-$parent-$n"
+    if [ -f "$cand/plan-path" ] && [ "$(cat "$cand/plan-path")" = "$plan_id" ]; then
+      printf '%s\n' "$cand"; return 0
+    fi
+    n=$((n + 1))
+  done
+  return 1
+}
+
+if [ ! -f "$plan_abs" ]; then
+  if [ -d "$base" ] && dir=$(find_claimed); then
+    print_dir "$dir"
+    exit 0
+  fi
+  echo "no such plan file: $plan" >&2
+  exit 2
+fi
+
+mkdir -p "$base" 2>/dev/null && [ -d "$base" ] && [ -w "$base" ] \
+  || { echo "sdd-workspace: $base is not a writable directory" >&2; exit 2; }
+
+# Create-only: a repo may commit its own .gitignore here (e.g. to version
+# progress.md ledgers); overwriting it would revert that on every run.
+[ -e "$base/.gitignore" ] || (set -C; printf '*\n' > "$base/.gitignore") 2>/dev/null || true
+
+tmp_marker=""
+cleanup_marker() {
+  if [ -n "$tmp_marker" ]; then
+    rm -f -- "$tmp_marker"
+  fi
+}
+trap cleanup_marker EXIT
+
+# True when the workspace at $1 is (or becomes) this plan's: an existing
+# marker must name this plan; a missing marker means a new workspace or a
+# pre-marker legacy one, and either way the plan claims it atomically by
+# staging a populated marker file and linking it into place.
+claim_candidate() {
+  local cand=$1
+  if [ -e "$cand" ] && [ ! -d "$cand" ]; then
+    return 1
+  fi
+  mkdir -p "$cand" 2>/dev/null || return 1
+  if [ -f "$cand/plan-path" ]; then
+    [ "$(cat "$cand/plan-path")" = "$plan_id" ] && { dir=$cand; return 0; }
+    return 1
+  fi
+  tmp_marker="$cand/.plan-path.$$"
+  { printf '%s\n' "$plan_id" > "$tmp_marker"; } 2>/dev/null || { rm -f -- "$tmp_marker"; tmp_marker=""; return 1; }
+  if ln "$tmp_marker" "$cand/plan-path" 2>/dev/null; then
+    rm -f -- "$tmp_marker"
+    tmp_marker=""
+    dir=$cand
+    return 0
+  fi
+  rm -f -- "$tmp_marker"
+  tmp_marker=""
+  if [ -f "$cand/plan-path" ]; then
+    [ "$(cat "$cand/plan-path")" = "$plan_id" ] && { dir=$cand; return 0; }
+    return 1
+  fi
+  # Fallback only if the filesystem forbids hardlinks (e.g. FAT32) and plan-path still does not exist:
+  if (set -C; printf '%s\n' "$plan_id" > "$cand/plan-path") 2>/dev/null; then
+    dir=$cand
+    return 0
+  fi
+  [ -f "$cand/plan-path" ] && [ "$(cat "$cand/plan-path")" = "$plan_id" ] && { dir=$cand; return 0; }
+  return 1
+}
+
+dir=""
+if ! claim_candidate "$base/$slug" && ! claim_candidate "$base/$slug-$parent"; then
+  n=2
+  while [ "$n" -le 100 ]; do
+    claim_candidate "$base/$slug-$parent-$n" && break
+    n=$((n + 1))
+  done
+fi
+
+[ -n "$dir" ] || { echo "sdd-workspace: exceeded 100 workspace candidates for $slug" >&2; exit 2; }
+print_dir "$dir"

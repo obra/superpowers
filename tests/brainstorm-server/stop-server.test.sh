@@ -84,8 +84,11 @@ else
   esac
 fi
 
-# --- Test 2b: persistent sessions stop with explicit stopped metadata ---
-SESS="$(mktemp -d "$SCRIPT_DIR/.stop-persistent.XXXXXX")"; track_dir "$SESS"; mkdir -p "$SESS/content" "$SESS/state"
+# --- Test 2b: persistent sessions keep stopped metadata even under /tmp/brainstorm-* ---
+PROJECT_DIR="$(mktemp -d /tmp/brainstorm-ci.XXXXXX)" || exit 1
+track_dir "$PROJECT_DIR"
+SESS="$PROJECT_DIR/.superpowers/brainstorm/$$-$(date +%s)"
+mkdir -p "$SESS/content" "$SESS/state"
 SERVER_ID="$(new_server_id)"
 printf '%s\n' "$SERVER_ID" > "$SESS/state/server-instance-id"
 BRAINSTORM_DIR="$SESS" BRAINSTORM_PORT=0 node "$SERVER" "--brainstorm-server-id=$SERVER_ID" > /dev/null 2>&1 &

@@ -4,6 +4,10 @@ Complete guide for using Superpowers with [AtomCode](https://atomgit.com).
 
 ## Installation
 
+Superpowers needs AtomCode 5.3.2 or later. Earlier versions install the plugin
+but reject its session-start hook (`hooks/run-hook.cmd`), so the bootstrap never
+loads.
+
 Register the Superpowers marketplace and install the plugin from it:
 
 ```bash
@@ -35,7 +39,7 @@ version directly:
 
 ```bash
 atomcode plugin marketplace add https://github.com/obra/superpowers
-atomcode plugin install superpowers@superpowers
+atomcode plugin install superpowers@superpowers-dev
 atomcode plugin trust superpowers
 ```
 
@@ -43,7 +47,7 @@ A local checkout works the same way with a `file://` URL:
 
 ```bash
 atomcode plugin marketplace add file:///path/to/superpowers
-atomcode plugin install superpowers@superpowers
+atomcode plugin install superpowers@superpowers-dev
 atomcode plugin trust superpowers
 ```
 
@@ -134,7 +138,7 @@ Skills speak in actions rather than naming any one runtime's tools. On AtomCode 
 - "Search file contents" / "find files by name" → `grep`, `glob`
 - "Fetch a URL" / "search the web" → `web_fetch`, `web_search`
 
-(Verified against AtomCode 5.0.x's installed tool inventory; see
+(Verified against AtomCode 5.3.2's tool inventory; see
 `skills/using-superpowers/references/atomcode-tools.md`.)
 
 ## Troubleshooting
@@ -142,9 +146,12 @@ Skills speak in actions rather than naming any one runtime's tools. On AtomCode 
 ### Bootstrap not appearing
 
 1. Check that the plugin is installed: `atomcode plugin list`
-2. Check that the plugin's hooks are trusted: the plugin list shows trust
-   state — if untrusted, run `atomcode plugin trust superpowers`
-3. Restart AtomCode after install/trust changes
+2. Check that the plugin's hooks are trusted: `atomcode hooks list` lists
+   untrusted plugin hooks — if Superpowers is there, run
+   `atomcode plugin trust superpowers`
+3. If trusting fails because the hook configuration is incompatible, update
+   AtomCode to 5.3.2 or later
+4. Restart AtomCode after install/trust changes
 
 ### Skills not found
 
