@@ -3,65 +3,65 @@ name: verification-before-completion
 description: Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and confirming output before making any success claims; evidence before assertions always
 ---
 
-Verify before done
+完成前验证
 
-Overview
-core: evidence before claim, always
-break letter of rule = break spirit of rule
+概览
+核心: 先证据后论断, 始终
+违反规则的字面 = 违反规则的精神
 
-Iron law
-!! no fresh evidence -> no "done" claim !!
-command not run in this message -> no "passes" claim
-command run in old message != fresh evidence
+铁律
+!! 无新鲜证据 -> 不说 "完成" !!
+命令没在本条消息中运行 -> 不说 "通过"
+旧消息中运行的命令 != 新鲜证据
 
-Gate
-before claim | before satisfaction ->
-1. identify: which command proves claim?
-2. run full command, fresh
-3. read full output + `exit` code + failure count
-4. judge: output proves claim?
-   no -> say actual state + evidence
-   yes -> claim + evidence
-5. claim
-skip a step = lie
+关卡
+论断前 | 表示满意前 ->
+1. 确定: 哪个命令能证明论断?
+2. 运行完整命令, 重新跑
+3. 读完整输出 + `exit` 码 + 失败数
+4. 判断: 输出证明论断?
+   否 -> 说实际状态 + 证据
+   是 -> 论断 + 证据
+5. 下论断
+跳过任一步 = 说谎
 
-claim <- evidence, not <- weak stuff
-tests pass <- output 0 failures, not <- old run, "should"
-lint clean <- output 0 errors, not <- partial check, partial -> guess whole
-build OK <- `exit 0`, not <- lint clean, logs look fine
-bug fixed <- test of original bug passes, not <- code changed, "should"
-regression test <- RED GREEN cycle seen, not <- test passes once
-subagent done <- diff seen, has changes, not <- subagent says success
-spec done <- line by line tick, not <- tests pass
+论断 <- 证据, 不是 <- 弱依据
+测试通过 <- 输出 0 失败, 不是 <- 旧的运行, "应该"
+lint 干净 <- 输出 0 错误, 不是 <- 部分检查, 部分 -> 猜整体
+构建 OK <- `exit 0`, 不是 <- lint 干净, 日志看着没问题
+bug 已修 <- 原 bug 的测试通过, 不是 <- 代码改了, "应该"
+回归测试 <- 看到 RED GREEN 循环, 不是 <- 测试通过一次
+subagent 完成 <- 看过 diff, 有改动, 不是 <- subagent 说成功
+spec 完成 <- 逐行勾选, 不是 <- 测试通过
 
-Red flags, stop
+危险信号, 停
 `should` `probably` `seems to`
-`Great!` `Perfect!` `Done!` satisfaction before check
-commit, push, PR without check
-trust subagent's success report
-partial check
-"just this once"
-tired, want done
-ANY words claiming success without check
+检查前 `Great!` `Perfect!` `Done!` 表示满意
+没检查就 commit, push, PR
+相信 subagent 的成功报告
+部分检查
+"就这一次"
+累了, 想完事
+任何没检查就宣称成功的话
 
-Excuses -> reality
-"should pass now" -> run check
-"I'm confident" -> confident != evidence
-"just this once" -> 0 exceptions, rule always holds
-"lint clean" -> lint != build
-"subagent says success" -> you check
-"I'm tired" -> tired != OK
-"partial is enough" -> partial = nothing
-"different words, rule doesn't apply" -> spirit beats letter
+借口 -> 现实
+"现在应该通过" -> 跑检查
+"我有信心" -> 信心 != 证据
+"就这一次" -> 0 例外, 规则始终有效
+"lint 干净" -> lint != 构建
+"subagent 说成功" -> 你来检查
+"我累了" -> 累 != 可以
+"部分就够" -> 部分 = 没有
+"换了说法, 规则不适用" -> 精神高于字面
 
-Patterns
-tests: good: run tests, see `34/34 pass`, claim | bad: `Should pass now` bad: `Looks correct`
-regression test: good: write, then run pass, then revert fix, then run MUST fail, then restore fix, then run pass | bad: "wrote regression test" claim
-build: good: run build, see `exit 0`, claim | bad: lint clean
-spec: good: reread plan, then checklist, then check each, then report gaps or done | bad: tests pass, so done
-subagent: good: subagent says success, then see diff has changes, then check, then report actual state | bad: trust subagent
+模式
+测试: 好: 跑测试, 看到 `34/34 pass`, 论断 | 差: `Should pass now` 差: `Looks correct`
+回归测试: 好: 写, 再跑通过, 再撤销修复, 再跑必须失败, 再恢复修复, 再跑通过 | 差: 声称 "写了回归测试"
+构建: 好: 跑构建, 看到 `exit 0`, 论断 | 差: lint 干净
+spec: 好: 重读计划, 再列清单, 再逐项检查, 再报告缺口或完成 | 差: 测试通过, 所以完成
+subagent: 好: subagent 说成功, 再看 diff 有改动, 再检查, 再报告实际状态 | 差: 相信 subagent
 
-When: always check before
-any success claim | any satisfaction | any good words about work state
-commit | open PR | task done | next task | hand task to subagent
-rule covers -> exact words + paraphrase + implied + any talk of done + any talk of pass
+何时: 始终在此之前检查
+任何成功论断 | 任何满意表示 | 任何关于工作状态的好话
+commit | 开 PR | 任务完成 | 下个任务 | 把任务交给 subagent
+规则涵盖 -> 原话 + 换个说法 + 暗示 + 任何关于完成的话 + 任何关于通过的话

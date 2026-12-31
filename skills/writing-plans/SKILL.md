@@ -3,38 +3,38 @@ name: writing-plans
 description: Use when you have a spec or requirements for a multi-step task, before touching code
 ---
 
-Write plan
+写计划
 
-Overview
-implementer is new, hasn't seen codebase, hasn't seen design -> write files + names, interfaces + exact values + tests
-implementer codes well -> don't write full code
-small tasks, DRY, YAGNI, TDD, commit often
-announce at start `I'm using the writing-plans skill to create the implementation plan.`
-you're already in worktree -> it came from `superpowers:using-git-worktrees` at plan run time, not at plan writing time
-save to `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md` | human partner's location wins
+概览
+实现者是新人, 没看过代码库, 没看过设计 -> 写文件 + 名字, 接口 + 精确值 + 测试
+实现者代码写得好 -> 不写完整代码
+小任务, DRY, YAGNI, TDD, 常 commit
+开始时宣布 `I'm using the writing-plans skill to create the implementation plan.`
+你已在 worktree 中 -> 它来自执行计划时的 `superpowers:using-git-worktrees`, 不是写计划时
+保存到 `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md` | 搭档指定的位置优先
 
-Scope?
-spec has independent parts -> tell human partner, suggest split? part = plan, part = plan, don't split silently
-each plan = runs, testable
+范围?
+spec 有独立部分 -> 告诉搭档, 建议拆分? 部分 = 计划, 部分 = 计划, 不悄悄拆
+每个计划 = 能运行, 可测试
 
-File structure
-map files first: new | edited + purpose
-file = 1 purpose, clear boundary, clear interface
-small files beat big files
-changes together -> lives together, split by purpose, not by layer
-existing code -> follow its patterns, no silent refactor of big files
-edited file is huge -> plan + split OK
+文件结构
+先列文件图: 新建 | 编辑 + 用途
+文件 = 1 个用途, 边界清楚, 接口清楚
+小文件胜过大文件
+一起改 -> 放一起, 按用途拆, 不按层拆
+已有代码 -> 遵循其模式, 不悄悄重构大文件
+所编辑文件巨大 -> 可以计划 + 拆分
 
-Task size
-task = small + own test cycle + review gate
-setup, config, scaffold, docs -> fold into task that needs them
-split <- only where reviewer could reject one task, pass other
-task end -> testable deliverable
+任务大小
+任务 = 小 + 自己的测试循环 + 审查关卡
+设置, 配置, 脚手架, 文档 -> 并入需要它们的任务
+拆分 <- 仅在审查者可能拒绝一个任务, 通过另一个之处
+任务结尾 -> 可测试的交付物
 
-Step size: 1 action + check
-write failing test, then run, fails, then minimal code, then run, passes, then commit
+步骤大小: 1 个动作 + 检查
+写失败的测试, 再跑, 失败, 再最少代码, 再跑, 通过, 再 commit
 
-Plan header MUST, verbatim
+计划头部, 必须, 逐字
 ```markdown
 # [Feature Name] Implementation Plan
 
@@ -71,7 +71,7 @@ owns the code, in that task's own step style.]
 ---
 ```
 
-Task template, verbatim
+任务模板, 逐字
 ````markdown
 ### Task N: [Component Name]
 
@@ -118,37 +118,37 @@ git commit -m "add specific feature"
 ```
 ````
 
-Step content
-step OK = implementer can do only 1 right thing
-fully clear, not fully long
-test step: test names + asserts as code + exact values
-code step: signature + file + exact values, no full code
-  only algorithm that signature, tests don't settle | spec's verbatim text -> full code
-check step: command + expected output
-refers to other task: show interface, don't copy
-plan = decisions. plan longer than code -> wrong
-no `TBD` no `handle edge cases` no `add appropriate validation` no `write tests for the above` no undefined names
+步骤内容
+步骤 OK = 实现者只能做出 1 种正确的事
+完全清楚, 不是完全冗长
+测试步骤: 测试名 + 断言写成代码 + 精确值
+代码步骤: 签名 + 文件 + 精确值, 无完整代码
+  仅限签名, 测试定不下来的算法 | spec 的逐字文本 -> 完整代码
+检查步骤: 命令 + 预期输出
+引用其他任务: 展示接口, 不复制
+计划 = 决定. 计划比代码长 -> 错
+不用 `TBD` 不用 `handle edge cases` 不用 `add appropriate validation` 不用 `write tests for the above` 不用未定义的名字
 
-Self-review: you only, no subagent
-1. spec coverage: each spec line -> task? list gaps
-2. step check: step -> only 1 right thing
-   plan line -> 0 decisions = hole -> fix
-   full code <- signature, tests already settle it = transcript -> cut
-3. name = name, signature = signature. task 3 -> task 7 differ -> bug
-4. aimed review: all ways spec can fail -> which task tests each?
-   no test -> top 5 that hurt people -> `Review Focus` + test -> task that owns it
-   `Review Focus` 0 lines = looked, found 0 != didn't look
-5. weigh length: plan many times longer than spec | code blocks dominate plan -> code -> signature + test names + `assert` then step -> still only 1 right thing?
-problem -> fix, go on, no re-review. spec without task -> add task
+自审: 只有你, 不用 subagent
+1. spec 覆盖: 每行 spec -> 任务? 列出缺口
+2. 步骤检查: 步骤 -> 只有 1 种正确的事
+   计划行 -> 0 决定 = 漏洞 -> 修
+   完整代码 <- 签名, 测试已能定下 = 誊抄 -> 删
+3. 名字 = 名字, 签名 = 签名. 任务 3 -> 任务 7 不同 -> bug
+4. 定向审查: spec 所有可能失败的方式 -> 哪个任务测试了各项?
+   无测试 -> 对人伤害最大的 5 个 -> `Review Focus` + 测试 -> 负责它的任务
+   `Review Focus` 0 行 = 看过, 找到 0 个 != 没看
+5. 掂量长度: 计划比 spec 长很多倍 | 代码块占计划大头 -> 代码 -> 签名 + 测试名 + `assert` 再步骤 -> 仍只有 1 种正确的事?
+有问题 -> 修, 继续, 不再审查. spec 无对应任务 -> 加任务
 
-Handoff
-save, self-review, then link plan for human partner to read
-human partner already said how to run it? your guess != human partner said
-yes -> wait for plan OK, then build the way human partner said
+交接
+保存, 自审, 再给搭档计划链接供阅读
+搭档已说过怎么执行? 你的猜测 != 搭档说过
+是 -> 等计划获同意, 再按搭档说的方式实现
 ```
 Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review the plan. Does it capture what you want?
 ```
-no -> wait for plan OK + run pick, then build
+否 -> 等计划获同意 + 选执行方式, 再实现
 ```
 Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review the plan. Which execution approach would you prefer?
 
@@ -157,5 +157,5 @@ Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review
 
 For this plan I recommend <one of the two>, because <one sentence from the plan: how much the tasks depend on each other's interfaces, how many there are, what a shipped mistake would cost>. Does the plan capture what you want, and which approach should we use?
 ```
-human partner picks subagent -> MUST `superpowers:subagent-driven-development`
-human partner picks native -> MUST `superpowers:executing-plans`
+搭档选 subagent -> 必须 `superpowers:subagent-driven-development`
+搭档选 native -> 必须 `superpowers:executing-plans`

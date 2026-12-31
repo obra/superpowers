@@ -3,141 +3,141 @@ name: executing-plans
 description: Use when executing an implementation plan in the current session as the implementer yourself — your human partner chose inline execution, or no subagent tool is available
 ---
 
-Execute plan
+执行计划
 
-you build plan task by task, no implementer subagents, no per-task reviewer subagents. end: 1 subagent reviews whole branch
-why: 1 context + 1 review = cheaper
-spec <- brief | memory <- ledger | gate <- RED GREEN | fresh eyes <- final review
-core: plan did the thinking -> follow all + test RED then GREEN + ledger
-never build on `main` | `master` -> new branch first
-quiet: 1 line between tool calls
-keep going, don't pause for human partner
-rule, don't block or wait: conflict, unclear, plan wrong -> you rule. spec 1st, plan 2nd, your judgment 3rd
+你逐个任务实现计划, 无实现者 subagent, 无逐任务审查者 subagent. 最后: 1 个 subagent 审查整个分支
+原因: 1 个上下文 + 1 次审查 = 更便宜
+spec <- brief | 记忆 <- ledger | 关卡 <- RED GREEN | 新鲜眼光 <- 最终审查
+核心: 计划已想清楚 -> 全部照做 + 测试先 RED 再 GREEN + ledger
+绝不在 `main` | `master` 上实现 -> 先建新分支
+安静: 工具调用之间 1 行
+持续推进, 不为搭档停顿
+裁定, 不阻塞不等待: 冲突, 不清楚, 计划有错 -> 你裁定. spec 第 1, 计划第 2, 你的判断第 3
 ledger `Ruling: <what you decided> — <why> — <what it costs if wrong>`
-stop for these 4 only -> ask human partner
-  1. destructive | irreversible, either one
-  2. any security-sensitive action
-  3. leaves worktree for outside world, ask first = `git merge` | `git push` to shared branch | deploy, publish
-  4. plan so broken every path is a guess
+仅这 4 种情况停 -> 问搭档
+  1. 破坏性 | 不可逆, 任一
+  2. 任何安全敏感动作
+  3. 离开 worktree 影响外界, 先问 = `git merge` | `git push` 到共享分支 | 部署, 发布
+  4. 计划坏到每条路都是猜
 
-When
-`superpowers:writing-plans` done + human partner picked this
-no subagent tool, see `../using-superpowers/references/` -> run as below, don't fake subagents
-yes: tasks mostly independent. no: tasks tightly coupled
-human partner picks inline + plan fully specified -> tell human partner: mid model OK for tasks, best model for final review
-human partner wants review per task | plan too big, compaction -> prefer `superpowers:subagent-driven-development` | long plan here still works, ledger recovers it, last tasks weaker
+何时
+`superpowers:writing-plans` 完成 + 搭档选了这个
+无 subagent 工具, 见 `../using-superpowers/references/` -> 按下文执行, 不假造 subagent
+用: 任务大多独立. 不用: 任务紧耦合
+搭档选内联 + 计划已完全写明 -> 告诉搭档: 任务用中档模型即可, 最终审查用最强模型
+搭档要逐任务审查 | 计划太大, 会上下文压缩 -> 优先 `superpowers:subagent-driven-development` | 长计划在此仍可行, ledger 可恢复, 末尾任务较弱
 
-Plan loop
-worktree skill, then ledger, then read plan + spec, then scan conflicts
-task
-  start task -> brief + commit ID, read brief
-  steps RED GREEN, run checks, read output
-  output = expected?
-    no, plan wrong -> rule + ledger, repeat
-    no, code wrong -> debug, repeat
-    yes, steps done -> commit
-  requirements met?
-    no -> back to steps
-    yes -> run tests into ledger, tick
-more tasks? yes -> next task
-more tasks? no -> whole-branch review
-rule on each finding, then Critical | Important -> 1 fix wave, RED then GREEN, full tests pass | Minor -> ledger
-clean -> delete this plan's dir only
+计划循环
+worktree skill, 再 ledger, 再读计划 + spec, 再扫描冲突
+任务
+  开始任务 -> brief + commit ID, 读 brief
+  步骤 RED GREEN, 跑检查, 读输出
+  输出 = 预期?
+    否, 计划错 -> 裁定 + ledger, 重复
+    否, 代码错 -> 调试, 重复
+    是, 步骤完成 -> commit
+  要求满足?
+    否 -> 回到步骤
+    是 -> 跑测试记入 ledger, 勾选
+还有任务? 是 -> 下个任务
+还有任务? 否 -> 整分支审查
+裁定每条发现, 再 Critical | Important -> 1 波修复, 先 RED 再 GREEN, 全套测试通过 | Minor -> ledger
+干净 -> 只删本计划的目录
 `superpowers:finishing-a-development-branch`
 
-Setup first
-`superpowers:using-git-worktrees` -> isolated workspace
-`git branch --show-current` -> `main` | `master`? -> `git switch -c <plan-file-basename>` before edit, don't pause
-"execute plan" != OK to use main
-only if human partner clearly says build on `main` OK -> may commit on `main`
-final message -> name branch
-compaction -> memory gone -> ledger wins, todos second
-plan dir + ledger shared with `superpowers:subagent-driven-development` -> switching executor OK
-plan dir <- `bash ../subagent-driven-development/scripts/sdd-workspace PLAN_FILE` absolute path, from worktree you build in
-  -> `<repo-root>/.superpowers/sdd/<plan-basename>/` never another plan's dir
-ledger `<workspace>/progress.md` exists + names this plan -> skip tasks `Task <N>: complete` then run first task without it
-ledger names other plan -> don't touch, new ledger
-new ledger line 1 `# SDD ledger — plan: <plan file path>`
-compaction -> ledger + `git log` beat stale memory
-`git clean -fdx` -> plan dir gone -> get tasks from `git log`, rulings lost, minors lost
-read plan once + note `Global Constraints` then read spec, then todo per task
-no spec -> ledger notes no spec + rulings are provisional
-MUST read `superpowers:test-driven-development` before task 1
-check `Interfaces` between tasks -> ledger 1 line each: produces vs consumes, finding, then conflict -> rule by spec
-none shared -> ledger `Pre-flight: no shared interfaces`
+先设置
+`superpowers:using-git-worktrees` -> 隔离工作区
+`git branch --show-current` -> `main` | `master`? -> 编辑前 `git switch -c <plan-file-basename>`, 不停顿
+"执行计划" != 同意用 main
+仅当搭档明确说可在 `main` 上实现 -> 可在 `main` 上 commit
+最终消息 -> 写明分支名
+上下文压缩 -> 记忆没了 -> ledger 优先, todo 其次
+计划目录 + ledger 与 `superpowers:subagent-driven-development` 共用 -> 可切换执行方式
+计划目录 <- `bash ../subagent-driven-development/scripts/sdd-workspace PLAN_FILE` 用绝对路径, 在你实现用的 worktree 运行
+  -> `<repo-root>/.superpowers/sdd/<plan-basename>/` 绝不用别的计划的目录
+ledger `<workspace>/progress.md` 存在 + 写的是本计划 -> 跳过有 `Task <N>: complete` 的任务, 再运行首个没有它的任务
+ledger 写的是别的计划 -> 不碰, 新建 ledger
+新 ledger 第 1 行 `# SDD ledger — plan: <plan file path>`
+上下文压缩 -> ledger + `git log` 胜过过时记忆
+`git clean -fdx` -> 计划目录没了 -> 从 `git log` 取任务, 裁定丢失, Minor 丢失
+读计划一次 + 记下 `Global Constraints` 再读 spec, 再每个任务建 todo
+无 spec -> ledger 注明无 spec + 裁定是暂定的
+任务 1 前必须读 `superpowers:test-driven-development`
+检查任务间 `Interfaces` -> ledger 每个 1 行: 产出 vs 使用, 发现, 再有冲突 -> 按 spec 裁定
+无共享 -> ledger `Pre-flight: no shared interfaces`
 
-Task loop
-context fills up: big output -> file in plan dir, then read end | read brief, not whole plan
+任务循环
+上下文会填满: 大输出 -> 写入计划目录的文件, 再读末尾 | 读 brief, 不读整个计划
 
-1. Start task
-`bash scripts/task-start PLAN_FILE N` absolute path, from worktree you build in -> brief + start commit `BASE`
-always read brief, memory != brief
+1. 开始任务
+`bash scripts/task-start PLAN_FILE N` 用绝对路径, 在你实现用的 worktree 运行 -> brief + 起始 commit `BASE`
+始终读 brief, 记忆 != brief
 todo `in_progress`
-1 tool call = commit + ledger, never a call for ledger only
+1 次工具调用 = commit + ledger, 绝不只为 ledger 单独调用
 
-2. Steps
-RED then GREEN, follow order
-write test first, run test first, see it fail
-first test run passes + code not written yet -> test suspect, note finding
-run command, then read output, then compare `Expected:`
-  yes -> next step
-  no, code wrong -> `superpowers:systematic-debugging` fix root cause, no patch
-  no, plan wrong -> smallest ruling by spec -> ledger `Task <N>: Ruling: <finding> — <what you decided and why>` -> go on
-  upcoming task uses same interface -> read ledger `Ruling:`
-commit as plan says, start is `BASE` not `HEAD~1`
+2. 步骤
+先 RED 再 GREEN, 按顺序
+先写测试, 先跑测试, 看到它失败
+首次跑测试就通过 + 代码还没写 -> 测试可疑, 记下发现
+跑命令, 再读输出, 再对比 `Expected:`
+  是 -> 下一步
+  否, 代码错 -> `superpowers:systematic-debugging` 修根因, 不打补丁
+  否, 计划错 -> 按 spec 做最小裁定 -> ledger `Task <N>: Ruling: <finding> — <what you decided and why>` -> 继续
+  后续任务用同一接口 -> 读 ledger `Ruling:`
+按计划 commit, 起点是 `BASE` 不是 `HEAD~1`
 
-3. Check requirements
-tests named in brief: exist, ran, output read
-last test run passes, ledger <- command, exit code, last line, log file
-compare `Expected:` with real output
-built != brief, anywhere -> 1 ledger `Ruling:` per difference
-MUST `superpowers:verification-before-completion`
-gap -> not done
+3. 检查要求
+brief 点名的测试: 存在, 跑过, 输出读过
+最近一次测试通过, ledger <- 命令, 退出码, 末行, 日志文件
+对比 `Expected:` 与实际输出
+实现 != brief, 任何地方 -> 每处差异 1 行 ledger `Ruling:`
+必须 `superpowers:verification-before-completion`
+有缺口 -> 未完成
 
-4. Finish task
-`bash scripts/task-done PLAN_FILE N BASE -- <test command>` absolute path, from worktree you build in. `<test command>` = all of brief's task tests
-pass -> script writes ledger
+4. 完成任务
+`bash scripts/task-done PLAN_FILE N BASE -- <test command>` 用绝对路径, 在你实现用的 worktree 运行. `<test command>` = brief 中该任务的全部测试
+通过 -> 脚本写 ledger
 ```
 Task <N>: complete (commits <base7>..<head7>, tests: <command> → exit 0 — <last line> (log: task-<N>-tests.log))
 ```
-fail -> no ledger line
-ledger line there -> tick, then next task
+失败 -> 无 ledger 行
+ledger 行已有 -> 勾选, 再下个任务
 
-Final review
-all tasks done, then plan's closing sections = all from heading that `task-brief` prints after last task, not in any brief
-  read, then run checks, then compare `Expected:` then fail -> fix, then package
-  plan author's notes, self-review, handoff != steps
-branch start e.g. `git merge-base main HEAD`
-package `bash ../subagent-driven-development/scripts/review-package PLAN_FILE MERGE_BASE HEAD` absolute path, from worktree you build in -> file
-subagent tool exists -> `superpowers:requesting-code-review` reviewer subagent, name best model explicitly, `../requesting-code-review/code-reviewer.md` <- package + plan + spec + `Review Focus` if present, verbatim + ledger `Ruling:`
-never skip review, never play reviewer yourself
-no subagent tool -> you read `../requesting-code-review/code-reviewer.md` + package, then ledger `Final review: self-review (no subagent tool)` then final message says self-review only, weaker
-reviewer's severity = advice -> you re-grade by harm to people, not by spec silence
-reviewer `Declined to judge` -> rule, ledger per line `Final: Ruling: <behavior the reviewer set aside> — <what a reasonable person using this software gets, and why that stands or why it is now a finding> — <cost if wrong>`
-`Critical` `Important` -> you fix in one wave, no fix subagent
-`Minor` -> ledger `Final: minor (deferred): <one-liner>` + final message `Deferred minors` no fix, no ruling
-1 fix wave only: test RED, then GREEN, then full tests pass, then ledger `Final: fixed <finding> — <test name> RED→GREEN, suite <N>/<N>`
-full tests fail -> fix wave not done
-no re-review
-won't fix -> ledger `Final: Ruling: <finding> — <why the code stands> — <cost if wrong>` -> human partner
+最终审查
+所有任务完成, 再看计划的收尾章节 = 从 `task-brief` 在最后任务后打印的标题起的全部内容, 不在任何 brief 中
+  读, 再跑检查, 再对比 `Expected:` 再失败 -> 修, 再做审查包
+  计划作者的备注, 自审, 交接 != 步骤
+分支起点, 如 `git merge-base main HEAD`
+审查包 `bash ../subagent-driven-development/scripts/review-package PLAN_FILE MERGE_BASE HEAD` 用绝对路径, 在你实现用的 worktree 运行 -> 文件
+有 subagent 工具 -> `superpowers:requesting-code-review` 审查者 subagent, 明确指定最强模型, `../requesting-code-review/code-reviewer.md` <- 审查包 + 计划 + spec + `Review Focus` (若有, 逐字) + ledger `Ruling:`
+绝不跳过审查, 绝不自己扮演审查者
+无 subagent 工具 -> 你读 `../requesting-code-review/code-reviewer.md` + 审查包, 再 ledger `Final review: self-review (no subagent tool)` 再在最终消息说明只有自审, 较弱
+审查者的严重度 = 建议 -> 你按对人的伤害重新定级, 不因 spec 没提而定级
+审查者 `Declined to judge` -> 裁定, ledger 每条 1 行 `Final: Ruling: <behavior the reviewer set aside> — <what a reasonable person using this software gets, and why that stands or why it is now a finding> — <cost if wrong>`
+`Critical` `Important` -> 你在一波内修完, 不用修复 subagent
+`Minor` -> ledger `Final: minor (deferred): <one-liner>` + 最终消息 `Deferred minors` 不修, 不裁定
+仅 1 波修复: 测试 RED, 再 GREEN, 再全套测试通过, 再 ledger `Final: fixed <finding> — <test name> RED→GREEN, suite <N>/<N>`
+全套测试失败 -> 修复波未完成
+不再审查
+不修 -> ledger `Final: Ruling: <finding> — <why the code stands> — <cost if wrong>` -> 搭档
 
-Finish
-1st. ledger `Ruling:` all, in order + cost if wrong -> final message `Rulings I made`
-   ledger `minor (deferred)` all -> final message `Deferred minors`
-2nd. clean + committed -> delete this plan's dir only, not others' dirs
-3rd. `superpowers:finishing-a-development-branch`
+收尾
+第 1. ledger `Ruling:` 全部, 按顺序 + 错了的代价 -> 最终消息 `Rulings I made`
+   ledger `minor (deferred)` 全部 -> 最终消息 `Deferred minors`
+第 2. 干净 + 已 commit -> 只删本计划的目录, 不删别的目录
+第 3. `superpowers:finishing-a-development-branch`
 
-Excuses
-"told to execute plan, so main OK" -> branch first
-"I remember task" -> read brief
-"code fine, skip RED" -> seeing it fail = evidence
-"test only at end" -> test every step
-"plan wrong, fix quietly" -> rule, ledger, announce
-"ledger later" -> compaction won't wait, ledger each task
-"pause?" -> only the 4 stops
-"I already looked" -> blind to own misses, reviewer subagent
-"tests probably pass" -> run, output = evidence
-"subagent costly, skip at end" -> 1 branch review = minimum gate, MUST, != extra gate
-"reviewer says Minor" -> grade by harm to people
-"obvious fix, skip test" -> failing test = evidence
-"fix minors too" -> ledger, then human partner decides
+借口
+"让我执行计划, 所以 main 可以" -> 先建分支
+"我记得任务" -> 读 brief
+"代码没问题, 跳过 RED" -> 看到失败 = 证据
+"只在最后测试" -> 每步都测试
+"计划错了, 悄悄改" -> 裁定, ledger, 宣布
+"ledger 以后再写" -> 上下文压缩不等人, 每个任务都写 ledger
+"停顿?" -> 只有那 4 种停
+"我已经看过" -> 看不到自己的疏漏, 用审查者 subagent
+"测试大概会过" -> 跑, 输出 = 证据
+"subagent 贵, 最后跳过" -> 1 次分支审查 = 最低关卡, 必须, != 额外关卡
+"审查者说 Minor" -> 按对人的伤害定级
+"修复很明显, 跳过测试" -> 失败的测试 = 证据
+"Minor 也修了" -> ledger, 再由搭档决定

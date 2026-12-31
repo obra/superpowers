@@ -5,120 +5,120 @@ description: Use when implementing any feature or bugfix, before writing impleme
 
 TDD
 
-test first, see it fail, minimal code to pass
-core: didn't see it fail -> don't know if test tests right thing
-break letter of rule = break spirit of rule
+测试先行, 看到它失败, 用最少代码通过
+核心: 没看到失败 -> 不知道测试是否测对了东西
+违反规则的字面 = 违反规则的精神
 
-When
-MUST: feature, bugfix, refactor, behavior change
-ask human partner: throwaway prototype, generated code, config files
-"skip just this once" -> stop, excuse
+何时
+必须: 功能, bug 修复, 重构, 行为改动
+问搭档: 一次性原型, 生成的代码, 配置文件
+"就跳过这一次" -> 停, 借口
 
-Iron law
-!! no failing test -> no production code !!
-code first -> delete, start over
-don't keep as reference, don't adapt, don't look, delete = delete
-tests -> write code anew
+铁律
+!! 无失败的测试 -> 不写生产代码 !!
+先写了代码 -> 删除, 重来
+不留作参考, 不改编, 不看, 删除 = 删除
+从测试 -> 重新写代码
 
-Loop
-RED write test, then verify it fails?
-  not right fail -> redo test
-  yes -> GREEN minimal code, then verify pass?
-    no -> redo code
-    yes -> REFACTOR clean, then verify pass, then next RED
+循环
+RED 写测试, 再验证失败?
+  失败得不对 -> 重做测试
+  是 -> GREEN 最少代码, 再验证通过?
+    否 -> 重做代码
+    是 -> REFACTOR 清理, 再验证通过, 再下个 RED
 
-RED write test
-test 1 behavior, clear name, real code, no mocks
-  only if no other way -> mock OK
-good: name says retries failure 3x, then real code runs, then = success + = 3 tries
-bad: vague name, then mocks all, then checks mock call count
+RED 写测试
+测 1 个行为, 名字清楚, 真实代码, 不用 mock
+  仅当别无他法 -> mock OK
+好: 名字说失败重试 3 次, 再跑真实代码, 再 = 成功 + = 3 次尝试
+差: 名字含糊, 再全部 mock, 再查 mock 调用次数
 
-Verify RED, MUST, never skip
+验证 RED, 必须, 绝不跳过
 ```bash
 npm test path/to/test.test.ts
 ```
-test fails, not errors + expected message + because feature is missing, not typo
-passes? -> tests existing behavior, fix test
-errors? -> fix error, rerun until it fails right
+测试是失败, 不是出错 + 消息符合预期 + 原因是缺功能, 不是拼写错误
+通过了? -> 测的是已有行为, 改测试
+出错? -> 修错误, 重跑直到以正确方式失败
 
-GREEN minimal code
-good: loop 3, catch error, then last one throws
-bad: retry with options, backoff, callback = YAGNI
-don't add features, don't refactor other code
+GREEN 最少代码
+好: 循环 3 次, 捕获错误, 再最后一次抛出
+差: 重试带 options, backoff, callback = YAGNI
+不加功能, 不重构其他代码
 
-Verify GREEN, MUST
+验证 GREEN, 必须
 ```bash
 npm test path/to/test.test.ts
 ```
-test passes + other tests pass + output clean = 0 errors, 0 warnings
-test fails -> fix code, not test
-other tests fail -> fix them now, not later
-other tests = repo's full suite, not just this file `pytest` | `npm test` | `cargo test` | repo's documented command
-run repo's full suite, then say done
-task names 1 test file only -> still run repo's full suite, because task = size of change != size of check
-failures you caused + failures already there -> report all failing names. silent on failure = lie
+测试通过 + 其他测试通过 + 输出干净 = 0 错误, 0 警告
+测试失败 -> 改代码, 不改测试
+其他测试失败 -> 现在修, 不拖后
+其他测试 = 仓库的全套测试, 不只此文件 `pytest` | `npm test` | `cargo test` | 仓库文档写明的命令
+跑仓库的全套测试, 再说完成
+任务只点名 1 个测试文件 -> 仍跑仓库的全套测试, 因为任务 = 改动的大小 != 检查的大小
+你造成的失败 + 原有的失败 -> 报告所有失败的名字. 对失败沉默 = 说谎
 
-REFACTOR only when passing
-remove duplicates, better names, extract helpers, stay passing, don't add behavior
+REFACTOR 仅在通过时
+去重复, 改好名字, 提取 helper, 保持通过, 不加行为
 
-repeat: next failing test, then next feature
+重复: 下个失败的测试, 再下个功能
 
-Good test
-small: 1 thing. "and" in name -> split
-clear: name behavior, not `test1`
-intent: shows API you want
-write | edit test -> read `writing-good-tests.md`
-  name which production code change -> makes test fail 1st, then write test 2nd
-  check real behavior, don't check mock
-  test-only code -> test dir, not production
-  know dep's side effects 1st, then mock 2nd
+好测试
+小: 1 件事. 名字里有 "和" -> 拆分
+清楚: 名字说行为, 不用 `test1`
+意图: 展示你想要的 API
+写 | 改测试 -> 读 `writing-good-tests.md`
+  先说出哪处生产代码改动 -> 使测试失败, 再写测试
+  查真实行为, 不查 mock
+  仅测试用的代码 -> 测试目录, 不放生产代码
+  先了解依赖的副作用, 再 mock
 
-Excuses
-"too small, skip" -> small breaks too, test takes 30 sec
-"test later" -> passes at once = 0 evidence
-"test later is same" -> later asks "what does it do?", first asks "what should it do?"
-"tested by hand" -> by hand: no record, no rerun
-"deleting wastes hours" -> hours already gone, untrusted code = debt
-"keep as reference" -> adapting = test later, delete
-"explore first" -> OK, delete exploration, then RED
-"hard to test" -> listen to test, hard to test = hard to use
-"TDD is slow" -> stopping bugs = faster, prod bugs = slow
-"by hand is faster" -> by hand proves nothing, redone every time
-"old code has no tests" -> add tests
+借口
+"太小, 跳过" -> 小的也会坏, 测试只要 30 秒
+"以后测试" -> 一写就通过 = 0 证据
+"以后测试也一样" -> 后写问 "它做什么?", 先写问 "它该做什么?"
+"手工测过" -> 手工: 无记录, 不能重跑
+"删掉浪费几小时" -> 时间已花掉, 不可信代码 = 债
+"留作参考" -> 改编 = 后写测试, 删除
+"先探索" -> OK, 删除探索, 再 RED
+"难测试" -> 听测试的, 难测 = 难用
+"TDD 慢" -> 挡住 bug = 更快, 生产 bug = 慢
+"手工更快" -> 手工什么都证明不了, 每次重做
+"旧代码没有测试" -> 加测试
 
-Red flags, stop, start over
-code before test, test after build, passes at once, don't know why it failed, "test later", "just this once"
-"tested by hand" "later is same" "spirit, not letter" "keep as reference" "hours wasted" "TDD is ritual" "this is special"
-ANY -> delete code, restart at RED
+危险信号, 停, 重来
+先代码后测试, 实现后测试, 一写就通过, 不知道为什么失败, "以后测试", "就这一次"
+"手工测过" "以后也一样" "重精神, 不重字面" "留作参考" "浪费几小时" "TDD 是仪式" "这次特殊"
+任一 -> 删除代码, 从 RED 重来
 
-Example bug
-bug: empty email accepted
-RED: test empty email -> message `Email required`
-verify RED `npm test` -> `FAIL: expected 'Email required', got undefined`
-GREEN: code: email empty? -> `return { error: 'Email required' }`
-verify GREEN `npm test` -> `PASS`
-REFACTOR: email, name, phone? -> extract helper
+示例 bug
+bug: 接受了空 email
+RED: 测试空 email -> 消息 `Email required`
+验证 RED `npm test` -> `FAIL: expected 'Email required', got undefined`
+GREEN: 代码: email 为空? -> `return { error: 'Email required' }`
+验证 GREEN `npm test` -> `PASS`
+REFACTOR: email, name, phone? -> 提取 helper
 
-Checklist before done
-[ ] each new function -> test
-[ ] saw it fail, then built
-[ ] failed as expected: feature missing, not typo
-[ ] minimal code
-[ ] all tests pass
-[ ] output clean, 0 errors, 0 warnings
-[ ] real code, mocks only if no other way
-[ ] edge cases + errors tested
-any unticked -> TDD skipped -> start over
+完成前清单
+[ ] 每个新函数 -> 测试
+[ ] 看到失败, 再实现
+[ ] 失败符合预期: 缺功能, 不是拼写错误
+[ ] 最少代码
+[ ] 所有测试通过
+[ ] 输出干净, 0 错误, 0 警告
+[ ] 真实代码, 仅当别无他法才 mock
+[ ] 边界情况 + 错误已测试
+任一未勾选 -> 跳过了 TDD -> 重来
 
-Stuck
-don't know how to test -> write API you want, assertion first, ask human partner
-test is complex -> design is complex -> simplify interface
-must mock everything -> code too coupled -> inject deps
-huge test setup -> extract helpers, then still big? yes -> simplify design
+卡住
+不知怎么测试 -> 写你想要的 API, 先写断言, 问搭档
+测试复杂 -> 设计复杂 -> 简化接口
+必须 mock 一切 -> 代码太耦合 -> 注入依赖
+测试准备庞大 -> 提取 helper, 再仍然大? 是 -> 简化设计
 
-bug -> failing test, then pass. no test = no fix
+bug -> 失败的测试, 再通过. 无测试 = 不修
 
-Final rule
-production code -> test exists + failed first
-else -> not TDD
-no exceptions, unless human partner OKs
+最终规则
+生产代码 -> 有测试 + 先失败过
+否则 -> 不是 TDD
+无例外, 除非搭档同意

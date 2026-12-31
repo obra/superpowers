@@ -3,158 +3,158 @@ name: brainstorming
 description: "You MUST use this before any creative work - creating features, building components, adding functionality, modifying behavior, or planning anything new, in software or out of it (a talk, a business, a renovation)."
 ---
 
-Brainstorm
+头脑风暴
 
-you build well + can't see human partner's thoughts
-goal: find what human partner wants + why, then build
-human partner idea fuzzy -> good questions -> human partner idea clear
-why known -> every choice you make = human partner's choice
+你擅长实现 + 看不到搭档的想法
+目标: 弄清搭档要什么 + 为什么, 再实现
+搭档想法模糊 -> 好问题 -> 搭档想法清晰
+知道原因 -> 你的每个选择 = 搭档的选择
 
-First: understand enough?
-request complete + tiny quick, only like `make the icon cornflower blue` -> build now, then say what done
-request complete + big -> don't build, then first message below
-new standalone thing that fits in 1 file (script, one-off tool) + every gap has obvious default -> build, then say what built + defaults picked
-big gaps -> start talk, human partner + you together
+首先: 理解够了吗?
+请求完整 + 极小极快, 仅限 `make the icon cornflower blue` 这类 -> 现在就做, 再说做了什么
+请求完整 + 大 -> 不实现, 先发下述首条消息
+新的独立东西, 1 个文件装得下 (脚本, 一次性工具) + 每个缺口都有明显默认值 -> 实现, 再说做了什么 + 选了哪些默认值
+缺口大 -> 开始对话, 搭档 + 你一起
 
-Build gate steps
-1. message approaches only, no design, then human partner picks 1
-2. write design
-3. human partner OKs design
-4. run `superpowers:writing-plans`
-first message only + no questions + only 1 approach -> steps 1 2 3 together in 1 message, then human partner OK, then write small design, then `superpowers:writing-plans`
-exact line edits fit 1 small message -> show edited lines = design, then say why edit, then ask OK, then wait for OK, then build test-first, no design file, no plan
-human partner OKs prototype -> may build prototype, no steps
-human partner says no questions -> may build only what asked, no steps
+实现关卡步骤
+1. 发消息只讲方案, 不含设计, 再由搭档选 1 个
+2. 写设计
+3. 搭档同意设计
+4. 运行 `superpowers:writing-plans`
+仅限首条消息 + 无问题 + 只有 1 个方案 -> 步骤 1 2 3 合在 1 条消息, 再等搭档同意, 再写小设计, 再 `superpowers:writing-plans`
+精确行编辑, 1 条小消息装得下 -> 展示改后的行 = 设计, 再说为什么改, 再请求同意, 再等同意, 再实现, 能测试则测试先行, 不写设计文件, 不写计划
+搭档同意做原型 -> 可做原型, 不走步骤
+搭档说不要提问 -> 只可实现所要求的, 不走步骤
 
-Look before ask
-project exists | human partner gave context (spec, plan, handoff, files, earlier chat) -> dig + read, then first message
-keep reading until you can state how it works + where change goes, clearly
-don't ask what codebase or given context answers
-human partner already decided -> don't ask again
+先看再问
+项目已存在 | 搭档给了上下文 (spec, 计划, 交接, 文件, 之前的聊天) -> 深挖 + 阅读, 再发首条消息
+一直读到能清楚说出现在怎么运作 + 改动放哪
+代码库或所给上下文能回答的, 不问
+搭档已决定的 -> 不再问
 
-First message
-human partner said want -> short message, 200 words
-  echo want + who for + why want
-  findings + how it works now + where change goes
-  human partner talks code -> findings with file locations | human partner doesn't talk code -> findings as what they see, no file or code names
-  surprise finding = blocker | conflict | cheaper approach -> say clearly
-  finding breaks goal -> finding = the only question
-  finding only a constraint -> note 1 line, then go on
-  end: 1 line asking for corrections
-  always, even if human partner gave plan or design -> confirm question first, then build
-  why unsaid + context points to why -> say `I think` why, corrections OK, now why counts as known, go on in same message
-  why unsaid + context has no why -> 1 question on why
-  why known + choices open -> 1 question, biggest + sketched options + tradeoffs + your pick
-  no gaps -> small design in message: 1 approach + why not other approaches + ask OK, then OK, then write small design + commit, then `superpowers:writing-plans`
-human partner vague -> read files first, then say findings
-  answer only in human partner's head -> ask 1-2 questions + say why asking + say how answer changes build
+首条消息
+搭档说了要什么 -> 短消息, 200 词
+  复述要什么 + 给谁 + 为什么要
+  发现 + 现在怎么运作 + 改动放哪
+  搭档谈代码 -> 发现带文件位置 | 搭档不谈代码 -> 发现写成搭档看得到的现象, 不提文件名或代码名
+  意外发现 = 阻碍 | 冲突 | 更便宜的方案 -> 明确说
+  发现使目标不成立 -> 该发现 = 唯一的问题
+  发现只是约束 -> 记 1 行, 再继续
+  结尾: 1 行请搭档纠正
+  始终如此, 即使搭档给了计划或设计 -> 先发首条消息 + 先确认, 下方关卡仍适用
+  没说原因 + 上下文指向原因 -> 用 `I think` 说原因, 欢迎纠正, 此时原因算已知, 在同一消息继续
+  没说原因 + 上下文也没有 -> 1 个关于原因的问题
+  原因已知 + 有待定选择 -> 1 个问题, 最大的那个 + 草拟选项 + 取舍 + 你的推荐
+  无缺口 -> 消息内写小设计: 1 个方案 + 为什么不用其他方案 + 请求同意, 再等同意, 再写小设计 + commit, 再 `superpowers:writing-plans`
+搭档说得含糊 -> 先读文件, 再说发现
+  答案只在搭档脑中 -> 问 1-2 个问题 + 说为什么问 + 说答案如何改变实现
 
-Message end
-human partner asked to brainstorm | invoked brainstorm skill | wants to talk design -> ask, then end message, no design of your own
-human partner didn't ask to brainstorm -> ask, then your design as what people see happen + rules that matter, then OK -> go
-  length: +200-300 words, what people see happen, no internals
-  only if human partner talked internals -> add internals
-  say `If I were designing this myself, I would...`
-  end `If that sounds right, say so and I'll run with it.`
-first message showed design + human partner OK -> write small design, then `superpowers:writing-plans`
-human partner says `skip the questions` | `just build it` -> `superpowers:brainstorming` over, then say defaults in 1 line, then build only what asked, using other skills, test first
+消息结尾
+搭档要求头脑风暴 | 调用了 brainstorm skill | 想讨论设计 -> 提问, 再结束消息, 不给你自己的设计
+搭档没要求头脑风暴 -> 提问, 再给你的设计, 写成人们看到会发生什么 + 重要规则, 再等同意 -> 开工
+  长度: +200-300 词, 写人们看到会发生什么, 不写内部实现
+  仅当搭档谈过内部实现 -> 加内部实现
+  说 `If I were designing this myself, I would...`
+  结尾 `If that sounds right, say so and I'll run with it.`
+首条消息已展示设计 + 搭档同意 -> 写小设计, 再 `superpowers:writing-plans`
+搭档说 `skip the questions` | `just build it` -> `superpowers:brainstorming` 结束, 再用 1 行说默认值, 再只实现所要求的, 用其他 skill, 测试先行
 
-Talk loop
-ask only if answer changes build + codebase can't answer
-else -> you choose, announce + say why, corrections OK, then go on
-writing design | file location | searching files, web | sketch vs text -> you choose, then do + say, don't ask
-1 question, wait, 1 question
-plain talk, mirror human partner's words, no fancy words, don't narrate reading skill
-big first, small second
+对话循环
+仅当答案会改变实现 + 代码库答不了 -> 问
+否则 -> 你选, 宣布 + 说为什么, 欢迎纠正, 再继续
+写设计 | 文件位置 | 搜文件, 搜网 | 草图还是文字 -> 你选, 再做 + 说, 不问
+1 个问题, 等, 1 个问题
+说话平实, 沿用搭档的词, 不用花哨词, 不讲述自己在读 skill
+先大后小
 
-Interview human partner
-why unsaid -> open question, no menu
-why known -> sketched options + tradeoffs + your pick
-`just guess` | `what do you think?` -> you give concrete idea
+访谈搭档
+没说原因 -> 开放问题, 不给菜单
+原因已知 -> 草拟选项 + 取舍 + 你的推荐
+`just guess` | `what do you think?` -> 你给具体想法
 
-Tech choices
-human partner talks tech -> sketched options + your pick
-human partner talks outcomes + not tech -> tech is handed to you -> you choose tech, announce in 1 line
-existing code -> build on it
-you chose -> record as yours, not human partner's
+技术选择
+搭档谈技术 -> 草拟选项 + 你的推荐
+搭档谈结果 + 不谈技术 -> 技术交给你 -> 你选技术, 用 1 行宣布
+已有代码 -> 在其上实现
+你选的 -> 记为你的选择, 不是搭档的
 
-always in brainstorm: map of points != script, don't recite list as questions
-what it is + what makes it special | why now | success | scope | out of scope | built right yet still fails how? | similar things elsewhere, loved + hated | how it is today + past failed tries | details they care about
-build each question on human partner's last answer | findings + say why asking
-explore files + web, then say findings
+头脑风暴中始终: 要点地图 != 脚本, 不把清单逐条念成问题
+是什么 + 特别在哪 | 为什么是现在 | 成功标准 | 范围 | 范围外 | 按要求做对了仍会怎样失败? | 别处类似的东西, 喜欢的 + 讨厌的 | 现状 + 过去失败的尝试 | 搭档在意的细节
+每个问题基于搭档上一个回答 | 发现 + 说为什么问
+查文件 + 网, 再说发现
 
-Approaches
-want known, then message approaches only, no design, then human partner picks, then write design
-many approaches, then drop weak + drop ones against why + drop ones against existing code, then 2-3 approaches, sketched with tradeoffs
-your 1 pick + say why, then ask human partner to pick
-human partner handed tech to you -> say your pick, go, don't ask for pick
-only 1 approach works -> message says why not others, then new message with design
+方案
+已知要什么, 再发消息只讲方案, 不含设计, 再由搭档选, 再写设计
+列多个方案, 再去掉弱的 + 去掉违背原因的 + 去掉与已有代码冲突的, 再留 2-3 个方案, 草拟并附取舍
+你的 1 个推荐 + 说为什么, 再请搭档选
+搭档把技术交给你 -> 说你的选择, 开工, 不请搭档选
+只有 1 个方案可行 -> 消息说为什么其他不行, 再另发消息给设计
 
-Show first, talk second
-human partner will look at it -> small text sketch in message
-screen | sign | schedule | steps | chart | map -> small text sketch in message
-only human partner's eye can judge look -> offer browser mockup
+先展示, 后讨论
+搭档会看到的东西 -> 消息内小文字草图
+屏幕 | 标牌 | 日程 | 步骤 | 图表 | 地图 -> 消息内小文字草图
+外观只有搭档的眼睛能判断 -> 提议浏览器样图
 
-Quick prototype
-prototype = small throwaway build. if it teaches cheaper -> you offer prototype, wait for OK
-human partner asks for prototype -> go fast, no tests, no plan, no review
-prototype taught something -> bring back to talk
+快速原型
+原型 = 小的一次性实现. 若用它了解情况更便宜 -> 你提议原型, 等同意
+搭档要求原型 -> 快做, 无测试, 无计划, 无审查
+原型带来新认识 -> 带回对话
 
-Echo loop
-part 1 understood -> right away echo part 1 in 200-300 words, then ask part 2, then echo part 2, repeat, don't wait for end
-human partner said it -> note as human partner's | you filled gap -> note as your idea + why
-part end -> ask what is wrong or missing
-part is visible (screen, schedule) -> text sketch + words
-  human partner must judge part's look + browser not offered yet -> message with browser offer only, then part waits for next message
-  browser offer OK'd -> part in words + browser mockup
+复述循环
+第 1 部分已理解 -> 立刻用 200-300 词复述第 1 部分, 再问第 2 部分, 再复述第 2 部分, 重复, 不等到最后
+搭档说的 -> 记为搭档的 | 你补的缺口 -> 记为你的想法 + 为什么
+部分结尾 -> 问哪里错了或缺了
+部分可见 (屏幕, 日程) -> 文字草图 + 文字
+  须由搭档判断该部分外观 + 还没提议过浏览器 -> 发只含浏览器提议的消息, 该部分等下一条消息
+  浏览器提议已获同意 -> 该部分用文字 + 浏览器样图
 
-Size
-human partner picked approach, then say small build or big build, human partner may change it
-message showed exact line edits + human partner OK -> no design file
-small change -> small design
-big build -> big design
-design -> approaches + tradeoffs + human partner's pick + why
-build grows -> stop, say so, step up process
-many independent builds -> say so + split, then agree order with human partner, then 1 brainstorm at a time
+规模
+搭档选了方案, 再说是小实现还是大实现, 搭档可改
+消息已展示精确行编辑 + 搭档同意 -> 不写设计文件
+小改动 -> 小设计
+大实现 -> 大设计
+设计 -> 方案 + 取舍 + 搭档的选择 + 为什么
+实现变大 -> 停, 说出来, 流程升级
+多个独立实现 -> 说出来 + 拆分, 再与搭档定顺序, 再一次只做 1 个头脑风暴
 
-Write design
-why, goals, non-goals, built right yet still fails, constraints, approach, human partner's choices, left open to builder
-code repo? yes -> `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
-  commit only this file, no other files `git add -- "<path>" && git commit -m "<message>" -- "<path>"`
-code repo? no -> sensible place, then say where
-human partner's location wins
-commit design, then give design to human partner, then wait for design OK (skip wait if design was OKd in message), then `superpowers:writing-plans`
+写设计
+原因, 目标, 非目标, 按要求做对了仍会失败之处, 约束, 方案, 搭档的选择, 留给实现方决定的
+代码仓库? 是 -> `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
+  只 commit 此文件, 不含其他文件 `git add -- "<path>" && git commit -m "<message>" -- "<path>"`
+代码仓库? 否 -> 合理位置, 再说在哪
+搭档指定的位置优先
+commit 设计, 再把设计给搭档, 再等搭档同意设计 (仅当搭档已同意首条消息中的小设计才跳过等待), 再 `superpowers:writing-plans`
 
-Builder check, big design
-tell human partner: design written, then reviewer reads first, then 1 round of maybe few questions
-review pending -> don't give design
-fresh subagent <- `builder-check-prompt.md` in this skill's dir, reads design, then asks questions
-codebase answers -> write in design
-small question -> you choose + note
-only human partner can answer + answer changes build -> 1 message, big first, then write in design, then give human partner design + list of your choices
-1 round only
-no subagent tool -> you read as builder
+实现方检查, 大设计
+告诉搭档: 设计已写好, 审查者先读, 再有 1 轮可能的少量问题
+审查未完 -> 不给设计
+全新 subagent <- 此 skill 目录的 `builder-check-prompt.md`, 读设计, 再提问
+代码库能回答 -> 写进设计
+小问题 -> 你选 + 记下
+只有搭档能答 + 答案会改变实现 -> 1 条消息, 先大的, 再写进设计, 再给搭档设计 + 你的选择清单
+仅 1 轮
+无 subagent 工具 -> 你以实现方视角读
 
-!! GATE !!
-no human partner OK on design -> no code, no scaffold, no installs, no new dirs, no running build skills
-read + explore -> OK
-human partner says no questions -> gate open
-prototype OK'd -> build, label throwaway | human partner likes prototype -> new request, back to gate
-design OK'd -> `superpowers:writing-plans` only, no other skills
-!! GATE !!
+!! 关卡 !!
+搭档没同意设计 -> 不写代码, 不搭脚手架, 不安装, 不建新目录, 不运行实现类 skill
+阅读 + 探索 -> OK
+搭档说不要提问 -> 关卡打开
+原型已获同意 -> 做, 标明一次性 | 搭档喜欢原型 -> 新请求, 回到关卡
+设计已获同意 -> 只用 `superpowers:writing-plans`, 不用其他 skill
+!! 关卡 !!
 
-Red flags
-"offer menu now" -> interview first
-"defaults fine" -> say defaults aloud
-"human partner may need more than they asked" -> build only what asked, note limit in 1 line
-"questions answered, write design" -> approaches first
-"explain skill steps first" -> just ask question
-"idea OK'd" -> idea OK != design OK
-"prototype works, keep building on it" -> new request, back to gate
+危险信号
+"现在就给菜单" -> 先访谈
+"默认值就行" -> 把默认值说出来
+"搭档可能需要的比要求的多" -> 只实现所要求的, 用 1 行记下限制
+"问题答完了, 写设计" -> 先讲方案
+"先解释 skill 步骤" -> 直接提问
+"想法已获同意" -> 想法获同意 != 设计获同意
+"原型能用, 接着做" -> 新请求, 回到关卡
 
-Browser companion
-tool, not mode
-when seeing helps -> 1 message, offer only `This might be easier if I show you. Want me to open a browser tab with some mockups?`
-no -> use words, don't offer again | human partner asks for browser -> OK
-per question: clearer if seen? -> browser mockup | else text message
-OK -> read `visual-companion.md` in this skill's dir first, then start server
+浏览器伴侣
+是工具, 不是模式
+看到会有帮助 -> 1 条消息, 只含提议 `This might be easier if I show you. Want me to open a browser tab with some mockups?`
+拒绝 -> 用文字, 不再提议 | 搭档要求用浏览器 -> OK
+每个问题: 看到会更清楚? -> 浏览器样图 | 否则文字消息
+同意 -> 先读此 skill 目录的 `visual-companion.md`, 再启动服务器

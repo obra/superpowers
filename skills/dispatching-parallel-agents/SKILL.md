@@ -3,77 +3,77 @@ name: dispatching-parallel-agents
 description: Use when facing 2+ independent tasks that can be worked on without shared state or sequential dependencies
 ---
 
-Parallel subagents
+并行 subagent
 
-Overview
-task -> subagent, isolated context <- precise context you craft
-you -> subagent: write goal + context, never chat history !!
-subagent works -> your context stays free
-independent failures -> parallel subagents, not one by one = wasted time
-core: 1 subagent = 1 problem area
+概览
+任务 -> subagent, 隔离上下文 <- 你精心准备的准确上下文
+你 -> subagent: 写目标 + 上下文, 绝不给聊天记录 !!
+subagent 干活 -> 你的上下文保持空闲
+独立故障 -> 并行 subagent, 不逐个来 = 浪费时间
+核心: 1 个 subagent = 1 个问题域
 
-When?
-multiple failures?
-  yes -> independent?
-    no, linked -> 1 subagent investigates all
-    yes -> can run in parallel?
-      yes -> parallel subagents
-      no, shared state -> subagents one by one
+何时?
+多个故障?
+  是 -> 独立?
+    否, 有关联 -> 1 个 subagent 调查全部
+    是 -> 能并行?
+      是 -> 并行 subagent
+      否, 共享状态 -> subagent 逐个来
 
-yes: 3+ test files fail, different root causes
-yes: several subsystems broken, independent
-yes: each area understandable without seeing others
-yes: no shared state
-no: linked failures, fix 1 -> may fix others. no: need whole-system view. no: subagents collide
+用: 3+ 个测试文件失败, 根因不同
+用: 多个子系统坏了, 互相独立
+用: 每个域不看其他域也能理解
+用: 无共享状态
+不用: 故障有关联, 修 1 个 -> 可能修好其他. 不用: 需要全系统视角. 不用: subagent 会冲突
 
-Steps
-1. areas <- group failures
-2. subagent task: scope, 1 test file | 1 subsystem only + goal + constraint `Don't change other code` + output
-3. 1 message: 1 `general-purpose` subagent per area, all in parallel
-   1 message per subagent, then next = serial
-4. collect: read all reports, then check same file edited twice, conflicts, then full tests, then integrate
+步骤
+1. 域 <- 故障分组
+2. subagent 任务: 范围, 仅 1 个测试文件 | 1 个子系统 + 目标 + 约束 `Don't change other code` + 输出
+3. 1 条消息: 每个域 1 个 `general-purpose` subagent, 全部并行
+   每条消息 1 个 subagent, 再下一个 = 串行
+4. 收集: 读全部报告, 再查同一文件是否被改两次, 冲突, 再跑全套测试, 再整合
 
-Good subagent prompt
-scope: 1 area
-context: all needed
-output: say what to return
+好的 subagent prompt
+范围: 1 个域
+上下文: 所需的全部
+输出: 说明返回什么
 
-Example
-subagent <- fix 3 failing tests, file path
-  1. test name + expected + failure
-  2. test name + expected + failure
-  3. test name + expected + failure
-  likely timing, race
-  steps: read tests, then find root cause (timing? bug?), then fix
-    arbitrary timeout -> wait for event
-    real bug -> fix bug
-    code behavior changed on purpose -> fix test expectation
-  don't raise timeout, find real bug
-  return: report root cause + fix
+示例
+subagent <- 修 3 个失败测试, 文件路径
+  1. 测试名 + 预期 + 失败
+  2. 测试名 + 预期 + 失败
+  3. 测试名 + 预期 + 失败
+  可能是时序, 竞态
+  步骤: 读测试, 再找根因 (时序? bug?), 再修
+    随意设的超时 -> 等事件
+    真 bug -> 修 bug
+    代码行为是有意改的 -> 改测试预期
+  不加大超时, 找真 bug
+  返回: 报告根因 + 修复
 
-Mistakes
-bad: "fix all tests" -> subagent lost | good: scope fix to 1 file
-bad: no context -> subagent asks where? | good: error text + test names
-bad: no constraints -> subagent refactors everything | good: no production code, tests only
-bad: vague output -> what changed? | good: report root cause + changes
+错误
+差: "修好全部测试" -> subagent 迷失 | 好: 范围限于修 1 个文件
+差: 无上下文 -> subagent 问在哪? | 好: 错误文本 + 测试名
+差: 无约束 -> subagent 重构一切 | 好: 不动生产代码, 只动测试
+差: 输出含糊 -> 改了什么? | 好: 报告根因 + 改动
 
-When not
-linked failures, fix 1 may fix others -> investigate together first
-need whole-system view
-unsure what broke -> explore first, no parallel subagents
-subagents share file | subagents share resource -> collide
+何时不用
+故障有关联, 修 1 个可能修好其他 -> 先一起调查
+需要全系统视角
+不确定坏了什么 -> 先探索, 不用并行 subagent
+subagent 共享文件 | subagent 共享资源 -> 冲突
 
-Real example
-big refactor, then 6 failures in 3 files
-file with 3: timing. file with 2: tools not running. file with 1: count is 0
-decide: areas independent
-subagent 1 -> timeouts replaced by events
-subagent 2 -> thread ID placement fixed
-subagent 3 -> wait for tool finish
-merge: no conflicts, full tests pass
+真实示例
+大重构后, 3 个文件 6 个失败
+3 个失败的文件: 时序. 2 个失败的文件: 工具没运行. 1 个失败的文件: 计数为 0
+判断: 各域独立
+subagent 1 -> 超时换成事件
+subagent 2 -> 修正 thread ID 位置
+subagent 3 -> 等工具完成
+合并: 无冲突, 全套测试通过
 
-Verify after
-1. read reports, what changed?
-2. same file edited twice, conflicts?
-3. full tests
-4. spot check work, because subagents repeat same mistake
+事后验证
+1. 读报告, 改了什么?
+2. 同一文件被改两次, 冲突?
+3. 全套测试
+4. 抽查工作, 因为 subagent 会重复同样的错误

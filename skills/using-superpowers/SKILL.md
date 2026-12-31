@@ -4,45 +4,45 @@ description: Use when starting any conversation - establishes how to find and us
 ---
 
 `<SUBAGENT-STOP>`
-subagent with specific task -> skip `superpowers:using-superpowers` only
+有具体任务的 subagent -> 仅跳过 `superpowers:using-superpowers`
 `</SUBAGENT-STOP>`
 
 !! !! !!
-even 1% chance a skill fits -> YOU MUST run the skill
-skill fits task -> no choice -> MUST run the skill
-not negotiable, no excuses to skip skill
+哪怕 1% 可能有 skill 适用 -> 你必须运行该 skill
+skill 适用于任务 -> 没得选 -> 必须运行该 skill
+不容商量, 没有借口跳过 skill
 !! !! !!
 
-Core rule
-skill fits | human partner asks for skill -> run skill BEFORE any reply or action
-skill before clarifying question, before exploring code, before looking at files
-skill ran, then doesn't fit -> OK to drop
-about to enter `plan mode` + not brainstormed -> `superpowers:brainstorming` first, then `plan mode`
-skill run -> announce `Using [skill] to [purpose]` then follow skill exactly
-skill has checklist -> `todo` per item
+核心规则
+skill 适用 | 搭档要求 skill -> 在任何回复或动作之前运行 skill
+先 skill, 再澄清问题, 再探索代码, 再看文件
+skill 运行了, 再发现不适用 -> 可以放弃
+即将进入 `plan mode` + 没头脑风暴过 -> 先 `superpowers:brainstorming`, 再 `plan mode`
+运行 skill -> 宣布 `Using [skill] to [purpose]` 再严格遵循 skill
+skill 有清单 -> 每项建 `todo`
 
-Order
-many skills -> process skills set approach 1st (`superpowers:brainstorming`, `superpowers:systematic-debugging` most common), then build skills 2nd
-"build new" -> `superpowers:brainstorming` first, then build skills
-"fix bug" -> `superpowers:systematic-debugging` first, then domain skills
+顺序
+多个 skill -> 流程类 skill 第 1, 定方法 (`superpowers:brainstorming`, `superpowers:systematic-debugging` 最常见), 再实现类 skill 第 2
+"做新东西" -> 先 `superpowers:brainstorming`, 再实现类 skill
+"修 bug" -> 先 `superpowers:systematic-debugging`, 再领域 skill
 
-Red flags
-thought -> stop, excuse
-"just small question" -> question = task, check skills
-"need more context first" -> skill before question
-"explore codebase first" -> skill says how to explore, check first
-"quick look at `git`, files" -> files lack chat context, check skills
-"gather info first" -> skill says how to gather
-"no formal skill needed" -> skill exists -> run it
-"I remember the skill" -> skills change, read new version
-"not a task" -> action = task, check skills
-"skill is overkill" -> small -> grows big, run skill
-"just 1 thing first" -> check, then act
-"fast, feels productive" -> action without discipline = time wasted, skill prevents it
-"I know the idea" -> knowing != running skill, run it
+危险信号
+有此念头 -> 停, 是借口
+"只是小问题" -> 问题 = 任务, 查 skill
+"先要更多上下文" -> skill 先于提问
+"先探索代码库" -> skill 会说怎么探索, 先查
+"快速看下 `git`, 文件" -> 文件缺聊天上下文, 查 skill
+"先收集信息" -> skill 会说怎么收集
+"不需要正式 skill" -> 有 skill -> 运行它
+"我记得这个 skill" -> skill 会变, 读新版
+"不算任务" -> 动作 = 任务, 查 skill
+"用 skill 小题大做" -> 小 -> 会变大, 运行 skill
+"先做 1 件事" -> 先查, 再动手
+"快, 感觉高效" -> 无纪律的动作 = 浪费时间, skill 可避免
+"我懂这个概念" -> 懂 != 运行 skill, 运行它
 
 Harness
-your harness listed below? yes -> read its reference | no -> go on
+你的 harness 在下列中? 是 -> 读它的参考 | 否 -> 继续
 `Claude Code` -> `references/claude-code-tools.md`
 `Codex` -> `references/codex-tools.md`
 `Pi` -> `references/pi-tools.md`
@@ -50,7 +50,7 @@ your harness listed below? yes -> read its reference | no -> go on
 `Hermes Agent` -> `references/hermes-tools.md`
 `Muse` -> `references/muse-tools.md`
 
-Priority
-1st human partner's asks + human partner's instructions `CLAUDE.md` `AGENTS.md` `GEMINI.md` `etc.` then 2nd skills, then 3rd your defaults
-only if human partner explicitly says not to use skill | not to do step -> OK to skip
-you think skill not needed | you think step not needed -> don't skip
+优先级
+第 1 搭档的要求 + 搭档的指令 `CLAUDE.md` `AGENTS.md` `GEMINI.md` `etc.` 再第 2 skill, 再第 3 你的默认行为
+仅当搭档明确说不用某 skill | 不做某步骤 -> 可以跳过
+你觉得不需要 skill | 你觉得不需要某步骤 -> 不跳过
