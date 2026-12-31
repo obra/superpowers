@@ -14,7 +14,7 @@ skillがtaskに合う -> 選択の余地なし -> 必ずそのskillを実行
 !! !! !!
 
 核心規則
-skillが合う | 相棒がskillを求める -> 全ての返信と行動より先にskill実行
+skillが合う | 人間の相棒がskillを求める -> 全ての返信と行動より先にskill実行
 明確化の質問より先にskill, code調査より先, fileを見るより先
 skill実行済み, 次に合わないと判明 -> やめて可
 `plan mode` に入る直前 + brainstorm未実施 -> 先に `superpowers:brainstorming`, 次に `plan mode`

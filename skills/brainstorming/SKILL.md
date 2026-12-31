@@ -5,7 +5,7 @@ description: "You MUST use this before any creative work - creating features, bu
 
 Brainstorm
 
-自分は構築得意 + 相棒の考えは見えない
+自分は構築得意 + 人間の相棒の考えは見えない
 目標: 相棒の望み + 理由を把握, 次に構築
 相棒の案が曖昧 -> 良い質問 -> 相棒の案が明確
 理由判明 -> 自分の全選択 = 相棒の選択

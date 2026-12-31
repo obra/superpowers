@@ -6,7 +6,7 @@ description: Use when a superpowers session went wrong and your human partner wa
 superpowers診断
 
 概要
-相棒 + 自分で問題を特定, 次にdisk上のsession logを読む, 次に証拠付きで発見を報告
+人間の相棒 + 自分で問題を特定, 次にdisk上のsession logを読む, 次に証拠付きで発見を報告
 自分は報告する, superpowersの診断はしない
 核心: 主張 -> `path:line` 引用 | 引用なし -> 主張なし
 数値 -> 記憶ではなくcommandでlogから

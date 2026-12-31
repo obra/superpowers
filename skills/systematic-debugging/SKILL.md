@@ -64,7 +64,7 @@ test失敗, 本番bug, 想定外, 遅い, build破損, 統合破損
 3. test合格? 他test合格? bug消滅? 修正済みと言う前に `superpowers:verification-before-completion`
 4. 修正失敗 -> 停止, 数える
    < 3 -> 再び段階1 + 新情報
-   >= 3 -> 修正停止, 次に項目5 architecture?, 次に相棒とarchitectureを議論, その後のみ修正4
+   >= 3 -> 修正停止, 次に項目5 architecture?, 次に人間の相棒とarchitectureを議論, その後のみ修正4
 5. 修正3回失敗 -> architectureを疑う
    修正ごと -> 別箇所が新たに破損, 共有状態, 結合 | 大refactorが必要 | 修正ごと -> 新症状
    architectureは健全? 惰性で維持? refactorか対症療法か?

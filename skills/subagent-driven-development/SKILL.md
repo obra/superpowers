@@ -9,7 +9,7 @@ task -> 新しい実装者subagent, 次にreviewer subagentが仕様 + 品質を
 理由: subagentは隔離された絞ったcontextを持つ, chat履歴ではない, 自分のcontextを守る
 核心: taskごとに新subagent + task review + branch review = 品質, 速い
 静かに: tool呼出の間は1行
-進み続ける, 相棒のために止まらない, "続ける?"と聞かない
+進み続ける, 人間の相棒のために止まらない, "続ける?"と聞かない
 裁定する, 止まらない, 待たない: 矛盾, 不明, 計画の誤り -> 自分が裁定. 第1仕様, 第2計画, 第3自分の判断
 台帳 `Ruling: <what you decided> — <why> — <what it costs if wrong>`
 裁定が誤り -> 作業やり直し, 許容 | 相棒の回答待ち -> 1日無駄, 代償大

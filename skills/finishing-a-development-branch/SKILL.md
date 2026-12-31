@@ -12,7 +12,7 @@ branch仕上げ
 `git status --porcelain` の未commit file -> ここにのみ存在, branchにない, 履歴にない, 復旧不可
 未commit fileを決して次で削除しない `rm` | `git clean` | `git stash` | `git checkout` | `git restore` | `git worktree remove --force`
   可: branch切替の `git checkout <base-branch>`
-`Clean up` | `remove the worktree` | `delete the branch` != 相棒がそれらのfile削除を指示
+`Clean up` | `remove the worktree` | `delete the branch` != 人間の相棒がそれらのfile削除を指示
 質問が未回答 -> file維持, worktree維持, 次に残りを実行, 次に最終messageでfile + 質問を列挙
 
 1. test

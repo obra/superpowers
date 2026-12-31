@@ -28,7 +28,7 @@ git rev-parse --show-superproject-working-tree 2>/dev/null
    名前付きbranch -> ``Already in isolated workspace at `<path>` on branch `<name>`.``
    detached HEAD -> ``Already in isolated workspace at `<path>` (detached HEAD, externally managed). Branch creation needed at finish time.``
 `GIT_DIR == GIT_COMMON` | submodule -> 通常checkout
-   指示に相棒の希望あり -> 従う, 質問しない
+   指示に人間の相棒の希望あり -> 従う, 質問しない
    指示なし -> `Would you like me to set up an isolated worktree? It protects your current branch from changes.`
    no -> その場で構築, 次に手順2
 

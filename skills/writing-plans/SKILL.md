@@ -11,7 +11,7 @@ description: Use when you have a spec or requirements for a multi-step task, bef
 小task, DRY, YAGNI, TDD, 頻繁にcommit
 開始時に宣言 `I'm using the writing-plans skill to create the implementation plan.`
 既にworktree内 -> それは計画作成時ではなく計画実行時に `superpowers:using-git-worktrees` が作ったもの
-保存先 `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md` | 相棒指定の場所が優先
+保存先 `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md` | 人間の相棒指定の場所が優先
 
 範囲?
 仕様に独立部分あり -> 相棒に伝える, 分割提案? 部分 = 計画, 部分 = 計画, 黙って分割しない

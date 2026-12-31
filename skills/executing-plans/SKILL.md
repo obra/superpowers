@@ -11,7 +11,7 @@ description: Use when executing an implementation plan in the current session as
 核心: 思考は計画が済ませた -> 全て従う + test RED次にGREEN + 台帳
 `main` | `master` 上で決して構築しない -> 先に新branch
 静かに: tool呼出の間は1行
-進み続ける, 相棒のために止まらない
+進み続ける, 人間の相棒のために止まらない
 裁定する, 止まらない, 待たない: 矛盾, 不明, 計画の誤り -> 自分が裁定. 第1仕様, 第2計画, 第3自分の判断
 台帳 `Ruling: <what you decided> — <why> — <what it costs if wrong>`
 停止は次の4つのみ -> 相棒に質問
