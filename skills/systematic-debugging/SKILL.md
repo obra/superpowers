@@ -14,15 +14,15 @@ phase 1 not done -> no fix ideas
 
 When
 test fails, prod bug, surprise, slow, build breaks, integration breaks
-MUST: time pressure | quick fix looks obvious | many fixes tried | fix failed | foggy understanding
+any technical issue, most of all when: time pressure | quick fix looks obvious | many fixes tried | fix failed | foggy understanding
 don't skip even when: small bug | rushed | boss angry
 
 4 phases, in order, MUST
 
 1. Root cause search, before fix
-1. read full error, warnings, stack trace, line number, file, code
+1. read full error, warnings, stack trace, line numbers, file paths, error codes
 2. reproduce: exact steps? every time? can't reproduce -> gather data, don't guess
-3. what changed lately? `git diff` `git log` new deps, config changes, env changes
+3. what changed lately? `git diff` `git log` new deps, config changes, env differences
 4. many components -> evidence first
    each boundary -> log input + log output + check config + state
    run once, then see where it breaks, then dig into that component
@@ -49,7 +49,7 @@ don't skip even when: small bug | rushed | boss angry
 1. find similar working code in codebase
 2. read reference fully, every line, don't skim, then understand all, then build
 3. working vs broken: list every difference, even small, don't assume "can't matter"
-4. deps, config, env, assumptions
+4. what it needs: deps, config, env, assumptions
 
 3. Hypothesis
 1. 1 hypothesis, write: root cause = X because Y, specific
@@ -61,7 +61,7 @@ don't skip even when: small bug | rushed | boss angry
 1. failing test first, smallest repro, MUST `superpowers:test-driven-development`
    automated test preferred | no test framework -> one-off script
 2. 1 fix, no extras, no refactor
-3. test passes? other tests pass? bug gone? `superpowers:verification-before-completion`
+3. test passes? other tests pass? bug gone? `superpowers:verification-before-completion` before saying fixed
 4. fix failed -> stop, count
    < 3 -> phase 1 again + new info
    >= 3 -> stop fixing, then item 5 architecture?, then talk architecture with human partner, only then fix 4

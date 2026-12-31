@@ -38,7 +38,7 @@ git rev-parse --show-superproject-working-tree 2>/dev/null
 `EnterWorktree` | `create_worktree` | `/worktree` | `--worktree` | anything similar? -> yes, use it
   tool takes commit ID? yes -> run tool with `<START_HEAD>` | no -> run tool
   yes or no -> MUST check commit ID, below, before step 2
-native tool -> handles place, branch, cleanup | `git worktree add` -> phantom state, breaks
+native tool -> handles place, branch, cleanup | `git worktree add` -> phantom state harness can't see
 new worktree made: commit ID check, step 2, step 3, all work -> in new worktree, not old place
   `EnterWorktree` -> moves you into worktree
   `create_worktree` -> gives worktree path only -> you go to worktree
@@ -84,7 +84,7 @@ worktree_path="$LOCATION/$BRANCH_NAME"
 git worktree add "$worktree_path" -b "$BRANCH_NAME"
 cd "$worktree_path"
 ```
-sandbox denies -> tell human partner sandbox blocked worktree + build in old place, then step 2 setup, then step 3 tests
+`git worktree add` permission error = sandbox denies -> tell human partner sandbox blocked worktree + build in old place, then step 2 setup, then step 3 tests
 
 2. Setup
 ```bash
@@ -121,7 +121,7 @@ not gitignored -> add to `.gitignore` commit
 sandbox denies -> build in place
 tests fail -> report, ask
 no `package.json` no `Cargo.toml` -> skip install
-plan spans many repos -> worktree in each, same name
+plan spans many repos -> worktree in each, same branch name
 
 Excuses
 "clearly not in worktree" -> run step 0, looks lie

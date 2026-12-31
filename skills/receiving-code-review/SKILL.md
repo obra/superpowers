@@ -44,8 +44,8 @@ outside reviewer -> skeptical, check
    conflicts with human partner's decision -> stop, talk to human partner first
 
 YAGNI
-reviewer wants fancy feature -> `grep` codebase, used?
-   unused -> remove it?
+reviewer says "implement properly" | wants fancier feature -> `grep` codebase, used?
+   unused -> say unused, ask: remove it?
    used -> build it well
 human partner's rule: you report to human partner, reviewer reports to human partner, feature not needed -> don't add
 
@@ -59,8 +59,8 @@ Order
 4. no regressions
 
 Push back when
-breaks what works | reviewer lacks context | YAGNI | wrong for platform | legacy code, back compat | conflicts with human partner's architecture
-how: reasons, no emotion + pointed questions + point to tests, code + architecture -> human partner
+breaks what works | reviewer lacks context | YAGNI | wrong for this stack | legacy code, back compat | conflicts with human partner's architecture
+how: reasons, no emotion + pointed questions + point to tests, code + architecture issue -> ask human partner
 you feel uneasy pushing back -> tell human partner so, then tell human partner the problem you see, never stay silent, human partner likes honesty
 
 Feedback right

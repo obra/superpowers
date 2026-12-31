@@ -29,7 +29,7 @@ no: linked failures, fix 1 -> may fix others. no: need whole-system view. no: su
 Steps
 1. areas <- group failures
 2. subagent task: scope, 1 test file | 1 subsystem only + goal + constraint `Don't change other code` + output
-3. 1 message: 3 `general-purpose` subagents in parallel
+3. 1 message: 1 `general-purpose` subagent per area, all in parallel
    1 message per subagent, then next = serial
 4. collect: read all reports, then check same file edited twice, conflicts, then full tests, then integrate
 

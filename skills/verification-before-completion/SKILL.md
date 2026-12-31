@@ -31,7 +31,7 @@ lint clean <- output 0 errors, not <- partial check, partial -> guess whole
 build OK <- `exit 0`, not <- lint clean, logs look fine
 bug fixed <- test of original bug passes, not <- code changed, "should"
 regression test <- RED GREEN cycle seen, not <- test passes once
-subagent done <- branch diff seen, not <- subagent says success
+subagent done <- diff seen, has changes, not <- subagent says success
 spec done <- line by line tick, not <- tests pass
 
 Red flags, stop
@@ -58,8 +58,8 @@ Patterns
 tests: good: run tests, see `34/34 pass`, claim | bad: `Should pass now` bad: `Looks correct`
 regression test: good: write, then run pass, then revert fix, then run MUST fail, then restore fix, then run pass | bad: "wrote regression test" claim
 build: good: run build, see `exit 0`, claim | bad: lint clean
-spec: good: read plan, then checklist, then check each, then report gaps or done | bad: tests pass, so done
-subagent: good: subagent says success, then see branch diff, then check, then report actual state | bad: trust subagent
+spec: good: reread plan, then checklist, then check each, then report gaps or done | bad: tests pass, so done
+subagent: good: subagent says success, then see diff has changes, then check, then report actual state | bad: trust subagent
 
 When: always check before
 any success claim | any satisfaction | any good words about work state

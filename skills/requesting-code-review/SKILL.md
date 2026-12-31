@@ -16,7 +16,7 @@ optional: stuck -> review for fresh eyes
 optional: baseline review before refactor
 optional: complex bug fixed, then review
 running a plan -> follow that skill's review steps, below
-  `superpowers:subagent-driven-development` review each task, then end: 1 whole-branch review `code-reviewer.md`
+  `superpowers:subagent-driven-development` review each task with its own `task-reviewer-prompt.md`, then end: 1 whole-branch review `code-reviewer.md`
   `superpowers:executing-plans` all tasks, then end: 1 whole-branch review `code-reviewer.md`
   task done -> don't add your own extra review
 
@@ -45,7 +45,7 @@ Excuses
 "reviewer needs full chat history" -> crafted context, focused, no history, reviewer looks at work, not your thoughts
 
 Red flags
-never: small -> skip review
+never: small | simple -> skip review
 never ignore Critical
 never: Important open -> go on
 never fight valid finding

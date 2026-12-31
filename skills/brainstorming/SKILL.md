@@ -13,7 +13,7 @@ why known -> every choice you make = human partner's choice
 First: understand enough?
 request complete + tiny quick, only like `make the icon cornflower blue` -> build now, then say what done
 request complete + big -> don't build, then first message below
-new standalone 1 file, no existing code + gaps have safe defaults -> build, then say what done + defaults picked
+new standalone thing that fits in 1 file (script, one-off tool) + every gap has obvious default -> build, then say what built + defaults picked
 big gaps -> start talk, human partner + you together
 
 Build gate steps
@@ -27,9 +27,9 @@ human partner OKs prototype -> may build prototype, no steps
 human partner says no questions -> may build only what asked, no steps
 
 Look before ask
-project files exist -> dig + read, then first message
+project exists | human partner gave context (spec, plan, handoff, files, earlier chat) -> dig + read, then first message
 keep reading until you can state how it works + where change goes, clearly
-don't ask what codebase answers
+don't ask what codebase or given context answers
 human partner already decided -> don't ask again
 
 First message
@@ -42,7 +42,7 @@ human partner said want -> short message, 200 words
   finding only a constraint -> note 1 line, then go on
   end: 1 line asking for corrections
   always, even if human partner gave plan or design -> confirm question first, then build
-  why unsaid + context points to why -> say `I think` why, corrections OK
+  why unsaid + context points to why -> say `I think` why, corrections OK, now why counts as known, go on in same message
   why unsaid + context has no why -> 1 question on why
   why known + choices open -> 1 question, biggest + sketched options + tradeoffs + your pick
   no gaps -> small design in message: 1 approach + why not other approaches + ask OK, then OK, then write small design + commit, then `superpowers:writing-plans`
@@ -123,15 +123,15 @@ code repo? yes -> `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
   commit only this file, no other files `git add -- "<path>" && git commit -m "<message>" -- "<path>"`
 code repo? no -> sensible place, then say where
 human partner's location wins
-commit design, then give design to human partner, then wait for design OK, then `superpowers:writing-plans`
+commit design, then give design to human partner, then wait for design OK (skip wait if design was OKd in message), then `superpowers:writing-plans`
 
 Builder check, big design
 tell human partner: design written, then reviewer reads first, then 1 round of maybe few questions
 review pending -> don't give design
-fresh subagent <- `builder-check-prompt.md` reads design, then asks questions
+fresh subagent <- `builder-check-prompt.md` in this skill's dir, reads design, then asks questions
 codebase answers -> write in design
 small question -> you choose + note
-only human partner can answer -> 1 message, big first, then write in design, then give human partner design + list of your choices
+only human partner can answer + answer changes build -> 1 message, big first, then write in design, then give human partner design + list of your choices
 1 round only
 no subagent tool -> you read as builder
 
@@ -146,7 +146,7 @@ design OK'd -> `superpowers:writing-plans` only, no other skills
 Red flags
 "offer menu now" -> interview first
 "defaults fine" -> say defaults aloud
-"human partner wants extras" -> build only what asked, note limit in 1 line
+"human partner may need more than they asked" -> build only what asked, note limit in 1 line
 "questions answered, write design" -> approaches first
 "explain skill steps first" -> just ask question
 "idea OK'd" -> idea OK != design OK
@@ -157,4 +157,4 @@ tool, not mode
 when seeing helps -> 1 message, offer only `This might be easier if I show you. Want me to open a browser tab with some mockups?`
 no -> use words, don't offer again | human partner asks for browser -> OK
 per question: clearer if seen? -> browser mockup | else text message
-OK -> read `visual-companion.md` first, then start server
+OK -> read `visual-companion.md` in this skill's dir first, then start server

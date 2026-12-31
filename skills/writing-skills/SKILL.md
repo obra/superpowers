@@ -102,18 +102,18 @@ no vague exceptions. exception -> observable condition -> action
 limit `This limit doesn't apply to code blocks` -> code blocks silently suffer -> restructure so limit never touches code blocks
 
 Bulletproof
-rule skill broken -> read `references/bulletproofing.md` first: close loopholes, spirit vs letter, excuses, red flags list
+baseline: subagent breaks rule under pressure -> read `references/bulletproofing.md` first: close loopholes, spirit vs letter, excuses, red flags list
 
 RED GREEN REFACTOR for skills
 RED subagent, pressure, no skill -> note what it chose? excuses verbatim? which pressure?
-GREEN write minimal skill aimed at that, then subagent, pressure, skill -> follows
+GREEN write minimal skill aimed at that only, then same scenarios + skill -> follows
 REFACTOR new excuse -> close, repeat until bulletproof
 behavior-shaping skill -> micro-test wording first | pure reference skill only -> skip micro-test
   1. 1st raw API call, 2nd no API -> one-shot subagent = 1 fresh context
      system prompt <- full skill in real setting, not skill snippet
      user message <- tempting task
   2. MUST no-skill control, no failure -> stop, don't write
-  3. 5+ runs, 1 run lies
+  3. 5+ runs per wording, 1 run lies
   4. read every flagged hit by hand, because auto count lies <- template echo + quoted bad example
   5. measure spread: all same = good | scattered -> tighten form 1st, before adding words
 micro-test != pressure test
@@ -132,7 +132,7 @@ untested skill = untested code
 
 Checklist, MUST, each [ ] = todo
 RED
-[ ] pressure scenarios | rule skill -> scenario = time + sunk cost + tired, 3+
+[ ] pressure scenarios | rule skill -> each scenario mixes 3+ pressures: time, sunk cost, tired
 [ ] run without skill, record all verbatim
 [ ] find excuse patterns
 GREEN
@@ -163,7 +163,7 @@ Quality
 [ ] extra files <- only tool | heavy docs
 Deploy
 [ ] commit, then have fork? -> push to fork
-[ ] broadly useful? -> PR
+[ ] broadly useful? -> consider PR
 
 Find skills
 1. problem, then 2. search skill descriptions, then 3. skill found, then 4. overview fits? then 5. read quick reference, then 6. load example, build
