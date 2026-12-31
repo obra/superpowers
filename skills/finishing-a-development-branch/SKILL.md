@@ -12,7 +12,7 @@ description: Use when implementation is complete, all tests pass, and you need t
 `git status --porcelain` 未 commit 的文件 -> 只存在于此, 不在分支, 不在历史, 无法恢复
 绝不用下列任一删除未 commit 的文件: `rm` | `git clean` | `git stash` | `git checkout` | `git restore` | `git worktree remove --force`
   OK: 用 `git checkout <base-branch>` 切换分支
-`Clean up` | `remove the worktree` | `delete the branch` != 搭档说了删那些文件
+`Clean up` | `remove the worktree` | `delete the branch` != 人类搭档说了删那些文件
 问题没得到回答 -> 保留文件, 保留 worktree, 再做其余的, 再在最终消息列出文件 + 问题
 
 1. 测试

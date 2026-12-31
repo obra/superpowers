@@ -11,7 +11,7 @@ description: Use when you have a spec or requirements for a multi-step task, bef
 小任务, DRY, YAGNI, TDD, 常 commit
 开始时宣布 `I'm using the writing-plans skill to create the implementation plan.`
 你已在 worktree 中 -> 它来自执行计划时的 `superpowers:using-git-worktrees`, 不是写计划时
-保存到 `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md` | 搭档指定的位置优先
+保存到 `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md` | 人类搭档指定的位置优先
 
 范围?
 spec 有独立部分 -> 告诉搭档, 建议拆分? 部分 = 计划, 部分 = 计划, 不悄悄拆

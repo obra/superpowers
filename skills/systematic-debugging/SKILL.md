@@ -64,7 +64,7 @@ description: Use when encountering any bug, test failure, or unexpected behavior
 3. 测试通过? 其他测试通过? bug 消失? 说修好前 `superpowers:verification-before-completion`
 4. 修复失败 -> 停, 计数
    < 3 -> 再次阶段 1 + 新信息
-   >= 3 -> 停止修复, 再第 5 项 架构?, 再与搭档谈架构, 之后才可修第 4 次
+   >= 3 -> 停止修复, 再第 5 项 架构?, 再与人类搭档谈架构, 之后才可修第 4 次
 5. 3 次修复失败 -> 质疑架构
    每次修复 -> 别处新坏, 共享状态, 耦合 | 需要大重构 | 每次修复 -> 新症状
    架构合理? 因惯性保留? 重构还是补丁?

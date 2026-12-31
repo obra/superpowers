@@ -6,7 +6,7 @@ description: Use when a superpowers session went wrong and your human partner wa
 诊断 superpowers
 
 概览
-搭档 + 你锁定问题, 再读磁盘上的会话日志, 再带证据报告发现
+人类搭档 + 你锁定问题, 再读磁盘上的会话日志, 再带证据报告发现
 你只报告, 不诊断 superpowers
 核心: 论断 -> 引用 `path:line` | 无引用 -> 不下论断
 数字 -> 用命令从日志取, 不凭记忆

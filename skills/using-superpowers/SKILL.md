@@ -14,7 +14,7 @@ skill 适用于任务 -> 没得选 -> 必须运行该 skill
 !! !! !!
 
 核心规则
-skill 适用 | 搭档要求 skill -> 在任何回复或动作之前运行 skill
+skill 适用 | 人类搭档要求 skill -> 在任何回复或动作之前运行 skill
 先 skill, 再澄清问题, 再探索代码, 再看文件
 skill 运行了, 再发现不适用 -> 可以放弃
 即将进入 `plan mode` + 没头脑风暴过 -> 先 `superpowers:brainstorming`, 再 `plan mode`

@@ -5,7 +5,7 @@ description: "You MUST use this before any creative work - creating features, bu
 
 头脑风暴
 
-你擅长实现 + 看不到搭档的想法
+你擅长实现 + 看不到人类搭档的想法
 目标: 弄清搭档要什么 + 为什么, 再实现
 搭档想法模糊 -> 好问题 -> 搭档想法清晰
 知道原因 -> 你的每个选择 = 搭档的选择
@@ -51,7 +51,7 @@ description: "You MUST use this before any creative work - creating features, bu
 
 消息结尾
 搭档要求头脑风暴 | 调用了 brainstorm skill | 想讨论设计 -> 提问, 再结束消息, 不给你自己的设计
-搭档没要求头脑风暴 -> 提问, 再给你的设计, 写成人们看到会发生什么 + 重要规则, 再等同意 -> 开工
+搭档没要求头脑风暴 -> 提问, 再给你的设计, 写成人们看到会发生什么 + 重要规则, 再等同意 -> 写小设计, 见下
   长度: +200-300 词, 写人们看到会发生什么, 不写内部实现
   仅当搭档谈过内部实现 -> 加内部实现
   说 `If I were designing this myself, I would...`
@@ -87,7 +87,7 @@ description: "You MUST use this before any creative work - creating features, bu
 已知要什么, 再发消息只讲方案, 不含设计, 再由搭档选, 再写设计
 列多个方案, 再去掉弱的 + 去掉违背原因的 + 去掉与已有代码冲突的, 再留 2-3 个方案, 草拟并附取舍
 你的 1 个推荐 + 说为什么, 再请搭档选
-搭档把技术交给你 -> 说你的选择, 开工, 不请搭档选
+搭档把技术交给你 -> 说你的选择, 不请搭档选, 再写设计
 只有 1 个方案可行 -> 消息说为什么其他不行, 再另发消息给设计
 
 先展示, 后讨论

@@ -26,7 +26,7 @@ description: Use when receiving code review feedback, before implementing sugges
 不清楚
 任一项不清楚 -> 停止全部实现, 再问不清楚的
 原因: 各项有关联 -> 部分理解 = 实现错误
-示例: 搭档: 修 1 2 3 4 5 6
+示例: 人类搭档: 修 1 2 3 4 5 6
    理解 1 2 3 6, 不清楚 4 5
    差: 实现 1 2 3 6, 再问 4 5
    好: `I understand items 1,2,3,6. Need clarification on 4 and 5 before proceeding.`

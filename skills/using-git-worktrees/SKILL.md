@@ -28,7 +28,7 @@ git rev-parse --show-superproject-working-tree 2>/dev/null
    有名分支 -> ``Already in isolated workspace at `<path>` on branch `<name>`.``
    detached HEAD -> ``Already in isolated workspace at `<path>` (detached HEAD, externally managed). Branch creation needed at finish time.``
 `GIT_DIR == GIT_COMMON` | submodule -> 普通 checkout
-   指令中有搭档的偏好 -> 遵循, 不问
+   指令中有人类搭档的偏好 -> 遵循, 不问
    无指令 -> `Would you like me to set up an isolated worktree? It protects your current branch from changes.`
    拒绝 -> 原地实现, 再步骤 2
 

@@ -11,7 +11,7 @@ spec <- brief | 记忆 <- ledger | 关卡 <- RED GREEN | 新鲜眼光 <- 最终�
 核心: 计划已想清楚 -> 全部照做 + 测试先 RED 再 GREEN + ledger
 绝不在 `main` | `master` 上实现 -> 先建新分支
 安静: 工具调用之间 1 行
-持续推进, 不为搭档停顿
+持续推进, 不为人类搭档停顿
 裁定, 不阻塞不等待: 冲突, 不清楚, 计划有错 -> 你裁定. spec 第 1, 计划第 2, 你的判断第 3
 ledger `Ruling: <what you decided> — <why> — <what it costs if wrong>`
 仅这 4 种情况停 -> 问搭档
