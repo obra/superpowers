@@ -44,7 +44,7 @@ human partner said want -> short message, 200 words
   always, even if human partner gave plan or design -> send first message + confirm first, gate below still applies
   why unsaid + context points to why -> say `I think` why, corrections OK, now why counts as known, go on in same message
   why unsaid + context has no why -> 1 question on why
-  why known + choices open -> 1 question, biggest + sketched options + tradeoffs + your pick
+  why known + choices open -> 1 question, biggest + sketch choices in plain prose, no lettered A/B menu + tradeoffs + your pick
   no gaps -> small design in message: 1 approach + why not other approaches + ask OK, then OK, then write small design + commit, then `superpowers:writing-plans`
 human partner vague -> read files first, then say findings
   answer only in human partner's head -> ask 1-2 questions + say why asking + say how answer changes build
@@ -69,7 +69,7 @@ big first, small second
 
 Interview human partner
 why unsaid -> open question, no menu
-why known -> sketched options + tradeoffs + your pick
+why known -> sketch choices in plain prose, no lettered A/B menu + tradeoffs + your pick
 `just guess` | `what do you think?` -> you give concrete idea
 
 Tech choices

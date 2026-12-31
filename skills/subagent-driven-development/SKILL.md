@@ -34,7 +34,7 @@ costly | cheap
 both: same chat, same plan dir, same ledger + task after task, no pause
 
 Plan loop
-worktree skill, then check ledger, then read plan, then scan conflicts
+isolate workspace, then check ledger, then read plan, then scan conflicts
 task
   implementer subagent <- `implementer-prompt.md`
   implementer asks? yes -> answer with context
@@ -49,7 +49,7 @@ clean -> delete this plan's dir only
 `superpowers:finishing-a-development-branch`
 
 Setup first
-`superpowers:using-git-worktrees` -> isolated workspace, never `main` never `master` unless human partner OKs
+`superpowers:using-git-worktrees` -> isolated workspace (if human partner says work `in this checkout`, stay in place and branch off `main`/`master` per `references/branch-guard.md` instead of creating a separate worktree), never commit on `main` or `master` unless human partner OKs
 read `references/branch-guard.md` before task 1
 compaction -> memory gone -> tasks redone, very costly -> ledger wins, todos second
 `bash scripts/sdd-workspace PLAN_FILE` absolute path, from worktree you build in, script is in this skill's dir -> `<repo-root>/.superpowers/sdd/` this plan's dir only: ledger, briefs, reports, packages. never other plans' dirs

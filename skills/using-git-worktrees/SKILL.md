@@ -28,7 +28,7 @@ git rev-parse --show-superproject-working-tree 2>/dev/null
    named branch -> ``Already in isolated workspace at `<path>` on branch `<name>`.``
    detached HEAD -> ``Already in isolated workspace at `<path>` (detached HEAD, externally managed). Branch creation needed at finish time.``
 `GIT_DIR == GIT_COMMON` | submodule -> normal checkout
-   human partner's preference in instructions -> follow it, don't ask
+   human partner's preference in instructions (e.g. `in this checkout` -> build in place, branch off main, skip step 1) -> follow it, don't ask
    no instructions -> `Would you like me to set up an isolated worktree? It protects your current branch from changes.`
    no -> build in place, then step 2
 

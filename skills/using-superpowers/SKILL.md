@@ -7,14 +7,15 @@ description: Use when starting any conversation - establishes how to find and us
 subagent with specific task -> skip `superpowers:using-superpowers` only
 `</SUBAGENT-STOP>`
 
-!! !! !!
+`<EXTREMELY-IMPORTANT>`
 even 1% chance a skill fits -> YOU MUST run the skill
 skill fits task -> no choice -> MUST run the skill
 not negotiable, no excuses to skip skill
-!! !! !!
+`</EXTREMELY-IMPORTANT>`
 
 Core rule
 skill fits | human partner asks for skill -> run skill BEFORE any reply or action
+no skill applies to the task -> act directly, don't force an unrelated skill
 skill before clarifying question, before exploring code, before looking at files
 skill ran, then doesn't fit -> OK to drop
 about to enter `plan mode` + not brainstormed -> `superpowers:brainstorming` first, then `plan mode`

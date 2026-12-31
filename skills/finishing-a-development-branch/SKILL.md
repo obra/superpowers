@@ -17,7 +17,8 @@ question unanswered -> keep files, keep worktree, then do the rest, then final m
 
 1. Tests
 run full tests `npm test` | `cargo test` | `pytest` | `go test ./...` in the worktree to be merged only
-fail -> stop, no menu
+no test suite configured -> note it, then step 2
+tests fail -> stop, no menu
 ```
 Tests failing (<N> failures). Must fix before completing:
 
