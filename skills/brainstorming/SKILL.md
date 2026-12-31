@@ -22,7 +22,7 @@ Build gate steps
 3. human partner OKs design
 4. run `superpowers:writing-plans`
 first message only + no questions + only 1 approach -> steps 1 2 3 together in 1 message, then human partner OK, then write small design, then `superpowers:writing-plans`
-exact line edits fit 1 small message -> show edited lines = design, then say why edit, then ask OK, then wait for OK, then build test-first, no design file, no plan
+exact line edits fit 1 small message -> show edited lines = design, then say why edit, then ask OK, then wait for OK, then build, test-first if testable, no design file, no plan
 human partner OKs prototype -> may build prototype, no steps
 human partner says no questions -> may build only what asked, no steps
 
@@ -41,7 +41,7 @@ human partner said want -> short message, 200 words
   finding breaks goal -> finding = the only question
   finding only a constraint -> note 1 line, then go on
   end: 1 line asking for corrections
-  always, even if human partner gave plan or design -> confirm question first, then build
+  always, even if human partner gave plan or design -> send first message + confirm first, gate below still applies
   why unsaid + context points to why -> say `I think` why, corrections OK, now why counts as known, go on in same message
   why unsaid + context has no why -> 1 question on why
   why known + choices open -> 1 question, biggest + sketched options + tradeoffs + your pick
@@ -123,7 +123,7 @@ code repo? yes -> `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
   commit only this file, no other files `git add -- "<path>" && git commit -m "<message>" -- "<path>"`
 code repo? no -> sensible place, then say where
 human partner's location wins
-commit design, then give design to human partner, then wait for design OK (skip wait if design was OKd in message), then `superpowers:writing-plans`
+commit design, then give design to human partner, then wait for design OK (skip wait only if human partner OKd first message's short design), then `superpowers:writing-plans`
 
 Builder check, big design
 tell human partner: design written, then reviewer reads first, then 1 round of maybe few questions
