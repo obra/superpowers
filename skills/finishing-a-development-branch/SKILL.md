@@ -44,7 +44,7 @@ find .superpowers/sdd .superpowers/brainstorm -mindepth 1 -maxdepth 1 -type d 2>
 ```
 dirs found -> human partner decides on them at step 6, no worktree cleanup before that. tests, menu, merge go on now
 
-`GIT_DIR == GIT_COMMON` -> menu of 3, no worktree cleanup
+`GIT_DIR == GIT_COMMON` = normal repo -> menu of 3 always, no worktree cleanup
 `GIT_DIR != GIT_COMMON` + named branch -> menu of 3, cleanup depends on who owns worktree, step 6
 `GIT_DIR != GIT_COMMON` + detached HEAD -> menu of 2, no merge, keep worktree
 
@@ -53,7 +53,7 @@ plan, chat, or branch upstream names it -> base | unsure -> `This branch split f
 merge to wrong base = very costly -> confirm base, then merge
 
 4. Menu
-named branch ->
+normal repo | worktree on named branch ->
 ```
 Implementation complete. What would you like to do?
 
@@ -63,7 +63,7 @@ Implementation complete. What would you like to do?
 
 Which option?
 ```
-detached HEAD ->
+worktree with detached HEAD ->
 ```
 Implementation complete. You're on a detached HEAD (externally managed workspace).
 
@@ -96,8 +96,8 @@ git branch -d <feature-branch>
 2. Push + PR
 named branch -> `git push -u origin <feature-branch>`
 detached HEAD -> `git push origin HEAD:refs/heads/<new-branch>`
-open PR -> `<base-branch>` by GitHub CLI | link from push output + follow repo's PR template, then link to human partner
-plan run's final message has deferred minors + parked findings -> copy list to PR body `Deferred items`
+open PR -> `<base-branch>` by forge's CLI | link from push output + follow repo's PR template, then link to human partner
+plan run's final message has deferred minors | parked findings -> copy list to PR body `Deferred items`
 always keep worktree -> until PR merged
 
 3. Keep
@@ -153,7 +153,7 @@ Which?
 ```
 human partner picks -> do only that pick, then check both again: 0 files, 0 dirs -> remove worktree
 no answer -> `d` keep worktree
-never recommend `c`
+never recommend `c`, never pick it for them
 files deleted -> gone forever, never say recoverable
 `.superpowers/` = scratch -> human partner picks: move to `<main repo root>` | delete | keep. don't commit, never `git add -f`
 someone else's worktree -> keep | exit tool exists -> use it

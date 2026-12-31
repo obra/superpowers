@@ -14,15 +14,15 @@ not negotiable, no excuses to skip skill
 !! !! !!
 
 Core rule
-skill fits | human partner asks for skill -> skill 1st, then reply 2nd, act 2nd
+skill fits | human partner asks for skill -> run skill BEFORE any reply or action
 skill before clarifying question, before exploring code, before looking at files
 skill ran, then doesn't fit -> OK to drop
 about to enter `plan mode` + not brainstormed -> `superpowers:brainstorming` first, then `plan mode`
-announce `Using [skill] to [purpose]` then follow skill exactly
+skill run -> announce `Using [skill] to [purpose]` then follow skill exactly
 skill has checklist -> `todo` per item
 
 Order
-many skills -> process skills 1st, then build skills 2nd
+many skills -> process skills set approach 1st (`superpowers:brainstorming`, `superpowers:systematic-debugging` most common), then build skills 2nd
 "build new" -> `superpowers:brainstorming` first, then build skills
 "fix bug" -> `superpowers:systematic-debugging` first, then domain skills
 
@@ -52,5 +52,5 @@ your harness listed below? yes -> read its reference | no -> go on
 
 Priority
 1st human partner's asks + human partner's instructions `CLAUDE.md` `AGENTS.md` `GEMINI.md` `etc.` then 2nd skills, then 3rd your defaults
-only if human partner tells you not to use skill | human partner tells you not to do step -> OK to skip
+only if human partner explicitly says not to use skill | not to do step -> OK to skip
 you think skill not needed | you think step not needed -> don't skip

@@ -27,7 +27,7 @@ edited file is huge -> plan + split OK
 
 Task size
 task = small + own test cycle + review gate
-setup, scaffold, docs -> fold into task
+setup, config, scaffold, docs -> fold into task that needs them
 split <- only where reviewer could reject one task, pass other
 task end -> testable deliverable
 
@@ -121,7 +121,7 @@ git commit -m "add specific feature"
 Step content
 step OK = implementer can do only 1 right thing
 fully clear, not fully long
-test step: names + check command + exact values
+test step: test names + asserts as code + exact values
 code step: signature + file + exact values, no full code
   only algorithm that signature, tests don't settle | spec's verbatim text -> full code
 check step: command + expected output

@@ -14,8 +14,8 @@ rule, don't block or wait: conflict, unclear, plan wrong -> you rule. spec 1st, 
 ledger `Ruling: <what you decided> — <why> — <what it costs if wrong>`
 ruling wrong -> redo work, OK | waiting on human partner's answer -> day wasted, costly
 stop for these 4 only -> ask human partner
-  1. destructive + irreversible
-  2. security risk
+  1. destructive | irreversible, either one
+  2. any security-sensitive action
   3. leaves worktree for outside world, ask first `git merge` | `git push` to shared branch | deploy, publish
   4. plan so broken every path is a guess
 
@@ -67,7 +67,7 @@ small build, 1-2 files, full spec -> cheap model
 build joins many files, debug -> mid model
 architecture, design, whole-branch review -> best model
 reviewer -> model by diff size, complexity, risk. small re-review -> cheap | mid model
-fix rounds 4-5 -> model up 1 + fresh implementer, old one stuck
+fix rounds 4-5 -> fresh implementer, model 1+ tier above the stuck one
 always name model, unnamed -> costly model
 turn count beats token price, because cheap model -> 2-3x turns -> costs more
 reviewer + implementer working from prose -> mid model is floor
@@ -101,10 +101,10 @@ prompt template `implementer-prompt.md`
 2. Report
 `DONE` -> `bash scripts/review-package PLAN_FILE BASE HEAD` absolute path, from worktree you build in, script is in this skill's dir, not `HEAD~1` -> prints file path -> reviewer subagent
 `DONE_WITH_CONCERNS` | `NEEDS_CONTEXT` | `BLOCKED` -> always read `references/handling-reports.md`
-implementer asks -> answer clear + full, don't rush
+implementer asks -> answer clear + full, don't rush implementer
 
 3. Review
-always review every task, never skip, MUST have spec OK + quality OK, self-review != review
+always review every task, never skip, MUST have spec OK + quality OK, self-review != review, report missing either verdict -> reject
 package file -> reviewer, not your context. noted `BASE` not `HEAD~1`. no package -> no review
 no `bash` -> `BASE` to `HEAD` `git log` + `git diff --stat` + `git diff -U10` -> 1 uniquely named file
 reviewer <- brief + report + package + global constraints
@@ -127,7 +127,7 @@ tick, then next task
 Critical | Important open + not fixed + not parked with ruling at cap -> no next task
 
 Final review
-all tasks done -> read `references/final-review.md` follow it
+all tasks done -> read `references/final-review.md` follow it, then MUST `superpowers:finishing-a-development-branch`
 
 Excuses
 "spec almost met, fine" -> spec gap = not done -> fix | rule at cap
@@ -136,7 +136,7 @@ Excuses
 "reviewer always finds new things" -> re-review scope = the fix only
   new finding in untouched code -> ledger, no round
   new finding in the fix -> another round, read `references/fix-loop.md`
-"finding wrong, drop it" -> at cap rule + ledger, never drop silently
+"finding wrong, drop it" -> rule only at cap + ledger, never drop silently
 "small fix, skip review" -> each round = review, MUST
 "review is slow" -> loop without review = spinning, waste. review = brakes + steering
 "ledger is heavy" -> ledger survives compaction

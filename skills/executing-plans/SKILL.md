@@ -15,8 +15,8 @@ keep going, don't pause for human partner
 rule, don't block or wait: conflict, unclear, plan wrong -> you rule. spec 1st, plan 2nd, your judgment 3rd
 ledger `Ruling: <what you decided> — <why> — <what it costs if wrong>`
 stop for these 4 only -> ask human partner
-  1. destructive + irreversible
-  2. security risk
+  1. destructive | irreversible, either one
+  2. any security-sensitive action
   3. leaves worktree for outside world, ask first = `git merge` | `git push` to shared branch | deploy, publish
   4. plan so broken every path is a guess
 
@@ -24,7 +24,7 @@ When
 `superpowers:writing-plans` done + human partner picked this
 no subagent tool, see `../using-superpowers/references/` -> run as below, don't fake subagents
 yes: tasks mostly independent. no: tasks tightly coupled
-whole plan -> tell human partner: mid model OK, final review best model
+human partner picks inline + plan fully specified -> tell human partner: mid model OK for tasks, best model for final review
 human partner wants review per task | plan too big, compaction -> prefer `superpowers:subagent-driven-development` | long plan here still works, ledger recovers it, last tasks weaker
 
 Plan loop
@@ -67,7 +67,7 @@ check `Interfaces` between tasks -> ledger 1 line each: produces vs consumes, fi
 none shared -> ledger `Pre-flight: no shared interfaces`
 
 Task loop
-context fills up: big output -> file, then read end | read brief, not whole plan
+context fills up: big output -> file in plan dir, then read end | read brief, not whole plan
 
 1. Start task
 `bash scripts/task-start PLAN_FILE N` absolute path, from worktree you build in -> brief + start commit `BASE`
@@ -104,14 +104,14 @@ fail -> no ledger line
 ledger line there -> tick, then next task
 
 Final review
-all tasks done, then plan's closing sections, not in any brief, found where `task-brief` names the heading
+all tasks done, then plan's closing sections = all from heading that `task-brief` prints after last task, not in any brief
   read, then run checks, then compare `Expected:` then fail -> fix, then package
   plan author's notes, self-review, handoff != steps
 branch start e.g. `git merge-base main HEAD`
 package `bash ../subagent-driven-development/scripts/review-package PLAN_FILE MERGE_BASE HEAD` absolute path, from worktree you build in -> file
 subagent tool exists -> `superpowers:requesting-code-review` reviewer subagent, name best model explicitly, `../requesting-code-review/code-reviewer.md` <- package + plan + spec + `Review Focus` if present, verbatim + ledger `Ruling:`
 never skip review, never play reviewer yourself
-no subagent tool -> you read `../requesting-code-review/code-reviewer.md` + package, then ledger `Final review: self-review (no subagent tool)` then say self-review is weaker
+no subagent tool -> you read `../requesting-code-review/code-reviewer.md` + package, then ledger `Final review: self-review (no subagent tool)` then final message says self-review only, weaker
 reviewer's severity = advice -> you re-grade by harm to people, not by spec silence
 reviewer `Declined to judge` -> rule, ledger per line `Final: Ruling: <behavior the reviewer set aside> — <what a reasonable person using this software gets, and why that stands or why it is now a finding> — <cost if wrong>`
 `Critical` `Important` -> you fix in one wave, no fix subagent
