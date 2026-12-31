@@ -11,7 +11,7 @@ break letter of rule = break spirit of rule
 
 When
 MUST: feature, bugfix, refactor, behavior change
-ask human partner: throwaway prototype, generated code, config files
+possible exceptions, ask human partner first: throwaway prototype, generated code, config files
 "skip just this once" -> stop, excuse
 
 Iron law

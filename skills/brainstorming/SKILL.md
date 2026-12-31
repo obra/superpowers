@@ -51,7 +51,7 @@ human partner vague -> read files first, then say findings
 
 Message end
 human partner asked to brainstorm | invoked brainstorm skill | wants to talk design -> ask, then end message, no design of your own
-human partner didn't ask to brainstorm -> ask, then your design as what people see happen + rules that matter, then OK -> go
+human partner didn't ask to brainstorm -> ask, then your design as what people see happen + rules that matter, then OK -> small design, below
   length: +200-300 words, what people see happen, no internals
   only if human partner talked internals -> add internals
   say `If I were designing this myself, I would...`
@@ -87,7 +87,7 @@ Approaches
 want known, then message approaches only, no design, then human partner picks, then write design
 many approaches, then drop weak + drop ones against why + drop ones against existing code, then 2-3 approaches, sketched with tradeoffs
 your 1 pick + say why, then ask human partner to pick
-human partner handed tech to you -> say your pick, go, don't ask for pick
+human partner handed tech to you -> say your pick, don't ask for pick, then write design
 only 1 approach works -> message says why not others, then new message with design
 
 Show first, talk second
