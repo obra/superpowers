@@ -45,6 +45,7 @@ DEST_REL="plugins/superpowers"
 EXCLUDES=(
   # Dotfiles and infra — top-level only
   "/.antigravity-plugin/"
+  "/.atomcode/"
   "/.claude/"
   "/.claude-plugin/"
   "/.codex/"
