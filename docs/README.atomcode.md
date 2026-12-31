@@ -1,6 +1,6 @@
 # Superpowers for AtomCode
 
-Complete guide for using Superpowers with [AtomCode](https://atomgit.com).
+Complete guide for using Superpowers with [AtomCode](https://atomcode.atomgit.com/docs/en/).
 
 ## Installation
 
@@ -163,4 +163,4 @@ Skills speak in actions rather than naming any one runtime's tools. On AtomCode 
 
 - Report issues: https://github.com/obra/superpowers/issues
 - Main documentation: https://github.com/obra/superpowers
-- AtomCode docs: https://atomgit.com (docs section)
+- AtomCode docs: https://atomcode.atomgit.com/docs/en/

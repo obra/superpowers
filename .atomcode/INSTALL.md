@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- [AtomCode](https://atomgit.com) 5.3.2 or later. Earlier versions install the
+- [AtomCode](https://atomcode.atomgit.com/docs/en/) 5.3.2 or later. Earlier versions install the
   plugin but reject its session-start hook (`hooks/run-hook.cmd`), so the
   bootstrap never loads.
 
