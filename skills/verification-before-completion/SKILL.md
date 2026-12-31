@@ -3,65 +3,65 @@ name: verification-before-completion
 description: Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and confirming output before making any success claims; evidence before assertions always
 ---
 
-Verify before done
+完了前に検証
 
-Overview
-core: evidence before claim, always
-break letter of rule = break spirit of rule
+概要
+核心: 主張より先に証拠, 常に
+規則の文言を破る = 規則の精神を破る
 
-Iron law
-!! no fresh evidence -> no "done" claim !!
-command not run in this message -> no "passes" claim
-command run in old message != fresh evidence
+鉄則
+!! 新しい証拠なし -> "完了"の主張禁止 !!
+このmessageでcommand未実行 -> "合格"の主張禁止
+古いmessageで実行したcommand != 新しい証拠
 
-Gate
-before claim | before satisfaction ->
-1. identify: which command proves claim?
-2. run full command, fresh
-3. read full output + `exit` code + failure count
-4. judge: output proves claim?
-   no -> say actual state + evidence
-   yes -> claim + evidence
-5. claim
-skip a step = lie
+関門
+主張の前 | 満足表明の前 ->
+1. 特定: 主張を証明するcommandは?
+2. command全体を新たに実行
+3. 出力全部 + `exit` code + 失敗数を読む
+4. 判定: 出力が主張を証明?
+   no -> 実際の状態 + 証拠を言う
+   yes -> 主張 + 証拠
+5. 主張
+手順を飛ばす = 嘘
 
-claim <- evidence, not <- weak stuff
-tests pass <- output 0 failures, not <- old run, "should"
-lint clean <- output 0 errors, not <- partial check, partial -> guess whole
-build OK <- `exit 0`, not <- lint clean, logs look fine
-bug fixed <- test of original bug passes, not <- code changed, "should"
-regression test <- RED GREEN cycle seen, not <- test passes once
-subagent done <- diff seen, has changes, not <- subagent says success
-spec done <- line by line tick, not <- tests pass
+主張 <- 証拠, 不可 <- 弱いもの
+test合格 <- 出力 失敗0, 不可 <- 古い実行, "はず"
+lint clean <- 出力 error 0, 不可 <- 部分確認, 部分 -> 全体を推測
+build OK <- `exit 0`, 不可 <- lint clean, logが良さそう
+bug修正済み <- 元のbugのtestが合格, 不可 <- code変更済み, "はず"
+regression test <- RED GREEN周期を見た, 不可 <- testが1回合格
+subagent完了 <- diffを見た, 変更あり, 不可 <- subagentが成功と言う
+仕様完了 <- 1行ずつtick, 不可 <- test合格
 
-Red flags, stop
+危険信号, 停止
 `should` `probably` `seems to`
-`Great!` `Perfect!` `Done!` satisfaction before check
-commit, push, PR without check
-trust subagent's success report
-partial check
-"just this once"
-tired, want done
-ANY words claiming success without check
+確認前の満足 `Great!` `Perfect!` `Done!`
+確認なしのcommit, push, PR
+subagentの成功報告を信じる
+部分確認
+"今回だけ"
+疲れた, 終わらせたい
+確認なしに成功を主張する言葉全て
 
-Excuses -> reality
-"should pass now" -> run check
-"I'm confident" -> confident != evidence
-"just this once" -> 0 exceptions, rule always holds
+言い訳 -> 現実
+"もう合格するはず" -> 確認実行
+"自信がある" -> 自信 != 証拠
+"今回だけ" -> 例外0, 規則は常に有効
 "lint clean" -> lint != build
-"subagent says success" -> you check
-"I'm tired" -> tired != OK
-"partial is enough" -> partial = nothing
-"different words, rule doesn't apply" -> spirit beats letter
+"subagentが成功と言う" -> 自分で確認
+"疲れた" -> 疲れ != 免除
+"部分で十分" -> 部分 = 無
+"言い方が違うから規則は対象外" -> 文言より精神
 
-Patterns
-tests: good: run tests, see `34/34 pass`, claim | bad: `Should pass now` bad: `Looks correct`
-regression test: good: write, then run pass, then revert fix, then run MUST fail, then restore fix, then run pass | bad: "wrote regression test" claim
-build: good: run build, see `exit 0`, claim | bad: lint clean
-spec: good: reread plan, then checklist, then check each, then report gaps or done | bad: tests pass, so done
-subagent: good: subagent says success, then see diff has changes, then check, then report actual state | bad: trust subagent
+型
+test: 良: test実行, `34/34 pass` を見る, 主張 | 悪: `Should pass now` 悪: `Looks correct`
+regression test: 良: 書く, 次に実行 合格, 次に修正を戻す, 次に実行 失敗必須, 次に修正を復元, 次に実行 合格 | 悪: "regression testを書いた"と主張
+build: 良: build実行, `exit 0` を見る, 主張 | 悪: lint clean
+仕様: 良: 計画を再読, 次にchecklist, 次に各々確認, 次に不足か完了を報告 | 悪: test合格, だから完了
+subagent: 良: subagentが成功と言う, 次にdiffに変更ありを見る, 次に確認, 次に実際の状態を報告 | 悪: subagentを信じる
 
-When: always check before
-any success claim | any satisfaction | any good words about work state
-commit | open PR | task done | next task | hand task to subagent
-rule covers -> exact words + paraphrase + implied + any talk of done + any talk of pass
+使う時: 必ず次の前に確認
+成功の主張全て | 満足表明全て | 作業状態への肯定的な言葉全て
+commit | PR作成 | task完了 | 次task | subagentへのtask委任
+規則の対象 -> 正確な言葉 + 言い換え + 含意 + 完了の話全て + 合格の話全て

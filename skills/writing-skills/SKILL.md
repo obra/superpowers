@@ -3,168 +3,168 @@ name: writing-skills
 description: Use when creating new skills, editing existing skills, or verifying skills work before deployment
 ---
 
-Write skills
+skill作成
 
-Overview
-core: writing skill = RED GREEN REFACTOR for docs
-personal skill dirs `~/.claude/skills/` <- `Claude Code` | `~/.agents/skills/` <- `Codex` `Copilot CLI` `Gemini CLI`
-read `../using-superpowers/references/gemini-tools.md` <- `Gemini CLI`
-pressure-test subagent, then see it fail, then write skill, then see it pass, then REFACTOR loopholes
-didn't see subagent fail -> don't know if skill teaches right thing
-MUST know `superpowers:test-driven-development` first
-official best practices `references/anthropic-best-practices.md`
+概要
+核心: skill作成 = 文書のRED GREEN REFACTOR
+個人skill dir `~/.claude/skills/` <- `Claude Code` | `~/.agents/skills/` <- `Codex` `Copilot CLI` `Gemini CLI`
+`../using-superpowers/references/gemini-tools.md` を読む <- `Gemini CLI`
+subagentを圧力test, 次に失敗を見る, 次にskillを書く, 次に合格を見る, 次に抜け穴をREFACTOR
+subagentの失敗を見ていない -> skillが正しいことを教えるか不明
+先に `superpowers:test-driven-development` の理解必須
+公式best practice `references/anthropic-best-practices.md`
 
-What is a skill?
-skill = reference, technique, pattern, tool, reusable
-skill != story of what happened once
+skillとは?
+skill = 参照, 技法, pattern, tool, 再利用可能
+skill != 一度の出来事の話
 
 TDD <-> skill
-test <-> subagent pressure test
+test <-> subagent圧力test
 code <-> skill file
-RED <-> subagent breaks rule without skill
-GREEN <-> subagent follows rule with skill
-REFACTOR <-> close loopholes, still follows
-test first <-> baseline first
-see fail <-> record excuses verbatim
-minimal code <-> skill aimed at those excuses
-see pass <-> verify it follows
-loop <-> new excuse -> close -> verify
+RED <-> skillなしでsubagentが規則を破る
+GREEN <-> skillありでsubagentが規則に従う
+REFACTOR <-> 抜け穴を塞ぐ, まだ従う
+test先行 <-> 基準test先行
+失敗を見る <-> 言い訳を逐語記録
+最小code <-> その言い訳を狙うskill
+合格を見る <-> 従うことを確認
+loop <-> 新しい言い訳 -> 塞ぐ -> 確認
 
-When to create
-yes: surprising insight | recurs across projects | broad | helps others
-no: one-off | well documented elsewhere | this repo only -> repo's agent instructions | machine can check it -> automate
+作る時
+yes: 意外な知見 | 複数projectで再発 | 広い | 他者に役立つ
+no: 一回限り | 他に良い文書あり | このrepoのみ -> repoのagent指示へ | 機械で確認可能 -> 自動化
 
-Types
-technique: steps to do
-pattern: way to think
-reference: docs, API
+種類
+技法: 行う手順
+pattern: 考え方
+参照: 文書, API
 
-Dir
+dir
 ```
 skills/
   skill-name/
     SKILL.md
     supporting-file.*
 ```
-MUST `SKILL.md` optional `supporting-file.*`
-flat names, searchable
-split file <- heavy docs, 100+ lines | reusable tool
-keep inline <- core ideas | code < 50 lines | rest
+必須 `SKILL.md` 任意 `supporting-file.*`
+平坦な名前, 検索可能
+file分割 <- 重い文書, 100+行 | 再利用tool
+inline維持 <- 核心の考え | code < 50行 | 残り
 
-Write SKILL.md
-`description` = `Use when...` when only, no steps, why: subagent reads description -> skips skill
-edit `name` | edit `description` | SKILL.md big, split -> read `references/discovery.md` first
-flowchart -> read `references/flowcharts.md` first
+SKILL.mdを書く
+`description` = `Use when...` 使う時のみ, 手順なし, 理由: subagentはdescriptionを読む -> skillを飛ばす
+`name` 編集 | `description` 編集 | SKILL.mdが大, 分割 -> 先に `references/discovery.md` を読む
+flowchart -> 先に `references/flowcharts.md` を読む
 
-Example code
-1 great example beats many mediocre
-testing -> `TypeScript` | `JavaScript`, debugging -> `Shell` | `Python`, data -> `Python`
-good: complete, runs, comments say why, real case, clear pattern, easy to adapt
-bad: 5+ languages. bad: fill-in template. bad: contrived example
+code例
+優れた例1つ > 凡庸な例多数
+test -> `TypeScript` | `JavaScript`, debug -> `Shell` | `Python`, data -> `Python`
+良: 完全, 動く, commentが理由を言う, 実際の事例, 明確なpattern, 流用しやすい
+悪: 5+言語. 悪: 穴埋めtemplate. 悪: 作為的な例
 
-Layouts
-SKILL.md only <- all fits, small
-SKILL.md + tool <- reusable code
-SKILL.md + references + tool <- heavy docs
-run tool good: `bash scripts/tool.sh` good: `node scripts/tool.js` bad: `scripts/tool.sh` why `Permission denied`
+配置
+SKILL.mdのみ <- 全部収まる, 小
+SKILL.md + tool <- 再利用code
+SKILL.md + references + tool <- 重い文書
+tool実行 良: `bash scripts/tool.sh` 良: `node scripts/tool.js` 悪: `scripts/tool.sh` 理由 `Permission denied`
 
-Iron law
-!! no failing test -> no skill !!
-new skill + skill edit
-skill first, test second -> delete, start over
-edit without test -> violation
-no exceptions: not small adds, not new sections, not doc edits, don't keep as reference, don't adapt while testing, delete = delete
+鉄則
+!! 失敗するtestなし -> skill禁止 !!
+新skill + skill編集
+skillが先, testが後 -> 削除, 最初から
+testなしの編集 -> 違反
+例外なし: 小さな追加も, 新節も, 文書編集も不可, 参考に残さない, test中に流用しない, 削除 = 削除
 
-Test by skill type
-rule skill -> quiz? run under pressure, time + sunk cost + tired, block excuses -> win: follows under max pressure
-technique skill -> can apply? variations? gaps? -> win: works on new case
-pattern skill -> recognizes? applies? counterexample? -> win: knows when + when not
-reference skill -> finds? applies? gaps? -> win: finds + uses right
+skill種類別test
+規則skill -> quiz? 圧力下で実行, 時間 + 埋没費用 + 疲労, 言い訳を塞ぐ -> 成功: 最大圧力下で従う
+技法skill -> 適用できる? 変種? 不足? -> 成功: 新事例で動く
+pattern skill -> 認識? 適用? 反例? -> 成功: 使う時 + 使わない時を知る
+参照skill -> 見つける? 適用? 不足? -> 成功: 見つける + 正しく使う
 
-Excuses
-"skill is clear" -> clear to you != clear to subagent, test
-"just reference" -> references have gaps, test lookup
-"testing is overkill" -> untested = breaks, 15 min beats hours
-"problem shows up -> then test" -> test first
-"testing is boring" -> prod bug is worse
-"I'm confident" -> confident = breaks
-"I read it, enough" -> reading != using
-"no time" -> costs more time later
-ANY -> test, then deploy, no exceptions
+言い訳
+"skillは明確" -> 自分に明確 != subagentに明確, test
+"ただの参照" -> 参照にも不足あり, 検索をtest
+"testは大げさ" -> testなし = 壊れる, 15分が数時間に勝る
+"問題が出る -> 次にtest" -> 先にtest
+"testは退屈" -> 本番bugはもっと悪い
+"自信がある" -> 自信 = 壊れる
+"読んだ, 十分" -> 読む != 使う
+"時間がない" -> 後でもっと時間がかかる
+いずれか -> test, 次にdeploy, 例外なし
 
-Match form to failure
-breaks rule under pressure -> good: prohibitions + excuses + red flags, read `references/bulletproofing.md` | bad: soft advice
-output wrong shape -> good: recipe, parts in order | bad: list of don'ts
-output missing part -> good: template with REQUIRED slot | bad: prose reminder
-behavior depends on condition -> good: observable condition -> action | bad: always + exceptions
-why: don'ts -> get negotiated | recipe -> nothing to negotiate
-no vague exceptions. exception -> observable condition -> action
-limit `This limit doesn't apply to code blocks` -> code blocks silently suffer -> restructure so limit never touches code blocks
+形を失敗に合わせる
+圧力下で規則を破る -> 良: 禁止 + 言い訳 + 危険信号, `references/bulletproofing.md` を読む | 悪: 柔らかい助言
+出力の形が誤り -> 良: recipe, 部品を順番に | 悪: 禁止事項の一覧
+出力に部品欠落 -> 良: REQUIRED欄付きtemplate | 悪: 文章での念押し
+挙動が条件次第 -> 良: 観測可能な条件 -> 行動 | 悪: 常に + 例外
+理由: 禁止事項 -> 交渉される | recipe -> 交渉の余地なし
+曖昧な例外禁止. 例外 -> 観測可能な条件 -> 行動
+制限 `This limit doesn't apply to code blocks` -> code blockが黙って害を受ける -> 制限がcode blockに決して触れないよう再構成
 
-Bulletproof
-baseline: subagent breaks rule under pressure -> read `references/bulletproofing.md` first: close loopholes, spirit vs letter, excuses, red flags list
+防弾化
+基準test: 圧力下でsubagentが規則を破る -> 先に `references/bulletproofing.md` を読む: 抜け穴を塞ぐ, 精神 vs 文言, 言い訳, 危険信号一覧
 
-RED GREEN REFACTOR for skills
-RED subagent, pressure, no skill -> note what it chose? excuses verbatim? which pressure?
-GREEN write minimal skill aimed at that only, then same scenarios + skill -> follows
-REFACTOR new excuse -> close, repeat until bulletproof
-behavior-shaping skill -> micro-test wording first | pure reference skill only -> skip micro-test
-  1. 1st raw API call, 2nd no API -> one-shot subagent = 1 fresh context
-     system prompt <- full skill in real setting, not skill snippet
-     user message <- tempting task
-  2. MUST no-skill control, no failure -> stop, don't write
-  3. 5+ runs per wording, 1 run lies
-  4. read every flagged hit by hand, because auto count lies <- template echo + quoted bad example
-  5. measure spread: all same = good | scattered -> tighten form 1st, before adding words
-micro-test != pressure test
-read `references/testing-skills-with-subagents.md`
+skillのRED GREEN REFACTOR
+RED subagent, 圧力, skillなし -> 記録 何を選んだ? 言い訳は逐語で? どの圧力?
+GREEN それだけを狙う最小skillを書く, 次に同じscenario + skill -> 従う
+REFACTOR 新しい言い訳 -> 塞ぐ, 防弾まで繰返す
+挙動を形作るskill -> 先に文言をmicro-test | 純粋な参照skillのみ -> micro-test省略
+  1. 第1 生API呼出, 第2 APIなし -> 単発subagent = 新context 1つ
+     system prompt <- 実環境でのskill全文, 断片ではなく
+     user message <- 誘惑するtask
+  2. skillなし対照必須, 失敗なし -> 停止, 書かない
+  3. 文言ごとに5+回実行, 1回は嘘をつく
+  4. flag該当を全て手で読む, 自動集計は嘘をつくため <- templateの反響 + 引用された悪例
+  5. ばらつき測定: 全て同じ = 良 | 散らばる -> 先に形を締める, 言葉を足す前に
+micro-test != 圧力test
+`references/testing-skills-with-subagents.md` を読む
 
-Anti-patterns
-bad: story of 1 session, because fits only that case
-bad: many languages, because mediocre, hard to maintain
-bad: code in flowchart, because can't copy
-bad: labels `step1` `step2`, because no meaning
+anti-pattern
+悪: 1 sessionの話, その事例にしか合わないため
+悪: 多言語, 凡庸で保守困難なため
+悪: flowchart内のcode, copyできないため
+悪: label `step1` `step2`, 意味がないため
 
-Stop before next skill
-skill written -> stop, MUST finish checklist + deploy
-no batch of skills, no next skill before verify gate, don't skip tests
-untested skill = untested code
+次のskill前に停止
+skillを書いた -> 停止, checklist完了 + deploy必須
+skillの一括作成禁止, 検証関門前の次skill禁止, testを飛ばさない
+testなしskill = testなしcode
 
-Checklist, MUST, each [ ] = todo
+checklist, 必須, 各[ ] = todo
 RED
-[ ] pressure scenarios | rule skill -> each scenario mixes 3+ pressures: time, sunk cost, tired
-[ ] run without skill, record all verbatim
-[ ] find excuse patterns
+[ ] 圧力scenario | 規則skill -> 各scenarioに3+圧力を混ぜる: 時間, 埋没費用, 疲労
+[ ] skillなしで実行, 全て逐語記録
+[ ] 言い訳のpatternを見つける
 GREEN
-[ ] `name` lowercase, digits, hyphens OK. no uppercase, no leading hyphen, no trailing hyphen, no double hyphen, = dir name, <= 64
-[ ] `name` MUST + `description` MUST, read `https://agentskills.io/specification`
+[ ] `name` 小文字, 数字, hyphen可. 大文字禁止, 先頭hyphen禁止, 末尾hyphen禁止, 連続hyphen禁止, = dir名, <= 64
+[ ] `name` 必須 + `description` 必須, `https://agentskills.io/specification` を読む
 [ ] `description` <= 1024
-[ ] `Use when...` specific
-[ ] written in third person
-[ ] search keywords
-[ ] overview has core idea
-[ ] fixes the failures seen in RED
-[ ] form matches failure
-[ ] behavior-shaping skill -> micro-test wording, control, 5+ runs read by hand | pure reference skill only -> `N/A`
-[ ] code inline or linked
-[ ] 1 great example
-[ ] run with skill, follows
+[ ] `Use when...` 具体的
+[ ] 三人称で書く
+[ ] 検索keyword
+[ ] 概要に核心の考え
+[ ] REDで見た失敗を直す
+[ ] 形が失敗に合う
+[ ] 挙動を形作るskill -> 文言をmicro-test, 対照, 5+回実行を手で読む | 純粋な参照skillのみ -> `N/A`
+[ ] codeはinlineかlink
+[ ] 優れた例1つ
+[ ] skillありで実行, 従う
 REFACTOR
-[ ] find new excuses
-[ ] rule skill -> add counters to excuses
-[ ] excuses table
-[ ] red flags list
-[ ] retest until bulletproof
-Quality
-[ ] small flowchart <- only if decision not obvious
-[ ] quick reference
-[ ] mistakes list
-[ ] no story
-[ ] extra files <- only tool | heavy docs
-Deploy
-[ ] commit, then have fork? -> push to fork
-[ ] broadly useful? -> consider PR
+[ ] 新しい言い訳を探す
+[ ] 規則skill -> 言い訳への反論を追加
+[ ] 言い訳表
+[ ] 危険信号一覧
+[ ] 防弾まで再test
+品質
+[ ] 小flowchart <- 判断が自明でない場合のみ
+[ ] 早見
+[ ] 失敗例一覧
+[ ] 物語なし
+[ ] 追加file <- tool | 重い文書のみ
+deploy
+[ ] commit, 次にforkあり? -> forkへpush
+[ ] 広く役立つ? -> PR検討
 
-Find skills
-1. problem, then 2. search skill descriptions, then 3. skill found, then 4. overview fits? then 5. read quick reference, then 6. load example, build
-keywords early + often
+skillの見つけ方
+1. 問題, 次に 2. skillのdescription検索, 次に 3. skill発見, 次に 4. 概要が合う? 次に 5. 早見を読む, 次に 6. 例をload, 構築
+keywordは早く + 頻繁に

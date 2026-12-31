@@ -3,14 +3,14 @@ name: using-git-worktrees
 description: Use when starting feature work that needs isolation from current workspace or before executing implementation plans - ensures an isolated workspace exists via native tools or git worktree fallback
 ---
 
-Isolated worktree
+隔離worktree
 
-Overview
-build isolated: native tool 1st, git tool 2nd
-core: check isolation, then native tool, then git tool, don't fight harness
-announce at start `I'm using the using-git-worktrees skill to set up an isolated workspace.`
+概要
+隔離して構築: 第1 native tool, 第2 git tool
+核心: 隔離確認, 次にnative tool, 次にgit tool, harnessと争わない
+開始時に宣言 `I'm using the using-git-worktrees skill to set up an isolated workspace.`
 
-0. Already isolated?
+0. 隔離済み?
 ```bash
 GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
 GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
@@ -18,33 +18,33 @@ BRANCH=$(git branch --show-current)
 START_HEAD=$(git rev-parse --verify HEAD 2>/dev/null || echo unborn)
 printf 'GIT_DIR=%s\nGIT_COMMON=%s\nBRANCH=%s\nSTART_HEAD=%s\n' "$GIT_DIR" "$GIT_COMMON" "$BRANCH" "$START_HEAD"
 ```
-note printed `START_HEAD`
+出力された `START_HEAD` を記録
 
-submodule? prints path -> submodule = normal checkout != worktree
+submodule? path出力 -> submodule = 通常checkout != worktree
 ```bash
 git rev-parse --show-superproject-working-tree 2>/dev/null
 ```
-`GIT_DIR != GIT_COMMON` + not submodule -> already in worktree, then step 2, no worktree in worktree
-   named branch -> ``Already in isolated workspace at `<path>` on branch `<name>`.``
+`GIT_DIR != GIT_COMMON` + submoduleでない -> 既にworktree内, 次に手順2, worktree内にworktreeを作らない
+   名前付きbranch -> ``Already in isolated workspace at `<path>` on branch `<name>`.``
    detached HEAD -> ``Already in isolated workspace at `<path>` (detached HEAD, externally managed). Branch creation needed at finish time.``
-`GIT_DIR == GIT_COMMON` | submodule -> normal checkout
-   human partner's preference in instructions -> follow it, don't ask
-   no instructions -> `Would you like me to set up an isolated worktree? It protects your current branch from changes.`
-   no -> build in place, then step 2
+`GIT_DIR == GIT_COMMON` | submodule -> 通常checkout
+   指示に相棒の希望あり -> 従う, 質問しない
+   指示なし -> `Would you like me to set up an isolated worktree? It protects your current branch from changes.`
+   no -> その場で構築, 次に手順2
 
-1. Create isolation
+1. 隔離作成
 
-1a. Native tool 1st
-`EnterWorktree` | `create_worktree` | `/worktree` | `--worktree` | anything similar? -> yes, use it
-  tool takes commit ID? yes -> run tool with `<START_HEAD>` | no -> run tool
-  yes or no -> MUST check commit ID, below, before step 2
-native tool -> handles place, branch, cleanup | `git worktree add` -> phantom state harness can't see
-new worktree made: commit ID check, step 2, step 3, all work -> in new worktree, not old place
-  `EnterWorktree` -> moves you into worktree
-  `create_worktree` -> gives worktree path only -> you go to worktree
+1a. 第1 native tool
+`EnterWorktree` | `create_worktree` | `/worktree` | `--worktree` | 類似のもの? -> yes, 使う
+  toolがcommit IDを取る? yes -> `<START_HEAD>` 付きでtool実行 | no -> tool実行
+  yesでもnoでも -> 手順2前に下記のcommit ID確認必須
+native tool -> 場所, branch, 片付けを担う | `git worktree add` -> harnessに見えない幽霊状態
+新worktree作成後: commit ID確認, 手順2, 手順3, 全作業 -> 元の場所ではなく新worktree内
+  `EnterWorktree` -> worktree内へ移動してくれる
+  `create_worktree` -> worktree pathを返すのみ -> 自分でworktreeへ移動
 
-check commit ID before step 2, in new worktree. `unborn` -> skip
-why: native tool -> may start from remote default branch -> lacks unpushed commits, lacks plan
+手順2前にcommit ID確認, 新worktree内で. `unborn` -> 省略
+理由: native tool -> remoteの既定branchから始まるかも -> 未push commitがない, 計画がない
 ```bash
 if [ "$(git rev-parse HEAD)" != "<START_HEAD>" ]; then
     if git merge-base --is-ancestor HEAD "<START_HEAD>"; then
@@ -54,39 +54,39 @@ if [ "$(git rev-parse HEAD)" != "<START_HEAD>" ]; then
     fi
 fi
 ```
-`DIVERGED:` | `git merge --ff-only` fails -> stop, ask human partner which commit, don't reset
-only if no native tool -> 1b
+`DIVERGED:` | `git merge --ff-only` 失敗 -> 停止, どのcommitか相棒に質問, resetしない
+native toolがない場合のみ -> 1b
 
-1b. Git tool 2nd
+1b. 第2 git tool
 
-Place
-1st. dir in human partner's instructions
-2nd. existing dir, `.worktrees` wins
+場所
+第1. 相棒の指示にあるdir
+第2. 既存dir, `.worktrees` 優先
    ```bash
    ls -d .worktrees 2>/dev/null
    ls -d worktrees 2>/dev/null
    ```
-3rd. new dir `.worktrees/` at repo root
+第3. 新dir `.worktrees/` をrepo直下に
 
-Safety: dir in repo only. dir outside repo -> skip check (it exits `128`)
-gitignored?
+安全確認: repo内のdirのみ. repo外のdir -> 確認省略 (`128` で終了する)
+gitignore済み?
 ```bash
 git check-ignore -q "<project-local-worktree-dir>/"
 ```
-`0` -> go on
-`1` -> add to `.gitignore` then commit, then go on
-why: don't commit worktree files
+`0` -> 続行
+`1` -> `.gitignore` に追加, 次にcommit, 次に続行
+理由: worktreeのfileをcommitしない
 
-Create worktree
+worktree作成
 ```bash
 worktree_path="$LOCATION/$BRANCH_NAME"
 
 git worktree add "$worktree_path" -b "$BRANCH_NAME"
 cd "$worktree_path"
 ```
-`git worktree add` permission error = sandbox denies -> tell human partner sandbox blocked worktree + build in old place, then step 2 setup, then step 3 tests
+`git worktree add` 権限error = sandboxが拒否 -> sandboxがworktreeを阻止したと相棒に伝える + 元の場所で構築, 次に手順2準備, 次に手順3 test
 
-2. Setup
+2. 準備
 ```bash
 if [ -f package.json ]; then npm install; fi
 
@@ -98,34 +98,34 @@ if [ -f poetry.lock ] || grep -q '\[tool\.poetry\]' pyproject.toml 2>/dev/null; 
 if [ -f go.mod ]; then go mod download; fi
 ```
 
-3. Baseline tests
-run full tests `npm test` | `cargo test` | `pytest` | `go test ./...`
-fail -> report, then ask: go on | investigate
-pass -> announce ready
+3. 基準test
+全test実行 `npm test` | `cargo test` | `pytest` | `go test ./...`
+失敗 -> 報告, 次に質問: 続行 | 調査
+合格 -> 準備完了を宣言
 ```
 Worktree ready at <full-path>
 Tests passing (<N> tests, 0 failures)
 Ready to implement <feature-name>
 ```
 
-Quick reference
-already in worktree -> skip create
-submodule -> normal checkout
-native tool -> use it
-no native tool -> git tool
-`.worktrees/` -> check gitignored
-`worktrees/` -> check gitignored
-both dirs -> `.worktrees/`
-no dir -> instructions?, then `.worktrees/`
-not gitignored -> add to `.gitignore` commit
-sandbox denies -> build in place
-tests fail -> report, ask
-no `package.json` no `Cargo.toml` -> skip install
-plan spans many repos -> worktree in each, same branch name
+早見
+既にworktree内 -> 作成省略
+submodule -> 通常checkout
+native toolあり -> 使う
+native toolなし -> git tool
+`.worktrees/` -> gitignore確認
+`worktrees/` -> gitignore確認
+両dirあり -> `.worktrees/`
+dirなし -> 指示?, 次に `.worktrees/`
+gitignoreなし -> `.gitignore` に追加 commit
+sandboxが拒否 -> その場で構築
+test失敗 -> 報告, 質問
+`package.json` なし `Cargo.toml` なし -> install省略
+計画が多repoにまたがる -> 各repoにworktree, 同じbranch名
 
-Excuses
-"clearly not in worktree" -> run step 0, looks lie
-"`git worktree add` is faster" -> native tool wins, phantom state, native first
-"probably gitignored" -> `git check-ignore` or worktree gets committed, breaks
-"any dir name" -> instructions, then existing dir, then `.worktrees/`
-"fresh, test later" -> test now. fail, then human partner decides
+言い訳
+"明らかにworktree内ではない" -> 手順0を実行, 見た目は嘘をつく
+"`git worktree add` が速い" -> native tool優先, 幽霊状態, 先にnative
+"たぶんgitignore済み" -> `git check-ignore` しないとworktreeがcommitされ, 壊れる
+"dir名は何でも" -> 指示, 次に既存dir, 次に `.worktrees/`
+"新品, testは後で" -> 今test. 失敗, 次に相棒が決める

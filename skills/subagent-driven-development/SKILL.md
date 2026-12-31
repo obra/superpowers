@@ -3,141 +3,141 @@ name: subagent-driven-development
 description: Use when executing implementation plans with independent tasks in the current session
 ---
 
-Subagent factory
+subagent工場
 
-task -> fresh implementer subagent, then reviewer subagent on spec + quality, repeat. end: whole-branch review
-why: subagent has isolated, focused context, not chat history, protects your context
-core: fresh subagent per task + task review + branch review = quality, fast
-quiet: 1 line between tool calls
-keep going, don't pause for human partner, don't ask "continue?"
-rule, don't block or wait: conflict, unclear, plan wrong -> you rule. spec 1st, plan 2nd, your judgment 3rd
-ledger `Ruling: <what you decided> — <why> — <what it costs if wrong>`
-ruling wrong -> redo work, OK | waiting on human partner's answer -> day wasted, costly
-stop for these 4 only -> ask human partner
-  1. destructive | irreversible, either one
-  2. any security-sensitive action
-  3. leaves worktree for outside world, ask first `git merge` | `git push` to shared branch | deploy, publish
-  4. plan so broken every path is a guess
+task -> 新しい実装者subagent, 次にreviewer subagentが仕様 + 品質を確認, 繰返し. 最後: branch全体review
+理由: subagentは隔離された絞ったcontextを持つ, chat履歴ではない, 自分のcontextを守る
+核心: taskごとに新subagent + task review + branch review = 品質, 速い
+静かに: tool呼出の間は1行
+進み続ける, 相棒のために止まらない, "続ける?"と聞かない
+裁定する, 止まらない, 待たない: 矛盾, 不明, 計画の誤り -> 自分が裁定. 第1仕様, 第2計画, 第3自分の判断
+台帳 `Ruling: <what you decided> — <why> — <what it costs if wrong>`
+裁定が誤り -> 作業やり直し, 許容 | 相棒の回答待ち -> 1日無駄, 代償大
+停止は次の4つのみ -> 相棒に質問
+  1. 破壊的 | 不可逆, いずれか
+  2. security上慎重を要する行動全て
+  3. worktreeから外部へ出る, 先に質問 `git merge` | 共有branchへの `git push` | deploy, 公開
+  4. 計画の破綻がひどく, どの道も推測
 
-When
-plan exists?
-  no -> do by hand | brainstorm first
-  yes -> tasks independent?
-    no, linked -> do by hand | brainstorm first
-    yes -> human partner picked inline run | no subagent tool?
+使う時
+計画あり?
+  no -> 手作業 | 先にbrainstorm
+  yes -> taskは独立?
+    no, 関連 -> 手作業 | 先にbrainstorm
+    yes -> 相棒がinline実行を選択 | subagent toolなし?
       yes -> `superpowers:executing-plans`
       no -> `superpowers:subagent-driven-development`
-vs `superpowers:executing-plans`
-fresh subagent per task, no context pollution | 1 context
-review each task | review at end
-costly | cheap
-both: same chat, same plan dir, same ledger + task after task, no pause
+対 `superpowers:executing-plans`
+taskごとに新subagent, context汚染なし | 1 context
+taskごとにreview | 最後にreview
+高い | 安い
+両方: 同じchat, 同じ計画dir, 同じ台帳 + task連続, 停止なし
 
-Plan loop
-worktree skill, then check ledger, then read plan, then scan conflicts
+計画loop
+worktree skill, 次に台帳確認, 次に計画を読む, 次に矛盾走査
 task
-  implementer subagent <- `implementer-prompt.md`
-  implementer asks? yes -> answer with context
-  implementer builds, tests, commits, self-reviews
-  review package, then reviewer subagent <- `task-reviewer-prompt.md`
-  spec OK + quality OK?
-    no -> read `references/fix-loop.md` repeat -> OK | parked at round cap
-    yes -> ledger, tick
-more tasks? yes -> next task
-more tasks? no -> read `references/final-review.md`
-clean -> delete this plan's dir only
+  実装者subagent <- `implementer-prompt.md`
+  実装者が質問? yes -> context付きで回答
+  実装者が構築, test, commit, 自己review
+  review package, 次にreviewer subagent <- `task-reviewer-prompt.md`
+  仕様OK + 品質OK?
+    no -> `references/fix-loop.md` を読む, 繰返し -> OK | 上限回数で保留
+    yes -> 台帳, tick
+残taskあり? yes -> 次task
+残taskあり? no -> `references/final-review.md` を読む
+clean -> この計画のdirのみ削除
 `superpowers:finishing-a-development-branch`
 
-Setup first
-`superpowers:using-git-worktrees` -> isolated workspace, never `main` never `master` unless human partner OKs
-read `references/branch-guard.md` before task 1
-compaction -> memory gone -> tasks redone, very costly -> ledger wins, todos second
-`bash scripts/sdd-workspace PLAN_FILE` absolute path, from worktree you build in, script is in this skill's dir -> `<repo-root>/.superpowers/sdd/` this plan's dir only: ledger, briefs, reports, packages. never other plans' dirs
-ledger `<workspace>/progress.md` exists -> read `references/resuming.md` first
-new ledger line 1 `# SDD ledger — plan: <plan file path>`
-compaction -> ledger + `git log` beat stale memory
-`git clean -fdx` -> plan dir gone -> get tasks from `git log`, rulings lost, minors lost
-read plan once + note `Global Constraints` then read spec, then todo per task
-no spec -> ledger notes no spec + rulings are provisional
-read `references/preflight.md` then scan conflicts, then ledger
+先に準備
+`superpowers:using-git-worktrees` -> 隔離workspace, `main` 禁止 `master` 禁止, 相棒が承認した場合以外
+task 1前に `references/branch-guard.md` を読む
+compaction -> 記憶消失 -> taskやり直し, 代償大 -> 台帳が優先, todoは二番
+`bash scripts/sdd-workspace PLAN_FILE` 絶対pathで, 構築中のworktreeから実行, scriptはこのskill dir内 -> `<repo-root>/.superpowers/sdd/` この計画のdirのみ: 台帳, brief, 報告, package. 他計画のdirは決して使わない
+台帳 `<workspace>/progress.md` あり -> 先に `references/resuming.md` を読む
+新台帳の1行目 `# SDD ledger — plan: <plan file path>`
+compaction -> 古い記憶より台帳 + `git log`
+`git clean -fdx` -> 計画dir消失 -> taskは `git log` から取得, 裁定喪失, minor喪失
+計画を一度読む + `Global Constraints` 記録, 次に仕様を読む, 次にtaskごとにtodo
+仕様なし -> 台帳に仕様なし + 裁定は暫定と記載
+`references/preflight.md` を読む, 次に矛盾走査, 次に台帳
 
-Model choice
-smallest model that can do it -> cheaper
-small build, 1-2 files, full spec -> cheap model
-build joins many files, debug -> mid model
-architecture, design, whole-branch review -> best model
-reviewer -> model by diff size, complexity, risk. small re-review -> cheap | mid model
-fix rounds 4-5 -> fresh implementer, model 1+ tier above the stuck one
-always name model, unnamed -> costly model
-turn count beats token price, because cheap model -> 2-3x turns -> costs more
-reviewer + implementer working from prose -> mid model is floor
-implementer task has full code -> cheap model
+model選択
+可能な最小model -> 安い
+小構築, 1-2 file, 完全な仕様 -> 安いmodel
+多fileをつなぐ構築, debug -> 中位model
+architecture, 設計, branch全体review -> 最上位model
+reviewer -> diffのsize, 複雑さ, 危険度でmodel選択. 小さな再review -> 安い | 中位model
+修正round 4-5 -> 新しい実装者, 詰まった者より1段以上上のmodel
+modelを必ず指定, 未指定 -> 高いmodel
+token単価よりturn数, 安いmodel -> 2-3倍turn -> 高くつくため
+reviewer + 文章から作業する実装者 -> 中位modelが下限
+実装者taskに全codeあり -> 安いmodel
 
-Task loop
-many small same-kind tasks -> read `references/batching.md` first
-context fills up -> hand over files, don't paste text
-waiting on subagent: no poll loop, no silent endless wait
-  other work -> do it
-  idle -> wait `5-10 minutes` then 1-line status, then list subagents, then subagent done but silent -> go get its report, repeat
+task loop
+小さな同種taskが多数 -> 先に `references/batching.md` を読む
+contextは埋まる -> fileを渡す, 文章を貼らない
+subagent待ち: poll loop禁止, 無言の無限待ち禁止
+  他の作業あり -> やる
+  手空き -> `5-10 minutes` 待つ, 次に1行の状況報告, 次にsubagent列挙, 次にsubagent完了だが無言 -> 報告を取りに行く, 繰返し
 
-1. Implementer subagent
-start commit `BASE` <- `git rev-parse HEAD` note first
-brief `bash scripts/task-brief PLAN_FILE N` absolute path, from worktree you build in, script is in this skill's dir -> prints file path -> implementer
-prompt 1. where task fits, 1 line
+1. 実装者subagent
+開始commit `BASE` <- `git rev-parse HEAD` 先に記録
+brief `bash scripts/task-brief PLAN_FILE N` 絶対pathで, 構築中のworktreeから実行, scriptはこのskill dir内 -> file path出力 -> 実装者
+prompt 1. taskの位置付け, 1行
 prompt 2. brief path `read this first — it is your requirements, with the exact values to use verbatim`
-prompt 3. earlier tasks -> interfaces + decisions not in brief
-prompt 4. your rulings on unclear points
-prompt 5. report path, report contract
-exact values + signatures + tests -> in brief only, subagent doesn't read whole plan
-brief `…/task-N-brief.md` -> report `…/task-N-report.md`
-report file <- implementer writes all | returns only status, commits, 1-line test summary, concerns
-prompt covers 1 task, no past history
-implementer: no subagents, no reviewer subagents
-earlier task has parked finding in same place -> prompt points to ledger's parked line
-note implementer ID -> resume for fix rounds 1 2 3
-no parallel implementers, they conflict
+prompt 3. 先行task -> briefにないinterface + 決定
+prompt 4. 不明点への自分の裁定
+prompt 5. 報告path, 報告契約
+正確な値 + signature + test -> briefのみに記載, subagentは計画全体を読まない
+brief `…/task-N-brief.md` -> 報告 `…/task-N-report.md`
+報告file <- 実装者が全部書く | 返すのは状態, commit, 1行のtest要約, 懸念のみ
+promptは1 taskを扱う, 過去の履歴なし
+実装者: subagent禁止, reviewer subagent禁止
+先行taskに同じ箇所の保留指摘あり -> promptで台帳の保留行を示す
+実装者IDを記録 -> 修正round 1 2 3で再開
+実装者の並列禁止, 競合する
 prompt template `implementer-prompt.md`
 
-2. Report
-`DONE` -> `bash scripts/review-package PLAN_FILE BASE HEAD` absolute path, from worktree you build in, script is in this skill's dir, not `HEAD~1` -> prints file path -> reviewer subagent
-`DONE_WITH_CONCERNS` | `NEEDS_CONTEXT` | `BLOCKED` -> always read `references/handling-reports.md`
-implementer asks -> answer clear + full, don't rush implementer
+2. 報告
+`DONE` -> `bash scripts/review-package PLAN_FILE BASE HEAD` 絶対pathで, 構築中のworktreeから実行, scriptはこのskill dir内, `HEAD~1` ではなく -> file path出力 -> reviewer subagent
+`DONE_WITH_CONCERNS` | `NEEDS_CONTEXT` | `BLOCKED` -> 必ず `references/handling-reports.md` を読む
+実装者が質問 -> 明確 + 完全に回答, 実装者を急かさない
 
-3. Review
-always review every task, never skip, MUST have spec OK + quality OK, self-review != review, report missing either verdict -> reject
-package file -> reviewer, not your context. noted `BASE` not `HEAD~1`. no package -> no review
-no `bash` -> `BASE` to `HEAD` `git log` + `git diff --stat` + `git diff -U10` -> 1 uniquely named file
-reviewer <- brief + report + package + global constraints
-global constraints verbatim <- plan, spec: values, formats, relations
-reviewer prompt: no open-ended asks unless task gives specific reason
-don't ask to rerun tests implementer ran <- same code, report = evidence
-never hush reviewer, never pre-grade as Minor. think finding is wrong -> reviewer reports it, then you rule
-stop if you write `do not flag` | `don't treat X as a defect` | `at most Minor` | `the plan chose`
-`⚠️ Cannot verify from diff` -> read `references/cannot-verify.md` before finishing task
+3. review
+全taskを必ずreview, 決して飛ばさない, 仕様OK + 品質OK必須, 自己review != review, どちらかの判定が報告にない -> 却下
+package file -> 自分のcontextではなくreviewerへ. `HEAD~1` ではなく記録した `BASE`. packageなし -> reviewなし
+`bash` なし -> `BASE` から `HEAD` の `git log` + `git diff --stat` + `git diff -U10` -> 固有名の1 file
+reviewer <- brief + 報告 + package + 全体制約
+全体制約は逐語 <- 計画, 仕様: 値, 形式, 関係
+reviewer prompt: taskに具体的理由がない限り漠然とした依頼なし
+実装者が実行したtestの再実行を頼まない <- 同じcode, 報告 = 証拠
+reviewerを決して黙らせない, 決して事前にMinor評価しない. 指摘が誤りと思う -> reviewerに報告させる, 次に自分が裁定
+次を書いたら停止 `do not flag` | `don't treat X as a defect` | `at most Minor` | `the plan chose`
+`⚠️ Cannot verify from diff` -> task完了前に `references/cannot-verify.md` を読む
 prompt template `task-reviewer-prompt.md`
 
-4. Fix loop
-spec fail | `Critical` | `Important` | confirmed cannot-verify item -> read `references/fix-loop.md` follow it
-every round -> reread it, memory stale
+4. 修正loop
+仕様不合格 | `Critical` | `Important` | 確認された検証不可項目 -> `references/fix-loop.md` を読み従う
+毎round -> 再読, 記憶は古い
 
-5. Finish task
-clean -> ledger `Task <N>: complete (commits <base7>..<head7>, review clean)`
-round cap hit -> ledger `Task <N>: complete (commits <base7>..<head7>, <K> parked)`
-tick, then next task
-Critical | Important open + not fixed + not parked with ruling at cap -> no next task
+5. task完了
+clean -> 台帳 `Task <N>: complete (commits <base7>..<head7>, review clean)`
+round上限到達 -> 台帳 `Task <N>: complete (commits <base7>..<head7>, <K> parked)`
+tick, 次に次task
+Critical | Importantが未解決 + 未修正 + 上限で裁定付き保留もなし -> 次task禁止
 
-Final review
-all tasks done -> read `references/final-review.md` follow it, then MUST `superpowers:finishing-a-development-branch`
+最終review
+全task完了 -> `references/final-review.md` を読み従う, 次に必須 `superpowers:finishing-a-development-branch`
 
-Excuses
-"spec almost met, fine" -> spec gap = not done -> fix | rule at cap
-"I'll fix it" -> pollutes context, skips review -> resume implementer
-"just 1 more round" -> rounds past cap = structural failure -> rule
-"reviewer always finds new things" -> re-review scope = the fix only
-  new finding in untouched code -> ledger, no round
-  new finding in the fix -> another round, read `references/fix-loop.md`
-"finding wrong, drop it" -> rule only at cap + ledger, never drop silently
-"small fix, skip review" -> each round = review, MUST
-"review is slow" -> loop without review = spinning, waste. review = brakes + steering
-"ledger is heavy" -> ledger survives compaction
-"implementer spawned reviewer, bonus" -> duplicate review, waste, costly = defect -> flag it
+言い訳
+"仕様はほぼ満たした, 十分" -> 仕様の不足 = 未完了 -> 修正 | 上限で裁定
+"自分で直す" -> context汚染, review省略 -> 実装者を再開
+"あと1 roundだけ" -> 上限超えのround = 構造的失敗 -> 裁定
+"reviewerは毎回新しいものを見つける" -> 再reviewの範囲 = 修正のみ
+  触っていないcodeの新指摘 -> 台帳, roundなし
+  修正内の新指摘 -> もう1 round, `references/fix-loop.md` を読む
+"指摘が誤り, 落とす" -> 上限でのみ裁定 + 台帳, 決して黙って落とさない
+"小さな修正, review省略" -> 毎round = review, 必須
+"reviewは遅い" -> reviewなしのloop = 空転, 無駄. review = brake + 操舵
+"台帳は重い" -> 台帳はcompactionを生き延びる
+"実装者がreviewerを起動, 得した" -> 重複review, 無駄, 高い = 欠陥 -> 指摘する

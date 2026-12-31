@@ -5,120 +5,120 @@ description: Use when implementing any feature or bugfix, before writing impleme
 
 TDD
 
-test first, see it fail, minimal code to pass
-core: didn't see it fail -> don't know if test tests right thing
-break letter of rule = break spirit of rule
+先にtest, 失敗を見る, 合格する最小code
+核心: 失敗を見ていない -> testが正しいものを試すか不明
+規則の文言を破る = 規則の精神を破る
 
-When
-MUST: feature, bugfix, refactor, behavior change
-ask human partner: throwaway prototype, generated code, config files
-"skip just this once" -> stop, excuse
+使う時
+必須: 機能, bug修正, refactor, 挙動変更
+相棒に質問: 使い捨て試作, 生成code, 設定file
+"今回だけ省略" -> 停止, 言い訳
 
-Iron law
-!! no failing test -> no production code !!
-code first -> delete, start over
-don't keep as reference, don't adapt, don't look, delete = delete
-tests -> write code anew
+鉄則
+!! 失敗するtestなし -> 本番code禁止 !!
+codeが先 -> 削除, 最初から
+参考に残さない, 流用しない, 見ない, 削除 = 削除
+test -> codeを新規に書く
 
-Loop
-RED write test, then verify it fails?
-  not right fail -> redo test
-  yes -> GREEN minimal code, then verify pass?
-    no -> redo code
-    yes -> REFACTOR clean, then verify pass, then next RED
+loop
+RED testを書く, 次に失敗確認?
+  正しい失敗でない -> testやり直し
+  yes -> GREEN 最小code, 次に合格確認?
+    no -> codeやり直し
+    yes -> REFACTOR 整理, 次に合格確認, 次に次のRED
 
-RED write test
-test 1 behavior, clear name, real code, no mocks
-  only if no other way -> mock OK
-good: name says retries failure 3x, then real code runs, then = success + = 3 tries
-bad: vague name, then mocks all, then checks mock call count
+RED testを書く
+test 1挙動, 明確な名前, 本物のcode, mockなし
+  他に方法がない場合のみ -> mock可
+良: 名前が失敗を3回再試行と言う, 次に本物のcodeが動く, 次に = 成功 + = 3回試行
+悪: 曖昧な名前, 次に全部mock, 次にmock呼出回数を確認
 
-Verify RED, MUST, never skip
+RED確認, 必須, 決して飛ばさない
 ```bash
 npm test path/to/test.test.ts
 ```
-test fails, not errors + expected message + because feature is missing, not typo
-passes? -> tests existing behavior, fix test
-errors? -> fix error, rerun until it fails right
+testが失敗, errorではない + 期待したmessage + typoではなく機能がないため
+合格? -> 既存挙動のtest, testを直す
+error? -> errorを直す, 正しく失敗するまで再実行
 
-GREEN minimal code
-good: loop 3, catch error, then last one throws
-bad: retry with options, backoff, callback = YAGNI
-don't add features, don't refactor other code
+GREEN 最小code
+良: 3回loop, error捕捉, 次に最後はthrow
+悪: option, backoff, callback付き再試行 = YAGNI
+機能を足さない, 他codeをrefactorしない
 
-Verify GREEN, MUST
+GREEN確認, 必須
 ```bash
 npm test path/to/test.test.ts
 ```
-test passes + other tests pass + output clean = 0 errors, 0 warnings
-test fails -> fix code, not test
-other tests fail -> fix them now, not later
-other tests = repo's full suite, not just this file `pytest` | `npm test` | `cargo test` | repo's documented command
-run repo's full suite, then say done
-task names 1 test file only -> still run repo's full suite, because task = size of change != size of check
-failures you caused + failures already there -> report all failing names. silent on failure = lie
+test合格 + 他test合格 + 出力clean = error 0, 警告 0
+test失敗 -> testではなくcodeを直す
+他testが失敗 -> 後でなく今直す
+他test = repoの全suite, このfileだけではない `pytest` | `npm test` | `cargo test` | repoの文書にあるcommand
+repoの全suiteを実行, 次に完了と言う
+taskが1 test fileのみ指定 -> それでもrepoの全suiteを実行, taskは変更の大きさ != 確認の大きさのため
+自分が起こした失敗 + 既存の失敗 -> 失敗名を全て報告. 失敗に沈黙 = 嘘
 
-REFACTOR only when passing
-remove duplicates, better names, extract helpers, stay passing, don't add behavior
+REFACTOR 合格中のみ
+重複除去, 名前改善, helper抽出, 合格維持, 挙動を足さない
 
-repeat: next failing test, then next feature
+繰返し: 次の失敗test, 次に次の機能
 
-Good test
-small: 1 thing. "and" in name -> split
-clear: name behavior, not `test1`
-intent: shows API you want
-write | edit test -> read `writing-good-tests.md`
-  name which production code change -> makes test fail 1st, then write test 2nd
-  check real behavior, don't check mock
-  test-only code -> test dir, not production
-  know dep's side effects 1st, then mock 2nd
+良いtest
+小: 1つのこと. 名前に"and" -> 分割
+明確: 挙動を名前に, `test1` ではなく
+意図: 望むAPIを示す
+testを書く | 編集 -> `writing-good-tests.md` を読む
+  先にどの本番code変更でtestが失敗するか挙げる, 次にtestを書く
+  本物の挙動を確認, mockを確認しない
+  test専用code -> 本番ではなくtest dir
+  先に依存の副作用を知る, 次にmock
 
-Excuses
-"too small, skip" -> small breaks too, test takes 30 sec
-"test later" -> passes at once = 0 evidence
-"test later is same" -> later asks "what does it do?", first asks "what should it do?"
-"tested by hand" -> by hand: no record, no rerun
-"deleting wastes hours" -> hours already gone, untrusted code = debt
-"keep as reference" -> adapting = test later, delete
-"explore first" -> OK, delete exploration, then RED
-"hard to test" -> listen to test, hard to test = hard to use
-"TDD is slow" -> stopping bugs = faster, prod bugs = slow
-"by hand is faster" -> by hand proves nothing, redone every time
-"old code has no tests" -> add tests
+言い訳
+"小さすぎ, 省略" -> 小さくても壊れる, testは30秒
+"testは後で" -> 即合格 = 証拠0
+"後でtestも同じ" -> 後は"何をする?", 先は"何をすべき?"を問う
+"手でtestした" -> 手作業: 記録なし, 再実行不可
+"削除は何時間も無駄" -> 時間は既に消えた, 信頼できないcode = 負債
+"参考に残す" -> 流用 = 後でtest, 削除
+"先に探索" -> 可, 探索分は削除, 次にRED
+"testしにくい" -> testの声を聞く, testしにくい = 使いにくい
+"TDDは遅い" -> bugを防ぐ = 速い, 本番bug = 遅い
+"手作業が速い" -> 手作業は何も証明しない, 毎回やり直し
+"旧codeにtestがない" -> testを足す
 
-Red flags, stop, start over
-code before test, test after build, passes at once, don't know why it failed, "test later", "just this once"
-"tested by hand" "later is same" "spirit, not letter" "keep as reference" "hours wasted" "TDD is ritual" "this is special"
-ANY -> delete code, restart at RED
+危険信号, 停止, 最初から
+testより先にcode, 構築後にtest, 即合格, 失敗理由が不明, "testは後で", "今回だけ"
+"手でtestした" "後でも同じ" "文言でなく精神" "参考に残す" "何時間も無駄" "TDDは儀式" "これは特別"
+いずれか -> code削除, REDから再開
 
-Example bug
-bug: empty email accepted
-RED: test empty email -> message `Email required`
-verify RED `npm test` -> `FAIL: expected 'Email required', got undefined`
-GREEN: code: email empty? -> `return { error: 'Email required' }`
-verify GREEN `npm test` -> `PASS`
-REFACTOR: email, name, phone? -> extract helper
+bugの例
+bug: 空emailを受理
+RED: 空emailのtest -> message `Email required`
+RED確認 `npm test` -> `FAIL: expected 'Email required', got undefined`
+GREEN: code: email空? -> `return { error: 'Email required' }`
+GREEN確認 `npm test` -> `PASS`
+REFACTOR: email, name, phone? -> helper抽出
 
-Checklist before done
-[ ] each new function -> test
-[ ] saw it fail, then built
-[ ] failed as expected: feature missing, not typo
-[ ] minimal code
-[ ] all tests pass
-[ ] output clean, 0 errors, 0 warnings
-[ ] real code, mocks only if no other way
-[ ] edge cases + errors tested
-any unticked -> TDD skipped -> start over
+完了前checklist
+[ ] 各新関数 -> test
+[ ] 失敗を見た, 次に構築
+[ ] 期待通り失敗: typoではなく機能なし
+[ ] 最小code
+[ ] 全test合格
+[ ] 出力clean, error 0, 警告 0
+[ ] 本物のcode, mockは他に方法がない場合のみ
+[ ] 境界例 + errorをtest
+未tickあり -> TDD省略 -> 最初から
 
-Stuck
-don't know how to test -> write API you want, assertion first, ask human partner
-test is complex -> design is complex -> simplify interface
-must mock everything -> code too coupled -> inject deps
-huge test setup -> extract helpers, then still big? yes -> simplify design
+行詰り
+testの仕方が不明 -> 望むAPIを書く, assertion先, 相棒に質問
+testが複雑 -> 設計が複雑 -> interfaceを単純化
+全部mockが必要 -> codeが密結合すぎ -> 依存注入
+test準備が巨大 -> helper抽出, 次にまだ大? yes -> 設計を単純化
 
-bug -> failing test, then pass. no test = no fix
+bug -> 失敗するtest, 次に合格. testなし = 修正なし
 
-Final rule
-production code -> test exists + failed first
-else -> not TDD
-no exceptions, unless human partner OKs
+最終規則
+本番code -> testが存在 + 先に失敗した
+以外 -> TDDではない
+例外なし, 相棒が承認した場合以外

@@ -22,7 +22,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 # /...) don't match.
 invocation='`(bash )?(\.\./[a-z-]+/)?scripts/(sdd-workspace|task-brief|review-package|task-start|task-done)'
 phrase='by its absolute path'
-terse_phrase='absolute path, from worktree you build in'
+terse_phrase='絶対pathで, 構築中のworktreeから実行'
 
 failed=0
 checked=0

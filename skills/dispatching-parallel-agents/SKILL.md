@@ -3,77 +3,77 @@ name: dispatching-parallel-agents
 description: Use when facing 2+ independent tasks that can be worked on without shared state or sequential dependencies
 ---
 
-Parallel subagents
+並列subagent
 
-Overview
-task -> subagent, isolated context <- precise context you craft
-you -> subagent: write goal + context, never chat history !!
-subagent works -> your context stays free
-independent failures -> parallel subagents, not one by one = wasted time
-core: 1 subagent = 1 problem area
+概要
+task -> subagent, 隔離context <- 自分が作る正確なcontext
+自分 -> subagent: 目標 + contextを書く, chat履歴は決して渡さない !!
+subagentが作業 -> 自分のcontextは空いたまま
+独立した失敗 -> 並列subagent, 1つずつ = 時間の無駄
+核心: 1 subagent = 1問題領域
 
-When?
-multiple failures?
-  yes -> independent?
-    no, linked -> 1 subagent investigates all
-    yes -> can run in parallel?
-      yes -> parallel subagents
-      no, shared state -> subagents one by one
+使う時?
+失敗が複数?
+  yes -> 独立?
+    no, 関連 -> 1 subagentが全部調査
+    yes -> 並列実行可能?
+      yes -> 並列subagent
+      no, 共有状態 -> subagentを1つずつ
 
-yes: 3+ test files fail, different root causes
-yes: several subsystems broken, independent
-yes: each area understandable without seeing others
-yes: no shared state
-no: linked failures, fix 1 -> may fix others. no: need whole-system view. no: subagents collide
+yes: 3+ test fileが失敗, 根本原因が別
+yes: 複数subsystemが故障, 独立
+yes: 各領域が他を見ずに理解可能
+yes: 共有状態なし
+no: 関連する失敗, 1つ直すと他も直るかも. no: system全体の視点が必要. no: subagentが衝突
 
-Steps
-1. areas <- group failures
-2. subagent task: scope, 1 test file | 1 subsystem only + goal + constraint `Don't change other code` + output
-3. 1 message: 1 `general-purpose` subagent per area, all in parallel
-   1 message per subagent, then next = serial
-4. collect: read all reports, then check same file edited twice, conflicts, then full tests, then integrate
+手順
+1. 領域 <- 失敗を分類
+2. subagentのtask: 範囲, 1 test file | 1 subsystemのみ + 目標 + 制約 `Don't change other code` + 出力
+3. 1 message: 領域ごとに1 `general-purpose` subagent, 全て並列
+   1 messageに1 subagent, 次に次のもの = 直列
+4. 回収: 全報告を読む, 次に同一fileの二重編集, 競合を確認, 次に全test, 次に統合
 
-Good subagent prompt
-scope: 1 area
-context: all needed
-output: say what to return
+良いsubagent prompt
+範囲: 1領域
+context: 必要なもの全部
+出力: 何を返すか明記
 
-Example
-subagent <- fix 3 failing tests, file path
-  1. test name + expected + failure
-  2. test name + expected + failure
-  3. test name + expected + failure
-  likely timing, race
-  steps: read tests, then find root cause (timing? bug?), then fix
-    arbitrary timeout -> wait for event
-    real bug -> fix bug
-    code behavior changed on purpose -> fix test expectation
-  don't raise timeout, find real bug
-  return: report root cause + fix
+例
+subagent <- 失敗test 3つを修正, file path
+  1. test名 + 期待 + 失敗内容
+  2. test名 + 期待 + 失敗内容
+  3. test名 + 期待 + 失敗内容
+  おそらくtiming, 競合状態
+  手順: testを読む, 次に根本原因を探す (timing? bug?), 次に修正
+    恣意的なtimeout -> eventを待つ
+    本物のbug -> bug修正
+    codeの挙動を意図的に変更 -> testの期待値を修正
+  timeoutを延ばさない, 本物のbugを探す
+  返す: 根本原因 + 修正を報告
 
-Mistakes
-bad: "fix all tests" -> subagent lost | good: scope fix to 1 file
-bad: no context -> subagent asks where? | good: error text + test names
-bad: no constraints -> subagent refactors everything | good: no production code, tests only
-bad: vague output -> what changed? | good: report root cause + changes
+失敗例
+悪: "全test直して" -> subagentが迷子 | 良: 範囲を1 fileの修正に
+悪: contextなし -> subagentがどこ?と聞く | 良: error文 + test名
+悪: 制約なし -> subagentが全部refactor | 良: 本番code禁止, testのみ
+悪: 出力が曖昧 -> 何が変わった? | 良: 根本原因 + 変更を報告
 
-When not
-linked failures, fix 1 may fix others -> investigate together first
-need whole-system view
-unsure what broke -> explore first, no parallel subagents
-subagents share file | subagents share resource -> collide
+使わない時
+関連する失敗, 1つ直すと他も直るかも -> 先に一緒に調査
+system全体の視点が必要
+何が壊れたか不明 -> 先に調査, 並列subagentなし
+subagentがfile共有 | subagentが資源共有 -> 衝突
 
-Real example
-big refactor, then 6 failures in 3 files
-file with 3: timing. file with 2: tools not running. file with 1: count is 0
-decide: areas independent
-subagent 1 -> timeouts replaced by events
-subagent 2 -> thread ID placement fixed
-subagent 3 -> wait for tool finish
-merge: no conflicts, full tests pass
+実例
+大refactor, 次に3 fileで6失敗
+3失敗のfile: timing. 2失敗のfile: toolが実行されない. 1失敗のfile: 件数が0
+判断: 領域は独立
+subagent 1 -> timeoutをeventに置換
+subagent 2 -> thread IDの位置を修正
+subagent 3 -> tool完了を待つ
+統合: 競合なし, 全test合格
 
-Verify after
-1. read reports, what changed?
-2. same file edited twice, conflicts?
-3. full tests
-4. spot check work, because subagents repeat same mistake
+事後検証
+1. 報告を読む, 何が変わった?
+2. 同一fileの二重編集, 競合?
+3. 全test
+4. 作業を抜取り確認, subagentは同じ失敗を繰返すため

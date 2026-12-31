@@ -54,7 +54,7 @@ echo ""
 assert_not_contains "$USING_SKILL" "$LEGACY_PATH" "using-git-worktrees does not mention old global path"
 assert_not_contains "$USING_SKILL" "global legacy" "using-git-worktrees does not use unclear global legacy shorthand"
 assert_not_contains "$USING_SKILL" "Global path" "using-git-worktrees has no global path quick-reference row"
-assert_contains "$USING_SKILL" '3rd. new dir `.worktrees/` at repo root' "using-git-worktrees defaults new manual worktrees to .worktrees/"
+assert_contains "$USING_SKILL" '第3. 新dir `.worktrees/` をrepo直下に' "using-git-worktrees defaults new manual worktrees to .worktrees/"
 
 assert_not_contains "$FINISHING_SKILL" "$LEGACY_PATH" "finishing-a-development-branch does not treat old global path as owned"
 assert_contains "$FINISHING_SKILL" '`.worktrees/` | `worktrees/`' "finishing-a-development-branch keeps project-local cleanup ownership"

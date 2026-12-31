@@ -4,45 +4,45 @@ description: Use when starting any conversation - establishes how to find and us
 ---
 
 `<SUBAGENT-STOP>`
-subagent with specific task -> skip `superpowers:using-superpowers` only
+特定taskを持つsubagent -> `superpowers:using-superpowers` のみ省略
 `</SUBAGENT-STOP>`
 
 !! !! !!
-even 1% chance a skill fits -> YOU MUST run the skill
-skill fits task -> no choice -> MUST run the skill
-not negotiable, no excuses to skip skill
+skillが合う可能性が1%でもある -> 必ずそのskillを実行
+skillがtaskに合う -> 選択の余地なし -> 必ずそのskillを実行
+交渉不可, skill省略の言い訳不可
 !! !! !!
 
-Core rule
-skill fits | human partner asks for skill -> run skill BEFORE any reply or action
-skill before clarifying question, before exploring code, before looking at files
-skill ran, then doesn't fit -> OK to drop
-about to enter `plan mode` + not brainstormed -> `superpowers:brainstorming` first, then `plan mode`
-skill run -> announce `Using [skill] to [purpose]` then follow skill exactly
-skill has checklist -> `todo` per item
+核心規則
+skillが合う | 相棒がskillを求める -> 全ての返信と行動より先にskill実行
+明確化の質問より先にskill, code調査より先, fileを見るより先
+skill実行済み, 次に合わないと判明 -> やめて可
+`plan mode` に入る直前 + brainstorm未実施 -> 先に `superpowers:brainstorming`, 次に `plan mode`
+skill実行 -> `Using [skill] to [purpose]` と宣言, 次にskillに正確に従う
+skillにchecklistあり -> 項目ごとに `todo`
 
-Order
-many skills -> process skills set approach 1st (`superpowers:brainstorming`, `superpowers:systematic-debugging` most common), then build skills 2nd
-"build new" -> `superpowers:brainstorming` first, then build skills
-"fix bug" -> `superpowers:systematic-debugging` first, then domain skills
+順序
+skillが多数 -> 第1 進め方を決めるprocess skill (`superpowers:brainstorming`, `superpowers:systematic-debugging` が最も一般的), 第2 構築skill
+"新規に作る" -> 先に `superpowers:brainstorming`, 次に構築skill
+"bugを直す" -> 先に `superpowers:systematic-debugging`, 次に領域skill
 
-Red flags
-thought -> stop, excuse
-"just small question" -> question = task, check skills
-"need more context first" -> skill before question
-"explore codebase first" -> skill says how to explore, check first
-"quick look at `git`, files" -> files lack chat context, check skills
-"gather info first" -> skill says how to gather
-"no formal skill needed" -> skill exists -> run it
-"I remember the skill" -> skills change, read new version
-"not a task" -> action = task, check skills
-"skill is overkill" -> small -> grows big, run skill
-"just 1 thing first" -> check, then act
-"fast, feels productive" -> action without discipline = time wasted, skill prevents it
-"I know the idea" -> knowing != running skill, run it
+危険信号
+次の考え -> 停止, 言い訳
+"小さな質問だけ" -> 質問 = task, skill確認
+"先にもっとcontextが要る" -> 質問より先にskill
+"先にcodebase調査" -> 調査方法はskillが示す, 先に確認
+"`git`, fileをちょっと見る" -> fileにchatの文脈はない, skill確認
+"先に情報収集" -> 収集方法はskillが示す
+"正式なskillは不要" -> skillが存在 -> 実行
+"skillは覚えている" -> skillは変わる, 新版を読む
+"taskではない" -> 行動 = task, skill確認
+"skillは大げさ" -> 小 -> 大きくなる, skill実行
+"先に1つだけ" -> 確認, 次に行動
+"速い, 生産的な気がする" -> 規律なき行動 = 時間の無駄, skillが防ぐ
+"考え方は知っている" -> 知る != skill実行, 実行する
 
-Harness
-your harness listed below? yes -> read its reference | no -> go on
+harness
+自分のharnessが下にある? yes -> その参照を読む | no -> 続行
 `Claude Code` -> `references/claude-code-tools.md`
 `Codex` -> `references/codex-tools.md`
 `Pi` -> `references/pi-tools.md`
@@ -50,7 +50,7 @@ your harness listed below? yes -> read its reference | no -> go on
 `Hermes Agent` -> `references/hermes-tools.md`
 `Muse` -> `references/muse-tools.md`
 
-Priority
-1st human partner's asks + human partner's instructions `CLAUDE.md` `AGENTS.md` `GEMINI.md` `etc.` then 2nd skills, then 3rd your defaults
-only if human partner explicitly says not to use skill | not to do step -> OK to skip
-you think skill not needed | you think step not needed -> don't skip
+優先順位
+第1 相棒の依頼 + 相棒の指示 `CLAUDE.md` `AGENTS.md` `GEMINI.md` `etc.` 次に第2 skill, 次に第3 自分の既定動作
+相棒がskill不使用 | 手順不実施を明示した場合のみ -> 省略可
+自分がskill不要と思う | 自分が手順不要と思う -> 省略しない

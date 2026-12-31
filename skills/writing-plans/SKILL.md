@@ -3,38 +3,38 @@ name: writing-plans
 description: Use when you have a spec or requirements for a multi-step task, before touching code
 ---
 
-Write plan
+計画作成
 
-Overview
-implementer is new, hasn't seen codebase, hasn't seen design -> write files + names, interfaces + exact values + tests
-implementer codes well -> don't write full code
-small tasks, DRY, YAGNI, TDD, commit often
-announce at start `I'm using the writing-plans skill to create the implementation plan.`
-you're already in worktree -> it came from `superpowers:using-git-worktrees` at plan run time, not at plan writing time
-save to `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md` | human partner's location wins
+概要
+実装者は新任, codebase未見, 設計未見 -> file + 名前, interface + 正確な値 + testを書く
+実装者はcodeが得意 -> 全codeは書かない
+小task, DRY, YAGNI, TDD, 頻繁にcommit
+開始時に宣言 `I'm using the writing-plans skill to create the implementation plan.`
+既にworktree内 -> それは計画作成時ではなく計画実行時に `superpowers:using-git-worktrees` が作ったもの
+保存先 `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md` | 相棒指定の場所が優先
 
-Scope?
-spec has independent parts -> tell human partner, suggest split? part = plan, part = plan, don't split silently
-each plan = runs, testable
+範囲?
+仕様に独立部分あり -> 相棒に伝える, 分割提案? 部分 = 計画, 部分 = 計画, 黙って分割しない
+各計画 = 動く, test可能
 
-File structure
-map files first: new | edited + purpose
-file = 1 purpose, clear boundary, clear interface
-small files beat big files
-changes together -> lives together, split by purpose, not by layer
-existing code -> follow its patterns, no silent refactor of big files
-edited file is huge -> plan + split OK
+file構成
+先にfile割当: 新規 | 編集 + 目的
+file = 目的1つ, 明確な境界, 明確なinterface
+大fileより小file
+一緒に変わる -> 一緒に置く, 層ではなく目的で分割
+既存code -> そのpatternに従う, 大fileを黙ってrefactorしない
+編集するfileが巨大 -> 計画 + 分割可
 
-Task size
-task = small + own test cycle + review gate
-setup, config, scaffold, docs -> fold into task that needs them
-split <- only where reviewer could reject one task, pass other
-task end -> testable deliverable
+taskの大きさ
+task = 小 + 固有のtest周期 + review関門
+準備, 設定, 雛形, 文書 -> 必要とするtaskに含める
+分割 <- reviewerが一方のtaskを却下し他方を合格にしうる箇所のみ
+task終了 -> test可能な成果物
 
-Step size: 1 action + check
-write failing test, then run, fails, then minimal code, then run, passes, then commit
+手順の大きさ: 1行動 + 確認
+失敗するtestを書く, 次に実行, 失敗, 次に最小code, 次に実行, 合格, 次にcommit
 
-Plan header MUST, verbatim
+計画header 必須, 逐語
 ```markdown
 # [Feature Name] Implementation Plan
 
@@ -71,7 +71,7 @@ owns the code, in that task's own step style.]
 ---
 ```
 
-Task template, verbatim
+task template, 逐語
 ````markdown
 ### Task N: [Component Name]
 
@@ -118,37 +118,37 @@ git commit -m "add specific feature"
 ```
 ````
 
-Step content
-step OK = implementer can do only 1 right thing
-fully clear, not fully long
-test step: test names + asserts as code + exact values
-code step: signature + file + exact values, no full code
-  only algorithm that signature, tests don't settle | spec's verbatim text -> full code
-check step: command + expected output
-refers to other task: show interface, don't copy
-plan = decisions. plan longer than code -> wrong
-no `TBD` no `handle edge cases` no `add appropriate validation` no `write tests for the above` no undefined names
+手順の内容
+手順OK = 実装者にできる正しいことが1つのみ
+完全に明確, 完全に長くではない
+test手順: test名 + codeのassert + 正確な値
+code手順: signature + file + 正確な値, 全codeなし
+  signature, testで定まらないalgorithm | 仕様の逐語文のみ -> 全code
+確認手順: command + 期待出力
+他task参照: interfaceを示す, 写さない
+計画 = 決定. 計画がcodeより長い -> 誤り
+禁止 `TBD` 禁止 `handle edge cases` 禁止 `add appropriate validation` 禁止 `write tests for the above` 未定義の名前禁止
 
-Self-review: you only, no subagent
-1. spec coverage: each spec line -> task? list gaps
-2. step check: step -> only 1 right thing
-   plan line -> 0 decisions = hole -> fix
-   full code <- signature, tests already settle it = transcript -> cut
-3. name = name, signature = signature. task 3 -> task 7 differ -> bug
-4. aimed review: all ways spec can fail -> which task tests each?
-   no test -> top 5 that hurt people -> `Review Focus` + test -> task that owns it
-   `Review Focus` 0 lines = looked, found 0 != didn't look
-5. weigh length: plan many times longer than spec | code blocks dominate plan -> code -> signature + test names + `assert` then step -> still only 1 right thing?
-problem -> fix, go on, no re-review. spec without task -> add task
+自己review: 自分のみ, subagentなし
+1. 仕様網羅: 仕様の各行 -> task? 不足を列挙
+2. 手順確認: 手順 -> 正しいことが1つのみ
+   計画行 -> 決定0 = 穴 -> 修正
+   全code <- signature, testで既に定まる = 書写し -> 削る
+3. 名前 = 名前, signature = signature. task 3 -> task 7で違う -> bug
+4. 狙いreview: 仕様が失敗しうる全ての筋 -> 各々どのtaskがtest?
+   testなし -> 人を害する上位5つ -> `Review Focus` + test -> 担当task
+   `Review Focus` 0行 = 見た, 0件 != 見ていない
+5. 長さを量る: 計画が仕様の何倍も長い | code blockが計画の大半 -> code -> signature + test名 + `assert` 次に手順 -> まだ正しいことが1つのみ?
+問題 -> 修正, 続行, 再reviewなし. taskのない仕様 -> task追加
 
-Handoff
-save, self-review, then link plan for human partner to read
-human partner already said how to run it? your guess != human partner said
-yes -> wait for plan OK, then build the way human partner said
+引渡し
+保存, 自己review, 次に相棒が読む計画のlink
+相棒が実行方法を既に言った? 自分の推測 != 相棒の発言
+yes -> 計画の承認待ち, 次に相棒が言った方法で構築
 ```
 Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review the plan. Does it capture what you want?
 ```
-no -> wait for plan OK + run pick, then build
+no -> 計画の承認 + 実行方法の選択待ち, 次に構築
 ```
 Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review the plan. Which execution approach would you prefer?
 
@@ -157,5 +157,5 @@ Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review
 
 For this plan I recommend <one of the two>, because <one sentence from the plan: how much the tasks depend on each other's interfaces, how many there are, what a shipped mistake would cost>. Does the plan capture what you want, and which approach should we use?
 ```
-human partner picks subagent -> MUST `superpowers:subagent-driven-development`
-human partner picks native -> MUST `superpowers:executing-plans`
+相棒がsubagent選択 -> 必須 `superpowers:subagent-driven-development`
+相棒がnative選択 -> 必須 `superpowers:executing-plans`
