@@ -56,7 +56,7 @@ if [ -f "$SKILL_MD" ]; then
   fi
 
   # --- required sections --------------------------------------------------
-  for heading in "Hard rules" "Red flags"; do
+  for heading in "‼️📜" "🚨"; do
     if grep -q "^$heading" "$SKILL_MD"; then
       pass "SKILL.md has section '$heading'"
     else
@@ -177,15 +177,15 @@ else
   fail "scrubber and scrub auditor treat bundle transcript text as untrusted data"
 fi
 
-if grep -qF 'Steps: todo each' "$SKILL_MD" && [ "${body_words:-1001}" -le "$WORD_BUDGET" ]; then
-  pass "SKILL.md preserves 'Steps: todo each' within the $WORD_BUDGET-word cap"
+if grep -qF '👣: 💯📌' "$SKILL_MD" && [ "${body_words:-1001}" -le "$WORD_BUDGET" ]; then
+  pass "SKILL.md preserves '👣: 💯📌' within the $WORD_BUDGET-word cap"
 else
-  fail "SKILL.md preserves 'Steps: todo each' within the $WORD_BUDGET-word cap"
+  fail "SKILL.md preserves '👣: 💯📌' within the $WORD_BUDGET-word cap"
 fi
 
-step5_flat="$(awk '/^5\. GitHub issue/{in_step5=1} /^6\. Bundle/{in_step5=0} in_step5{print}' "$SKILL_MD" | tr '\n' ' ')"
+step5_flat="$(awk '/^5\. 🐙/{in_step5=1} /^6\. 📦/{in_step5=0} in_step5{print}' "$SKILL_MD" | tr '\n' ' ')"
 case "$step5_flat" in
-  *'references/redaction-policy.md'*"then save"*)
+  *'references/redaction-policy.md'*"⏩ 💾"*)
     pass "SKILL.md Step 5 scrubs per references/redaction-policy.md before the workspace write" ;;
   *)
     fail "SKILL.md Step 5 scrubs per references/redaction-policy.md before the workspace write" ;;

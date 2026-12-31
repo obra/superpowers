@@ -3,38 +3,38 @@ name: writing-plans
 description: Use when you have a spec or requirements for a multi-step task, before touching code
 ---
 
-Write plan
+📝📋
 
-Overview
-implementer is new, hasn't seen codebase, hasn't seen design -> write files + names, interfaces + exact values + tests
-implementer codes well -> don't write full code
-small tasks, DRY, YAGNI, TDD, commit often
-announce at start `I'm using the writing-plans skill to create the implementation plan.`
-you're already in worktree -> it came from `superpowers:using-git-worktrees` at plan run time, not at plan writing time
-save to `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md` | human partner's location wins
+👀
+👷 = 🆕, 🚫👀🏠💻⏪, 🚫👀📐⏪ -> 📝📄 + 🔖, 🔌(`interfaces`) + 🔢🔡💯 + 🧪
+👷💻👍 -> 🚫📝💯💻
+🤏🧩, `DRY`, `YAGNI`, `TDD`, 💾🔁
+📣 @ 🛫 `I'm using the writing-plans skill to create the implementation plan.`
+🤖 @ 🌳⏪? -> 🌳 <- `superpowers:using-git-worktrees` @ 🏃📋⏰, 🚫 @ 📝📋⏰
+💾 -> `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md` | 🧑📍🏆
 
-Scope?
-spec has independent parts -> tell human partner, suggest split? part = plan, part = plan, don't split silently
-each plan = runs, testable
+🔳?
+📐 = 🔳🚫🔗🔳 -> 📣🧑, 💡🔪? 1🔳 = 1📋, ⛔🤫🔪
+1📋 = 🏃✅, 🧪💪
 
-File structure
-map files first: new | edited + purpose
-file = 1 purpose, clear boundary, clear interface
-small files beat big files
-changes together -> lives together, split by purpose, not by layer
-existing code -> follow its patterns, no silent refactor of big files
-edited file is huge -> plan + split OK
+📄🏢
+🥇🧭📄: 🆕 | 🔄 + 🎯
+1📄 = 1🎯, 🔳🚫😕, 🔌🚫😕
+🤏📄📄 🏆 🐘📄
+🔄👯 -> 📍👯, 🔪 <- 🎯, 🚫 <- 🍰(`layer`)
+🏠💻✅ -> 🫡👬, ⛔🤫🧹🐘📄
+🔄📄 = 🐘🐘 -> 📋🔪👌
 
-Task size
-task = small + own test cycle + review gate
-setup, config, scaffold, docs -> fold into task that needs them
-split <- only where reviewer could reject one task, pass other
-task end -> testable deliverable
+🧩🐘?
+🧩 = 🤏 + 🧪🔁 + 🧐🚧
+🔰, `config`, 🧱, 📚 -> @ 🧩🎯👈
+🔪 <- `only` 📍 🧐💪 1🧩🙅 + 🧩🚫👈👍
+🧩🔚 -> 🧪💪🎁
 
-Step size: 1 action + check
-write failing test, then run, fails, then minimal code, then run, passes, then commit
+👣🐘?: 1🎬 + 🔎
+📝🧪❌ ⏩ 🏃, ❌ ⏩ 🤏💻 ⏩ 🏃, ✅ ⏩ 💾
 
-Plan header MUST, verbatim
+📋🔝 ‼️, 🔡💯
 ```markdown
 # [Feature Name] Implementation Plan
 
@@ -71,7 +71,7 @@ owns the code, in that task's own step style.]
 ---
 ```
 
-Task template, verbatim
+🧩📄⬜, 🔡💯
 ````markdown
 ### Task N: [Component Name]
 
@@ -118,37 +118,37 @@ git commit -m "add specific feature"
 ```
 ````
 
-Step content
-step OK = implementer can do only 1 right thing
-fully clear, not fully long
-test step: test names + asserts as code + exact values
-code step: signature + file + exact values, no full code
-  only algorithm that signature, tests don't settle | spec's verbatim text -> full code
-check step: command + expected output
-refers to other task: show interface, don't copy
-plan = decisions. plan longer than code -> wrong
-no `TBD` no `handle edge cases` no `add appropriate validation` no `write tests for the above` no undefined names
+👣📝
+👣👌 = 👷💪 `only` 1✅
+💯🚫😕, 🚫 💯🐘
+🧪👣: 🧪🔖 + `assert` = 💻 + 🔢🔡💯
+💻👣: 🔌 + 📄 + 🔢🔡💯, 🚫💯💻
+  `only if` 🔌, 🧪 🚫👉🏁 `algorithm` | 📐🔡💯 -> 💯💻
+🔎👣: $ + 🔮📤
+👣 -> 🧩🚫👈: 📺🔌, 🚫📄📄
+📋 = 👉👉. 📋 > 💻 -> ❌
+🚫 `TBD` 🚫 `handle edge cases` 🚫 `add appropriate validation` 🚫 `write tests for the above` 🚫🔖😕
 
-Self-review: you only, no subagent
-1. spec coverage: each spec line -> task? list gaps
-2. step check: step -> only 1 right thing
-   plan line -> 0 decisions = hole -> fix
-   full code <- signature, tests already settle it = transcript -> cut
-3. name = name, signature = signature. task 3 -> task 7 differ -> bug
-4. aimed review: all ways spec can fail -> which task tests each?
-   no test -> top 5 that hurt people -> `Review Focus` + test -> task that owns it
-   `Review Focus` 0 lines = looked, found 0 != didn't look
-5. weigh length: plan many times longer than spec | code blocks dominate plan -> code -> signature + test names + `assert` then step -> still only 1 right thing?
-problem -> fix, go on, no re-review. spec without task -> add task
+🤖🧐🤖: 🤖 🚫➕, 🚫🐝(`subagent`)
+1. 📐💯: 1📐📏 -> 🧩? 📃⬜
+2. 🔎👣: 👣 -> `only` 1✅
+   📋📏 -> 0👉 = ⬜ -> 🔧
+   💯💻 <- 🔌, 🧪 👉🏁⏪ = 📄📄 -> 🚮
+3. 🔖 = 🔖, 🔌 = 🔌. 🧩3 != 🧩7 -> 🐛
+4. 🎯🧐: 💯 📐💥💪 -> 🧪 @ 🧩?
+   🚫🧪 -> 🔝5💥👥 -> `Review Focus` + 🧪 -> 🧩👈💻
+   `Review Focus` 0📏 = 🔍🏁, 0 != 🚫🔍
+5. 🔢📏: 📋 > 📐 🔁🔁🔁 | 💻🐘 @ 📋 -> 💻 -> 🔌 + 🧪🔖 + `assert` ⏩ 👣 -> `still only` 1✅?
+🐛 -> 🔧, 🚶, 🚫🧐🔁. 📐🚫🧩 -> ➕🧩
 
-Handoff
-save, self-review, then link plan for human partner to read
-human partner already said how to run it? your guess != human partner said
-yes -> wait for plan OK, then build the way human partner said
+🎁
+💾, 🤖🧐🤖 ⏩ 🔗📋 -> 🧑📖
+🧑📣🏃📋👉⏪? 🤖🎲 != 🧑📣
+✅ -> ⏳🧑👍📋 ⏩ 🔨 <- 🧑📣👉
 ```
 Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review the plan. Does it capture what you want?
 ```
-no -> wait for plan OK + run pick, then build
+❌ -> ⏳🧑👍📋 + 🧑👉🏃 ⏩ 🔨
 ```
 Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review the plan. Which execution approach would you prefer?
 
@@ -157,5 +157,5 @@ Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review
 
 For this plan I recommend <one of the two>, because <one sentence from the plan: how much the tasks depend on each other's interfaces, how many there are, what a shipped mistake would cost>. Does the plan capture what you want, and which approach should we use?
 ```
-human partner picks subagent -> MUST `superpowers:subagent-driven-development`
-human partner picks native -> MUST `superpowers:executing-plans`
+🧑👉🐝 -> ‼️ `superpowers:subagent-driven-development`
+🧑👉 `Native` -> ‼️ `superpowers:executing-plans`
