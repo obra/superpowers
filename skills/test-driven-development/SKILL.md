@@ -11,7 +11,7 @@ description: Use when implementing any feature or bugfix, before writing impleme
 
 ⏰
 ‼️: ✨, 🐛🔧, 🧹💻, 🎬🔄
-❓🧑: 🧸🚮, 🤖💻, `config` 📄
+`exceptions`? 🥇❓🧑: 🧸🚮, 🤖💻, `config` 📄
 "🙈 1🔁 🚫➕" -> 🛑, 🙃
 
 ‼️📜

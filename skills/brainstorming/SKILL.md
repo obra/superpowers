@@ -13,7 +13,7 @@ description: "You MUST use this before any creative work - creating features, bu
 🥇: 🧠✅?
 🙋💯 + 🤏⚡ (`only` 👬 `make the icon cornflower blue`) -> 🔨⚡ ⏩ 📣🔨🏁
 🙋💯 + 🐘 -> 🚫🔨 ⏩ 🥇💬 👇
-🆕 + 🚫🔗 + 1📄 (📜 | 🔩 1🔁) + 💯⬜ = ☀️🔘(`default`) -> 🔨 ⏩ 📣🔨🏁 + 📣🔘👉
+🆕 + 🚫🔗 + 1📄 (`script` | 🔩 1🔁) + 💯⬜ = ☀️🔘(`default`) -> 🔨 ⏩ 📣🔨🏁 + 📣🔘👉
 🐘⬜ -> 🛫💬, 🧑+🤖
 
 🔨🚧👣
@@ -49,9 +49,9 @@ description: "You MUST use this before any creative work - creating features, bu
 🧑😕 -> 🥇📖📄 ⏩ 📣🚩
   ❕ `only` @ 🧑🧠 -> ❓1-2 + 📣💭❓ + 📣 (❕ -> 🔄🔨)
 
-💬🔚
+🥇💬🔚
 🧑🙋🧠💡 | 🧑🏃🎓🧠💡 | 🧑🎯💬📐 -> ❓ ⏩ 💬🔚, 🚫🤖📐
-🧑🚫🙋🧠💡 -> ❓ ⏩ 🤖📐 = 👥👀🎬 + 📜💎 ⏩ 🧑👍 -> 🚶
+🧑🚫🙋🧠💡 -> @ 1💬: ❓ + 🤖📐 = 👥👀🎬 + `rules` 💎 ⏩ 🧑👍 -> 📝🤏📐 👇
   +200-300🔡, 👥👀🎬, 🚫💻🔩
   `only if` 🧑💬💻🔩 -> ➕💻🔩
   📣 `If I were designing this myself, I would...`
@@ -87,7 +87,7 @@ description: "You MUST use this before any creative work - creating features, bu
 🧠🎯 ⏩ 💬 = 💡💡 🚫➕, 🚫📐 ⏩ 🧑👉 ⏩ 📝📐
 💡💡💡💡 ⏩ 🚮💡🥀 + 🚮💡🥊💭 + 🚮💡🥊🏠💻 ⏩ 2-3💡, 🎨 + 👍🆚👎
 🤖👉1 + 📣💭 ⏩ ❓🧑👉
-🧑🎁💻👉🤖 -> 📣🤖👉, 🚶, 🚫❓👉
+🧑🎁💻👉🤖 -> 📣🤖👉, 🚫❓👉, ⏩ 📝📐
 `only` 1💡✅ -> 💬 = 📣💭🚫💡💡 ⏩ 🆕💬 = 📐
 
 🥇📺 🥈💬
