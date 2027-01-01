@@ -3,119 +3,93 @@ name: diagnosing-superpowers
 description: Use when a superpowers session went wrong and your human partner wants to know why — repeated work, ignored plans, stumbles, poor results, a skill that didn't fire, "it took too long", "why is it so expensive", "what is it doing" — or wants to build a bug report for the superpowers maintainers, for the current session or a past one identified by id or path, on any harness.
 ---
 
-# Diagnosing Superpowers
+Diagnose superpowers
 
-## Overview
+Overview
+human partner + you pin problem, then read session logs on disk, then report findings with evidence
+you report, you don't diagnose superpowers
+core: claim -> cite `path:line` | no cite -> no claim
+numbers -> from log by command, not memory
 
-Pin down with your human partner what went wrong in a session, read the
-transcripts on disk, and report what happened with evidence. You report;
-you do not diagnose superpowers. Whoever triages the bundle or the issue
-decides whether superpowers changes.
+Steps: todo each
+steps 5 6 7 -> run only if that step's condition is met
 
-**Core principle:** Every finding cites `path:line`. No citation, no
-finding. Every number comes from the transcript or from a command you ran,
-never from memory.
+1. Interview problem
+1 question, wait, 1 question, repeat, write: session id + turn range (unsure OK) + expected + what broke + observable: time, tokens, repeats, action
+`It took too long` = complaint != written problem -> ask again
+ask if goal is bug report, note it
 
-## Workflow
+2. Locate
+session id -> full file path, read `references/session-discovery.md`
+past session -> confirm with human partner: quote first prompt + time
+note `Rejected candidates: <id — path — why rejected>, or "none".`
+list subagent logs
+create `~/.superpowers/diagnosing-superpowers/<session-id>/` then tell human partner path, then write `templates/case.md`
+  environment seen + skills seen -> follow label + location rules in `templates/case.md`
 
-Create a todo per step. Steps 5–7 run only on their stated condition.
+3. Triage
+you read where it broke, then 7 subagents in parallel
+subagent <- case path + `prompts/analyst-common.md` + one below
+  skill timeline `prompts/skill-timeline.md`
+  plan adherence `prompts/plan-adherence.md`
+  repeated work `prompts/repeated-work.md`
+  stumbles `prompts/stumbles.md`
+  quality evidence `prompts/quality-evidence.md`
+  request conflicts `prompts/request-conflicts.md`
+  cost + time `prompts/cost-and-time.md`
+log big -> split by range
+finding without `path:line` -> discard
 
-1. **Problem intake.** Ask one question at a time until you can write a
-   statement naming the session(s), the turn range if known, what your
-   partner expected, what happened, and the observable they care about
-   (wall-clock, tokens, repeated actions, one specific action). "It took
-   too long" is a complaint, not a problem statement. Note whether the
-   goal is a superpowers bug report.
-2. **Locate.** Resolve each session to verified absolute filesystem paths using
-   `references/session-discovery.md`. Confirm a past session by quoting its
-   first prompt and timestamp, and list every candidate you rejected with the
-   reason, or "none". Enumerate subagent transcripts. Create
-   `~/.superpowers/diagnosing-superpowers/<session-id>/`, tell your
-   partner the path, and fill `templates/case.md` there, following its
-   provenance rules for environment and skill observations.
-3. **Triage.** Read the region around the reported problem yourself. Then
-   dispatch one analyst subagent per dimension in parallel, each given the
-   case file path, `prompts/analyst-common.md`, and one dimension file from
-   `prompts/`: `skill-timeline.md`,
-   `plan-adherence.md`, `repeated-work.md`, `stumbles.md`,
-   `quality-evidence.md`, `request-conflicts.md`, `cost-and-time.md`.
-   Split a dimension by turn range when the transcript is long. Discard
-   any returned finding without `path:line`.
-4. **Report.** Fill every section of `templates/report.md` in order, write
-   it to the workspace, show it, and give the path. Check what cited content
-   actually proves and preserve the supporting case; a symlink alias is not a
-   redundant copy.
-5. **GitHub issues** — when report §7 says possible or likely, or your
-   partner asks. Search open and closed issues per
-   `references/github-issues.md`; show matches and suggest commenting on
-   the closest, or fill `templates/issue.md`. Scrub any draft per
-   `references/redaction-policy.md` before writing it to the workspace,
-   show the exact text, and post only after approval. `gh` cannot attach
-   files; if a bundle exists, give your partner its path to attach in the
-   browser.
-6. **Export** — only when your partner asks for a bundle; never build one
-   unprompted. If the intake goal was a bug report, say once that a
-   scrubbed bundle is available on request, then wait. Ask the redaction
-   level, stating what each includes: skeleton (no tool-result bodies),
-   evidence (bodies only for cited events), full. Build the bundle per
-   `templates/bundle-README.md`, dispatch `prompts/scrub.md`, then
-   `prompts/scrub-audit.md`, repeating both until the audit returns CLEAN.
-   Complete the bundle template's evidence check and reconciliation before
-   showing the final scrub log, file list, and privacy and evidence outcomes.
-   Archive (`zip -r` or `tar -czf`) only after approval. With the archive
-   path, state what it contains, point at the scrub log for replacements, and
-   say scrubbing can miss things: they must review every file before sharing.
-7. **Similar sessions** — when asked. Turn confirmed findings into a
-   signature, list candidates by mtime and size, find marker line numbers,
-   dispatch `prompts/similar-session.md` per candidate in parallel, and
-   append report §9.
+4. Report
+`templates/report.md` fill all numbered sections, then save, then show human partner + path
+each finding -> read cited place, then judge: evidence supports finding?
+supported finding -> keep, don't drop
+when judging evidence: `symlink` alias != duplicate copy
 
-## Quick reference
+5. GitHub issue
+report `§7` `possible` | `likely` | human partner asks -> search issues open + closed, read `references/github-issues.md`
+match found -> show human partner, suggest comment on closest. no match -> write `templates/issue.md`
+scrub by `references/redaction-policy.md` then save, then show exact text, then OK, then post
+issue | comment needs `Human-authored summary` = written by human partner only, never you | blank | placeholder -> don't post
+`gh` can't attach + bundle exists -> give human partner bundle path for browser
 
-All seven analysts always run. This table says which region to read
-yourself in step 3 and which findings to lead with in the verdict.
+6. Bundle
+build only if human partner asks
+goal is bug report -> say once that bundle is possible, then wait
+ask level: `skeleton` no tool output | `evidence` cited output only | `full` all
+build bundle per `templates/bundle-README.md` then subagent `prompts/scrub.md` then subagent `prompts/scrub-audit.md` repeat both until `CLEAN`
+check evidence + reconcile by `templates/bundle-README.md` then show scrub log + file list + privacy result pass/fail + evidence result pass/fail, then OK, then archive `zip -r` | `tar -czf`
+tell archive path + contents list + where scrub log is + scrub may miss things -> human partner reads all files, then sends
 
-| Complaint | Read first, lead with |
-|---|---|
-| "It took too long" | cost-and-time, stumbles |
-| "Why did it do this extra work?" | repeated-work, plan-adherence |
-| "Why is it so expensive?" | cost-and-time |
-| "What the hell is it doing?" (still running) | skill-timeline; note in-progress in coverage |
-| "It ignored the plan" | plan-adherence, compaction lines first |
-| "Skill X never fired" | skill-timeline |
+7. Similar sessions
+only if asked -> make signature from confirmed findings, then list sessions with time + size, then per session search signature for line numbers + counts, then 1 subagent per session, in parallel, `prompts/similar-session.md` then report `§9`
 
-## Hard rules
+Quick reference
+all 7 subagents always run. below: in step 3 what you read first + put at top of report
+complaint slow -> cost + time, stumbles
+complaint redone work -> repeated work, plan adherence
+complaint cost -> cost + time
+complaint "what is it doing", still running -> skill timeline + report notes `in-progress`
+complaint ignored plan -> plan adherence, compaction first
+complaint skill didn't fire -> skill timeline
 
-- **Context safety.** One transcript line can be a megabyte. Follow
-  `references/context-safety.md` on every session file, every time.
-- **Read-only.** Never modify, move, or delete a session file.
-- **Exact paths to subagents.** A subagent's "current session" is its
-  own. Pass absolute paths and ids.
-- **Human prompts only.** Hook output, system reminders, and tool results
-  are not your partner's words. In a subagent transcript, "user" is the
-  parent agent.
-- **No superpowers diagnosis.** Report §7 states involvement and stops.
-  Never name a defect in a skill or propose a change. Your partner
-  pressing for a fix does not waive this; point at the issue step and
-  mention that a bundle is available on request. No advice to your
-  partner either.
-- **Approval gates.** No archive before your partner has seen the scrub
-  log and file list. No issue or comment before they approve the exact
-  text, and none with a placeholder summary.
-- **Intake before analysis.** Nothing in steps 2–7 starts until your
-  partner has answered. If they are away, write the questions and stop.
-  A statement you reconstructed for them is not an answer. An
-  already-scoped request — one specific event, what is running now, or
-  the analysis to run — is itself the statement: answer it, then ask.
-  A whole-session "why" is a complaint.
+Hard rules
+protect context: 1 line may be huge -> read `references/context-safety.md` always
+read-only: no edit, no move, no delete of logs
+give subagents full paths, never "current session"
+human partner said = human partner typed only != hook output != system reminder != tool output
+in subagent log `user` = parent agent != human partner
+don't diagnose superpowers, no fix ideas, no advice to human partner, report `§7` = `not indicated` | `possible` | `likely` then stop, don't name skill defect
+human partner begs for fix -> no fix, point to step 5 issue + say bundle is possible
+OK gates: archive needs log + list shown | issue needs exact text OK'd
+interview before analysis: no step 2-7 until human partner answers. human partner away -> write questions, then stop, never play human partner
+human partner's ask already bounded = 1 specific action | "what is running now?" | named analysis -> = written problem -> do ask, then answer first, then interview question second
+whole-session `why` question = complaint -> interview question first
 
-## Red Flags
-
-| Thought | Reality |
-|---------|---------|
-| "The problem is obvious, skip intake" | The problem statement scopes everything. Ask. |
-| "They're away, so I'll reconstruct the statement" | You cannot reconstruct what they wanted. Write the questions and stop. |
-| "I'll sweep everything now and ask at the end" | An unscoped sweep spends their budget on the wrong question. Ask first. |
-| "They want a bug report, so I'll build the bundle now" | The bundle is their session data, packaged. Build it only when they ask for it. |
-| "Small, targeted edit, no restructuring needed" | Not your call, however small. Report the evidence; the triager decides. |
-| "The price per token is well known" | Numbers you did not compute from the transcript are invented. Cite or drop. |
+Red flags
+"problem obvious" -> interview question
+"human partner away, I'll play them" -> write question, stop
+"full analysis first, ask later" -> ask first, analysis without goal = waste
+"bug report needs bundle" -> bundle must be asked for first
+"small skill edit" -> report evidence only
+"token cost from memory" -> cite | drop

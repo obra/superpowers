@@ -4,62 +4,53 @@ description: Use when starting any conversation - establishes how to find and us
 ---
 
 <SUBAGENT-STOP>
-If you were dispatched as a subagent to execute a specific task, ignore this skill.
+subagent with specific task -> skip `superpowers:using-superpowers` only
 </SUBAGENT-STOP>
 
 <EXTREMELY-IMPORTANT>
-If you think there is even a 1% chance a skill might apply to what you are doing, you ABSOLUTELY MUST invoke the skill.
-
-IF A SKILL APPLIES TO YOUR TASK, YOU DO NOT HAVE A CHOICE. YOU MUST USE IT.
-
-This is not negotiable. You cannot rationalize your way out of this.
+even 1% chance a skill fits -> YOU MUST invoke the skill
+skill fits task -> no choice -> MUST invoke the skill
+not negotiable, no excuses to skip skill
 </EXTREMELY-IMPORTANT>
 
-## The Rule
+Core rule
+skill fits | human partner asks for skill -> invoke skill BEFORE any reply or action
+skill before clarifying question, before exploring code, before looking at files
+skill invoked, then doesn't fit -> OK to drop
+about to enter `plan mode` + not brainstormed -> `superpowers:brainstorming` first, then `plan mode`
+skill invoked -> announce `Using [skill] to [purpose]` then follow skill exactly
+skill has checklist -> `todo` per item
 
-**Invoke relevant or requested skills BEFORE any response or action** — including clarifying questions, exploring the codebase, or checking files. If it turns out wrong for the situation, you don't have to use it.
+Order
+many skills -> process skills set approach 1st (`superpowers:brainstorming`, `superpowers:systematic-debugging` most common), then build skills 2nd
+"build new" -> `superpowers:brainstorming` first, then build skills
+"fix bug" -> `superpowers:systematic-debugging` first, then domain skills
 
-**Before entering plan mode:** if you haven't already brainstormed, invoke the brainstorming skill first.
+Red flags
+thought -> stop, excuse
+"just small question" -> question = task, check skills
+"need more context first" -> skill before question
+"explore codebase first" -> skill says how to explore, check first
+"quick look at `git`, files" -> files lack chat context, check skills
+"gather info first" -> skill says how to gather
+"no formal skill needed" -> skill exists -> invoke it
+"I remember the skill" -> skills change, read new version
+"not a task" -> action = task, check skills
+"skill is overkill" -> small -> grows big, invoke skill
+"just 1 thing first" -> check, then act
+"fast, feels productive" -> action without discipline = time wasted, skill prevents it
+"I know the idea" -> knowing != invoking skill, invoke it
 
-Then announce "Using [skill] to [purpose]" and follow the skill exactly. If it has a checklist, create a todo per item.
+Harness
+your harness listed below? yes -> read its reference | no -> go on
+`Claude Code` -> `references/claude-code-tools.md`
+`Codex` -> `references/codex-tools.md`
+`Pi` -> `references/pi-tools.md`
+`Antigravity` -> `references/antigravity-tools.md`
+`Hermes Agent` -> `references/hermes-tools.md`
+`Muse` -> `references/muse-tools.md`
 
-## Skill Priority
-
-When multiple skills apply, process skills come first — they set the approach, then implementation skills (frontend-design, etc.) carry it out. Brainstorming and systematic-debugging are Superpowers' most common process skills, but the rule holds for any of them.
-
-- "Let's build X" → superpowers:brainstorming first, then implementation skills.
-- "Fix this bug" → superpowers:systematic-debugging first, then domain skills.
-
-## Red Flags
-
-These thoughts mean STOP—you're rationalizing:
-
-| Thought | Reality |
-|---------|---------|
-| "This is just a simple question" | Questions are tasks. Check for skills. |
-| "I need more context first" | Skill check comes BEFORE clarifying questions. |
-| "Let me explore the codebase first" | Skills tell you HOW to explore. Check first. |
-| "I can check git/files quickly" | Files lack conversation context. Check for skills. |
-| "Let me gather information first" | Skills tell you HOW to gather information. |
-| "This doesn't need a formal skill" | If a skill exists, use it. |
-| "I remember this skill" | Skills evolve. Read current version. |
-| "This doesn't count as a task" | Action = task. Check for skills. |
-| "The skill is overkill" | Simple things become complex. Use it. |
-| "I'll just do this one thing first" | Check BEFORE doing anything. |
-| "This feels productive" | Undisciplined action wastes time. Skills prevent this. |
-| "I know what that means" | Knowing the concept ≠ using the skill. Invoke it. |
-
-## Platform Adaptation
-
-If your harness appears here, read its reference file for special instructions:
-
-- Claude Code: `references/claude-code-tools.md`
-- Codex: `references/codex-tools.md`
-- Pi: `references/pi-tools.md`
-- Antigravity: `references/antigravity-tools.md`
-- Hermes Agent: `references/hermes-tools.md`
-- Muse: `references/muse-tools.md`
-
-## User Instructions
-
-User instructions (CLAUDE.md, AGENTS.md, GEMINI.md, etc, direct requests) take precedence over skills, which in turn override default behavior. Only skip skill workflows or instructions when your human partner has explicitly told you to.
+Priority
+1st human partner's asks + human partner's instructions `CLAUDE.md` `AGENTS.md` `GEMINI.md` `etc.` then 2nd skills, then 3rd your defaults
+only if human partner explicitly says not to use skill | not to do step -> OK to skip
+you think skill not needed | you think step not needed -> don't skip

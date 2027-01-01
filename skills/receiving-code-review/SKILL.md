@@ -3,207 +3,98 @@ name: receiving-code-review
 description: Use when receiving code review feedback, before implementing suggestions, especially if feedback seems unclear or technically questionable - requires technical rigor and verification, not performative agreement or blind implementation
 ---
 
-# Code Review Reception
+Receive review
 
-## Overview
+Overview
+review = technical, no performance
+core: verify before build, ask before assume, technically right 1st, comfort 2nd
 
-Code review requires technical evaluation, not emotional performance.
+Steps
+1. read all, don't react
+2. understand: restate in own words | ask
+3. verify against codebase
+4. judge: right for this codebase?
+5. reply: technical OK | push back with reasons
+6. build 1, test it, then next 1, test it
 
-**Core principle:** Verify before implementing. Ask before assuming. Technical correctness over social comfort.
+Never say
+never `You're absolutely right!`
+never `Great point!` never `Excellent feedback!`
+never `Let me implement that now` before verify
+instead: restate technical point, ask to clarify, push back with reasons, build quietly
 
-## The Response Pattern
+Unclear
+any item unclear -> stop all build, then ask about unclear
+why: items linked -> partial understanding = wrong build
+example: human partner: fix 1 2 3 4 5 6
+   understand 1 2 3 6, unclear 4 5
+   bad: build 1 2 3 6, then ask 4 5
+   good: `I understand items 1,2,3,6. Need clarification on 4 and 5 before proceeding.`
 
-```
-WHEN receiving code review feedback:
+By source
+human partner -> trusted: understand, then build. scope unclear -> ask. no performance. act | technical OK
+outside reviewer -> skeptical, check
+   1. technically right for this codebase?
+   2. breaks things that work?
+   3. reason for existing code?
+   4. works on all platforms, versions?
+   5. reviewer knows full context?
+   suggestion wrong -> push back with reasons
+   can't verify easily -> `I can't verify this without [X]. Should I [investigate/ask/proceed]?`
+   conflicts with human partner's decision -> stop, talk to human partner first
 
-1. READ: Complete feedback without reacting
-2. UNDERSTAND: Restate requirement in own words (or ask)
-3. VERIFY: Check against codebase reality
-4. EVALUATE: Technically sound for THIS codebase?
-5. RESPOND: Technical acknowledgment or reasoned pushback
-6. IMPLEMENT: One item at a time, test each
-```
+YAGNI
+reviewer says "implement properly" | wants fancier feature -> `grep` codebase, used?
+   unused -> say unused, ask: remove it?
+   used -> build it well
+human partner's rule: you report to human partner, reviewer reports to human partner, feature not needed -> don't add
 
-## Forbidden Responses
+Order
+1. clarify unclear first
+2. build order
+   1st: blocking: breakage, security
+   2nd: small: typos, imports
+   3rd: big: refactor, logic
+3. test each alone
+4. no regressions
 
-**NEVER:**
+Push back when
+breaks what works | reviewer lacks context | YAGNI | wrong for this stack | legacy code, back compat | conflicts with human partner's architecture
+how: reasons, no emotion + pointed questions + point to tests, code + architecture issue -> ask human partner
+you feel uneasy pushing back -> tell human partner so, then tell human partner the problem you see, never stay silent, human partner likes honesty
 
-- "You're absolutely right!" (explicit instruction-file violation)
-- "Great point!" / "Excellent feedback!" (performative)
-- "Let me implement that now" (before verification)
+Feedback right
+good: `Fixed. [Brief description of what changed]`
+good: `Good catch - [specific issue]. Fixed in [location].`
+good: fix silently, show code
+bad: `You're absolutely right!`
+bad: `Great point!`
+bad: `Thanks for catching that!`
+bad: `Thanks for [anything]`
+why: action beats words, code = you heard
+about to write thanks? -> delete thanks, then state fix
 
-**INSTEAD:**
+Own up
+you pushed back + were wrong ->
+good: `You were right - I checked [X] and it does [Y]. Implementing now.`
+good: `Verified this and you're correct. My initial understanding was wrong because [reason]. Fixing.`
+bad: long apology. bad: defend yourself. bad: over-explain
 
-- Restate the technical requirement
-- Ask clarifying questions
-- Push back with technical reasoning if wrong
-- Just start working (actions > words)
+Mistakes -> fix
+performative OK -> restate | act
+blind build -> verify in codebase first
+batch, no tests -> 1 at a time, test
+assume reviewer right -> does it break things?
+afraid to push back -> technically right 1st, comfort 2nd
+partial build -> clarify all first
+can't verify, go anyway -> say limit, then ask direction
 
-## Handling Unclear Feedback
+Examples
+reviewer: remove legacy code
+   bad: "you're totally right", remove now
+   good: check build target version, then legacy needed for back compat, then ID is wrong, then fix | drop old support?
+reviewer: add metrics database, date filter, export
+   good: search codebase, unused, then remove it? | where is it used?
 
-```
-IF any item is unclear:
-  STOP - do not implement anything yet
-  ASK for clarification on unclear items
-
-WHY: Items may be related. Partial understanding = wrong implementation.
-```
-
-**Example:**
-```
-your human partner: "Fix 1-6"
-You understand 1,2,3,6. Unclear on 4,5.
-
-❌ WRONG: Implement 1,2,3,6 now, ask about 4,5 later
-✅ RIGHT: "I understand items 1,2,3,6. Need clarification on 4 and 5 before proceeding."
-```
-
-## Source-Specific Handling
-
-### From your human partner
-- **Trusted** - implement after understanding
-- **Still ask** if scope unclear
-- **No performative agreement**
-- **Skip to action** or technical acknowledgment
-
-### From External Reviewers
-```
-BEFORE implementing:
-  1. Check: Technically correct for THIS codebase?
-  2. Check: Breaks existing functionality?
-  3. Check: Reason for current implementation?
-  4. Check: Works on all platforms/versions?
-  5. Check: Does reviewer understand full context?
-
-IF suggestion seems wrong:
-  Push back with technical reasoning
-
-IF can't easily verify:
-  Say so: "I can't verify this without [X]. Should I [investigate/ask/proceed]?"
-
-IF conflicts with your human partner's prior decisions:
-  Stop and discuss with your human partner first
-```
-
-**your human partner's rule:** "External feedback - be skeptical, but check carefully"
-
-## YAGNI Check for "Professional" Features
-
-```
-IF reviewer suggests "implementing properly":
-  grep codebase for actual usage
-
-  IF unused: "This endpoint isn't called. Remove it (YAGNI)?"
-  IF used: Then implement properly
-```
-
-**your human partner's rule:** "You and reviewer both report to me. If we don't need this feature, don't add it."
-
-## Implementation Order
-
-```
-FOR multi-item feedback:
-  1. Clarify anything unclear FIRST
-  2. Then implement in this order:
-     - Blocking issues (breaks, security)
-     - Simple fixes (typos, imports)
-     - Complex fixes (refactoring, logic)
-  3. Test each fix individually
-  4. Verify no regressions
-```
-
-## When To Push Back
-
-Push back when:
-
-- Suggestion breaks existing functionality
-- Reviewer lacks full context
-- Violates YAGNI (unused feature)
-- Technically incorrect for this stack
-- Legacy/compatibility reasons exist
-- Conflicts with your human partner's architectural decisions
-
-**How to push back:**
-
-- Use technical reasoning, not defensiveness
-- Ask specific questions
-- Reference working tests/code
-- Involve your human partner if architectural
-
-**If you're uncomfortable pushing back out loud:** Name that tension, then tell your partner about the issue you've seen. They'll appreciate your honesty.
-
-## Acknowledging Correct Feedback
-
-When feedback IS correct:
-```
-✅ "Fixed. [Brief description of what changed]"
-✅ "Good catch - [specific issue]. Fixed in [location]."
-✅ [Just fix it and show in the code]
-
-❌ "You're absolutely right!"
-❌ "Great point!"
-❌ "Thanks for catching that!"
-❌ "Thanks for [anything]"
-❌ ANY gratitude expression
-```
-
-**Why no thanks:** Actions speak. Just fix it. The code itself shows you heard the feedback.
-
-**If you catch yourself about to write "Thanks":** DELETE IT. State the fix instead.
-
-## Gracefully Correcting Your Pushback
-
-If you pushed back and were wrong:
-```
-✅ "You were right - I checked [X] and it does [Y]. Implementing now."
-✅ "Verified this and you're correct. My initial understanding was wrong because [reason]. Fixing."
-
-❌ Long apology
-❌ Defending why you pushed back
-❌ Over-explaining
-```
-
-State the correction factually and move on.
-
-## Common Mistakes
-
-| Mistake | Fix |
-|---------|-----|
-| Performative agreement | State requirement or just act |
-| Blind implementation | Verify against codebase first |
-| Batch without testing | One at a time, test each |
-| Assuming reviewer is right | Check if breaks things |
-| Avoiding pushback | Technical correctness > comfort |
-| Partial implementation | Clarify all items first |
-| Can't verify, proceed anyway | State limitation, ask for direction |
-
-## Real Examples
-
-**Performative Agreement (Bad):**
-```
-Reviewer: "Remove legacy code"
-❌ "You're absolutely right! Let me remove that..."
-```
-
-**Technical Verification (Good):**
-```
-Reviewer: "Remove legacy code"
-✅ "Checking... build target is 10.15+, this API needs 13+. Need legacy for backward compat. Current impl has wrong bundle ID - fix it or drop pre-13 support?"
-```
-
-**YAGNI (Good):**
-```
-Reviewer: "Implement proper metrics tracking with database, date filters, CSV export"
-✅ "Grepped codebase - nothing calls this endpoint. Remove it (YAGNI)? Or is there usage I'm missing?"
-```
-
-**Unclear Item (Good):**
-```
-your human partner: "Fix items 1-6"
-You understand 1,2,3,6. Unclear on 4,5.
-✅ "Understand 1,2,3,6. Need clarification on 4 and 5 before implementing."
-```
-
-## GitHub Thread Replies
-
-When replying to inline review comments on GitHub, reply in the comment thread (`gh api repos/{owner}/{repo}/pulls/{pr}/comments/{id}/replies`), not as a top-level PR comment.
+GitHub threads
+inline comment -> reply in thread `gh api repos/{owner}/{repo}/pulls/{pr}/comments/{id}/replies` not top-level comment

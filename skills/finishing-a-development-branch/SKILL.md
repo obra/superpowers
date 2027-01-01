@@ -3,96 +3,58 @@ name: finishing-a-development-branch
 description: Use when implementation is complete, all tests pass, and you need to decide how to integrate the work
 ---
 
-# Finishing a Development Branch
+Finish branch
 
-## Overview
+core: tests -> check workspace -> offer menu -> run pick -> clean up
+announce at start `I'm using the finishing-a-development-branch skill to complete this work.`
 
-**Core principle:** Verify tests → Detect environment → Present options → Execute choice → Clean up.
+uncommitted files = never delete
+`git status --porcelain` uncommitted files -> exist only here, not in branch, not in history, no recovery
+never delete uncommitted files by `rm` | `git clean` | `git stash` | `git checkout` | `git restore` | `git worktree remove --force`
+  OK: `git checkout <base-branch>` to switch branch
+`Clean up` | `remove the worktree` | `delete the branch` != human partner said delete those files
+question unanswered -> keep files, keep worktree, then do the rest, then final message lists files + question
 
-**Announce at start:** "I'm using the finishing-a-development-branch skill to complete this work."
-
-## Never-committed files are not yours to delete
-
-A file in a worktree that was never committed (anything `git status
---porcelain` lists) exists nowhere else: not on any branch, not in git
-history, not recoverable. Do not delete it yourself, by any route: no
-`rm`, no `git clean`, no `git stash`, no `git checkout`/`git restore`, no
-`git worktree remove --force`. "Clean up", "remove the worktree" and
-"delete the branch" do not cover these files. Only your human partner's
-answer about these specific files does.
-
-If you ask and get no answer (the question is skipped, the session is
-non-interactive, or they don't reply), the answer is **keep them**: leave
-the files and their worktree in place, finish the rest of the work, and
-end your turn with the file list and the question.
-
-## Step 1: Verify Tests
-
-Run the project's full test suite (`npm test` / `cargo test` / `pytest` / `go test ./...`).
-
-**If tests fail**, report the failures and stop — the menu comes after a green suite:
-
+1. Tests
+run full tests `npm test` | `cargo test` | `pytest` | `go test ./...` in the worktree to be merged only
+no test suite configured -> note it, then step 2
+tests fail -> stop, no menu
 ```
 Tests failing (<N> failures). Must fix before completing:
 
 [Show failures]
 ```
+pass -> step 2
 
-**If tests pass:** continue to Step 2.
-
-## Step 2: Detect Environment
-
+2. Check workspace
+note now, in worktree, before you move to main repo
 ```bash
 GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
 GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
-# Capture now, while still inside the workspace — Step 5 changes directory
-# before cleanup (Step 6) needs this value
 WORKTREE_PATH=$(git rev-parse --show-toplevel)
 ```
-
-If `GIT_DIR != GIT_COMMON`, list files that exist only in this worktree:
-
+`GIT_DIR != GIT_COMMON` -> list files that exist only here
 ```bash
 git status --porcelain -uall
 ```
+files found -> human partner decides on them at step 6, no worktree cleanup before that. tests, menu, merge go on now
 
-If it prints anything, the worktree cannot be cleaned up until your human
-partner decides what happens to those files (see Step 6). Tests and the
-chosen integration can still go ahead.
-
-Superpowers' own plan workspaces and persisted brainstorm sessions ignore
-themselves, so `git status` omits them and Step 6's `git worktree remove`
-deletes them without refusing. From the top of the worktree, check for
-surviving directories there too:
-
+superpowers dirs are gitignored -> look for them at worktree root
 ```bash
 find .superpowers/sdd .superpowers/brainstorm -mindepth 1 -maxdepth 1 -type d 2>/dev/null || true
 ```
+dirs found -> human partner decides on them at step 6, no worktree cleanup before that. tests, menu, merge go on now
 
-Each printed directory (an unfinished or sibling plan workspace, or a
-persisted `--project-dir` brainstorm session) counts alongside the
-`git status` listing above and stops cleanup until your human partner
-decides (see Step 6).
+`GIT_DIR == GIT_COMMON` = normal repo -> menu of 3 always, no worktree cleanup
+`GIT_DIR != GIT_COMMON` + named branch -> menu of 3, cleanup depends on who owns worktree, step 6
+`GIT_DIR != GIT_COMMON` + detached HEAD -> menu of 2, no merge, keep worktree
 
-This determines which menu to show and how cleanup works:
+3. Base branch
+plan, chat, or branch upstream names it -> base | unsure -> `This branch split from <your best guess> - is that correct?`
+merge to wrong base = very costly -> confirm base, then merge
 
-| State | Menu | Cleanup |
-|-------|------|---------|
-| `GIT_DIR == GIT_COMMON` (normal repo) | Standard 3 options | No worktree to clean up |
-| `GIT_DIR != GIT_COMMON`, named branch | Standard 3 options | Provenance-based (see Step 6) |
-| `GIT_DIR != GIT_COMMON`, detached HEAD | Reduced 2 options (no merge) | Externally managed — leave in place |
-
-## Step 3: Determine Base Branch
-
-The base branch is whatever this work forked from — usually named in the
-plan, the conversation, or the branch's upstream. If it is not already
-known, ask: "This branch split from <your best guess> - is that correct?"
-Confirm before merging: merging into the wrong base is expensive to undo.
-
-## Step 4: Present Options
-
-**Normal repo and named-branch worktree — present exactly these 3 options:**
-
+4. Menu
+normal repo | worktree on named branch ->
 ```
 Implementation complete. What would you like to do?
 
@@ -102,9 +64,7 @@ Implementation complete. What would you like to do?
 
 Which option?
 ```
-
-**Detached HEAD — present exactly these 2 options:**
-
+worktree with detached HEAD ->
 ```
 Implementation complete. You're on a detached HEAD (externally managed workspace).
 
@@ -113,71 +73,38 @@ Implementation complete. You're on a detached HEAD (externally managed workspace
 
 Which option?
 ```
+menu verbatim, no extra options, never offer or mention discarding or deleting unless human partner asks, wait for human partner
 
-Present the menu exactly as written — concise, with every option coming
-from the list above. Discarding the work happens only in response to your
-human partner explicitly asking for it (see "If your human partner asks to
-discard the work" below). Wait for their answer; the integration decision
-is theirs.
+5. Run pick
 
-## Step 5: Execute Choice
-
-### Option 1: Merge Locally
-
+1. Merge locally
 ```bash
-# Get main repo root for CWD safety
 MAIN_ROOT=$(git -C "$(git rev-parse --git-common-dir)/.." rev-parse --show-toplevel)
 cd "$MAIN_ROOT"
 
-# Merge first — verify success before removing anything
 git checkout <base-branch>
 git pull
 git merge <feature-branch>
 
-# Verify tests on merged result
 <test command>
 ```
-
-If tests fail on the merged result: stop, leave the worktree and branch in
-place, and investigate — nothing has been pushed, so the merge is local
-and recoverable.
-
-Once the merged result is green: clean up the worktree (Step 6), then
-delete the branch:
-
+fail -> stop, keep worktree, keep branch, investigate, not pushed so recoverable
+pass -> step 6, then delete branch
 ```bash
 git branch -d <feature-branch>
 ```
 
-### Option 2: Push and Create PR
+2. Push + PR
+named branch -> `git push -u origin <feature-branch>`
+detached HEAD -> `git push origin HEAD:refs/heads/<new-branch>`
+open PR -> `<base-branch>` by forge's CLI | link from push output + follow repo's PR template, then link to human partner
+plan run's final message has deferred minors | parked findings -> copy list to PR body `Deferred items`
+always keep worktree -> until PR merged
 
-```bash
-git push -u origin <feature-branch>
-# From a detached HEAD, name the new branch on the remote:
-# git push origin HEAD:refs/heads/<new-branch>
-```
+3. Keep
+report `Keeping branch <name>. Worktree preserved at <path>.`
 
-Then create the pull/merge request against <base-branch> with the forge's
-tooling — its CLI if one is available, or the creation URL most forges
-print when you push — following the repo's PR template and conventions if
-present, and report the URL to your human partner.
-
-If a plan executor's final message listed deferred minors or parked
-findings, copy those lines into the PR description under
-"Deferred items": that is where your human partner reviews, and it
-outlives the session.
-
-Keep the worktree — your human partner iterates on PR feedback there.
-
-### Option 3: Keep As-Is
-
-Report: "Keeping branch <name>. Worktree preserved at <path>."
-
-### If your human partner asks to discard the work
-
-This path exists only as a response to an explicit request to throw the
-work away. Confirm first:
-
+Discard work <- only if human partner says to delete it
 ```
 This will permanently delete:
 - Branch <name>
@@ -186,49 +113,31 @@ This will permanently delete:
 
 Type 'discard' to confirm.
 ```
-
-Wait for that exact confirmation. When it arrives:
-
+wait for typed `discard` exact ->
 ```bash
 MAIN_ROOT=$(git -C "$(git rev-parse --git-common-dir)/.." rev-parse --show-toplevel)
 cd "$MAIN_ROOT"
 ```
-
-Then clean up the worktree (Step 6) and force-delete the branch:
-
+then step 6, then force delete branch
 ```bash
 git branch -D <feature-branch>
 ```
 
-## Step 6: Cleanup Workspace
-
-**Runs for Option 1 and confirmed discards.** Options 2 and 3 always
-preserve the worktree. Both callers have already changed directory to the
-main repo root — worktree removal must run from outside the worktree —
-and use the `GIT_DIR`/`GIT_COMMON`/`WORKTREE_PATH` values captured in
-Step 2, from before that directory change.
-
-**If `GIT_DIR == GIT_COMMON`:** Normal repo, no worktree to clean up. Done.
-
-**If `WORKTREE_PATH` is under `.worktrees/` or `worktrees/`, or under the worktree directory your instructions declare:** Superpowers
-created this worktree — we own cleanup:
-
-Run the block below only when both Step 2 checks, re-run against
-`"$WORKTREE_PATH"` (`git -C "$WORKTREE_PATH" status --porcelain -uall` and
-`find "$WORKTREE_PATH/.superpowers/sdd" "$WORKTREE_PATH/.superpowers/brainstorm" -mindepth 1 -maxdepth 1 -type d 2>/dev/null || true`),
-print nothing (`git worktree remove` deletes `.superpowers/` without
-refusing):
-
+6. Clean up worktree
+option 1 yes, confirmed discard yes, option 2 no, option 3 no
+stand in main repo root, not in worktree + use step 2 notes `GIT_DIR` `GIT_COMMON` `WORKTREE_PATH`
+`GIT_DIR == GIT_COMMON` -> done
+`WORKTREE_PATH` in `.worktrees/` | `worktrees/` | worktree dir named by human partner's instructions -> you clean up
+MUST check both: 0 files, 0 dirs
+`git -C "$WORKTREE_PATH" status --porcelain -uall`
+`find "$WORKTREE_PATH/.superpowers/sdd" "$WORKTREE_PATH/.superpowers/brainstorm" -mindepth 1 -maxdepth 1 -type d 2>/dev/null || true`
+warning: `git worktree remove` -> deletes `.superpowers/` silently
+both checks clean ->
 ```bash
 git worktree remove "$WORKTREE_PATH"
-git worktree prune  # Self-healing: clean up any stale registrations
+git worktree prune
 ```
-
-**If removal is refused** (`contains modified or untracked files`), or
-Step 2 listed files: the worktree holds files that exist nowhere else —
-uncommitted plans, notes, or scratch work. Stop cleanup here. Leave the
-worktree, its files, and its branch exactly as they are, and ask:
-
+`contains modified or untracked files` | files found in step 2 -> stop cleanup, keep worktree, files, branch, then ask
 ```
 Merged and tested. I stopped before removing the worktree, because these
 files in <path> were never committed and exist nowhere else (not in git
@@ -243,44 +152,32 @@ d. Leave the worktree as it is
 
 Which?
 ```
+human partner picks -> do only that pick, then check both again: 0 files, 0 dirs -> remove worktree
+no answer -> `d` keep worktree
+never recommend `c`, never pick it for them
+files deleted -> gone forever, never say recoverable
+`.superpowers/` = scratch -> human partner picks: move to `<main repo root>` | delete | keep. don't commit, never `git add -f`
+someone else's worktree -> keep | exit tool exists -> use it
 
-Act only on the choice they pick. No answer means (d), leave the
-worktree. Never pick (c), delete, for them, and never describe deleted
-files as recoverable.
+Quick reference
+1. merge yes, push no, keep worktree no, delete branch yes
+2. merge no, push yes, keep worktree yes, delete branch no
+3. merge no, push no, keep worktree yes, delete branch no
+discard, only if told: merge no, push no, keep worktree no, delete branch by force
 
-Directories under `.superpowers/` are local scratch and mockups, not
-branch commits — move them into `<main repo root>`, delete them, or leave
-the worktree as it is; never commit or force-add (`git add -f`) them.
-Once both Step 2 checks print nothing, remove the worktree.
-
-**Otherwise:** The host environment owns this workspace — leave it in
-place. If your platform provides a workspace-exit tool, use it.
-
-## Quick Reference
-
-| Option | Merge | Push | Keep Worktree | Cleanup Branch |
-|--------|-------|------|---------------|----------------|
-| 1. Merge locally | yes | - | - | yes |
-| 2. Create PR | - | yes | yes | - |
-| 3. Keep as-is | - | - | yes | - |
-| Discard (explicit request only) | - | - | - | yes (force) |
-
-## Common Rationalizations
-
-| Excuse | Reality |
-|--------|---------|
-| "Tests passed earlier this session" | Run the suite on the tree you are about to integrate. A green run only proves the tree it ran on. |
-| "They obviously want it merged" | Integration is your human partner's decision. Present the menu and wait. |
-| "They seem done with this feature — I'll offer to discard it" | The menu is complete as written. Discard happens only when your human partner asks for it in so many words. |
-| "'Yeah, get rid of it' counts as confirmation" | Only the typed word `discard` authorizes deletion. |
-| "The PR is up, so the worktree is clutter now" | PR feedback gets fixed in that worktree. It stays until the work lands. |
-| "This other worktree looks stale — I'll clean it too" | Clean up only worktrees under `.worktrees/` or `worktrees/`, or under the worktree directory your instructions declare. Everything else belongs to the host. |
-| "Removal refused — `--force` is just finishing the cleanup" | The refusal means files exist only in that worktree. `--force` destroys them permanently. Show your human partner and ask. |
-| "I'll delete the untracked files first, so removal works without `--force`" | Same loss as `--force`. `rm`, `git clean`, and `git stash` are all deletion here. Show the list and ask. |
-| "They said clean up, so that covers these files" | They asked to clean up a worktree. They have not seen these files. Ask about the files. |
-| "I asked, the question was skipped, so I'll use my judgment" | A skipped question is not a yes. Keep the files, leave the worktree, ask in your final message. |
-| "They're only scratch notes" | You can't know what they're worth. Only your human partner can. |
-| "They can be restored from git history" | Never-committed files are not in git history. Once deleted, they are gone. |
-| "The merged-result failure is probably flaky" | A failing merged result stops everything. Branch and worktree stay put while you investigate. |
-| "The base branch is obviously main" | Confirm the fork point or ask. Merging into the wrong base is expensive to undo. |
-| "The push was rejected — force-push will fix it" | A rejected push means the remote moved. Investigate; force-push only on your human partner's explicit request. |
+Excuses
+"tests passed earlier" -> run tests now
+"they surely want merge" -> offer menu, wait
+"done, offer delete?" -> menu verbatim
+"they OK'd delete" -> typed `discard` only
+"PR pushed, worktree stale" -> keep worktree for PR rounds
+"others' worktree is stale" -> only `.worktrees/` | `worktrees/` | worktree dir named by human partner's instructions, hands off others' worktrees
+"refused -> `--force`" -> kills files, ask human partner
+"delete files first -> no `--force`" -> deleting files = `--force` = lost -> show list, ask human partner
+"cleanup OK covers files" -> they haven't seen files, ask
+"no answer -> I decide" -> silence != OK, keep
+"notes are junk" -> may be valuable to human partner, ask
+"history can recover" -> uncommitted = not in history = lost
+"merge test fail is flaky" -> stop, investigate
+"base = main" -> check, ask
+"push refused -> force" -> remote changed, look. force only if human partner says so
