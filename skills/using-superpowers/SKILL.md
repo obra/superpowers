@@ -3,23 +3,22 @@ name: using-superpowers
 description: Use when starting any conversation - establishes how to find and use skills, requiring skill invocation before ANY response including clarifying questions
 ---
 
-`<SUBAGENT-STOP>`
+<SUBAGENT-STOP>
 subagent with specific task -> skip `superpowers:using-superpowers` only
-`</SUBAGENT-STOP>`
+</SUBAGENT-STOP>
 
-`<EXTREMELY-IMPORTANT>`
-even 1% chance a skill fits -> YOU MUST run the skill
-skill fits task -> no choice -> MUST run the skill
+<EXTREMELY-IMPORTANT>
+even 1% chance a skill fits -> YOU MUST invoke the skill
+skill fits task -> no choice -> MUST invoke the skill
 not negotiable, no excuses to skip skill
-`</EXTREMELY-IMPORTANT>`
+</EXTREMELY-IMPORTANT>
 
 Core rule
-skill fits | human partner asks for skill -> run skill BEFORE any reply or action
-no skill applies to the task -> act directly, don't force an unrelated skill
+skill fits | human partner asks for skill -> invoke skill BEFORE any reply or action
 skill before clarifying question, before exploring code, before looking at files
-skill ran, then doesn't fit -> OK to drop
+skill invoked, then doesn't fit -> OK to drop
 about to enter `plan mode` + not brainstormed -> `superpowers:brainstorming` first, then `plan mode`
-skill run -> announce `Using [skill] to [purpose]` then follow skill exactly
+skill invoked -> announce `Using [skill] to [purpose]` then follow skill exactly
 skill has checklist -> `todo` per item
 
 Order
@@ -34,13 +33,13 @@ thought -> stop, excuse
 "explore codebase first" -> skill says how to explore, check first
 "quick look at `git`, files" -> files lack chat context, check skills
 "gather info first" -> skill says how to gather
-"no formal skill needed" -> skill exists -> run it
+"no formal skill needed" -> skill exists -> invoke it
 "I remember the skill" -> skills change, read new version
 "not a task" -> action = task, check skills
-"skill is overkill" -> small -> grows big, run skill
+"skill is overkill" -> small -> grows big, invoke skill
 "just 1 thing first" -> check, then act
 "fast, feels productive" -> action without discipline = time wasted, skill prevents it
-"I know the idea" -> knowing != running skill, run it
+"I know the idea" -> knowing != invoking skill, invoke it
 
 Harness
 your harness listed below? yes -> read its reference | no -> go on

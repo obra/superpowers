@@ -73,7 +73,7 @@ Implementation complete. You're on a detached HEAD (externally managed workspace
 
 Which option?
 ```
-menu verbatim, don't add delete option, wait for human partner
+menu verbatim, no extra options, never offer or mention discarding or deleting unless human partner asks, wait for human partner
 
 5. Run pick
 
