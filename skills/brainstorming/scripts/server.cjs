@@ -400,40 +400,51 @@ function handleRequest(req, res) {
 
   const pathname = pathnameOf(req.url);
   const keyFromQuery = queryKey(req.url);
-  if (req.method === 'GET' && pathname === '/' && keyFromQuery && timingSafeEqualStr(keyFromQuery, TOKEN)) {
-    res.writeHead(200, securityHeaders({ 'Content-Type': 'text/html; charset=utf-8' }));
-    res.end(bootstrapPage(keyFromQuery));
-  } else if (req.method === 'GET' && pathname === '/') {
-    const screenFile = getNewestScreen();
-    let html = screenFile
-      ? (raw => isFullDocument(raw) ? raw : wrapInFrame(raw))(fs.readFileSync(screenFile, 'utf-8'))
-      : waitingPage();
+  try {
+    if (req.method === 'GET' && pathname === '/' && keyFromQuery && timingSafeEqualStr(keyFromQuery, TOKEN)) {
+      res.writeHead(200, securityHeaders({ 'Content-Type': 'text/html; charset=utf-8' }));
+      res.end(bootstrapPage(keyFromQuery));
+    } else if (req.method === 'GET' && pathname === '/') {
+      const screenFile = getNewestScreen();
+      let html = screenFile
+        ? (raw => isFullDocument(raw) ? raw : wrapInFrame(raw))(fs.readFileSync(screenFile, 'utf-8'))
+        : waitingPage();
 
-    if (html.includes('</body>')) {
-      html = html.replace('</body>', helperInjection + '\n</body>');
+      if (html.includes('</body>')) {
+        html = html.replace('</body>', helperInjection + '\n</body>');
+      } else {
+        html += helperInjection;
+      }
+
+      res.writeHead(200, securityHeaders({ 'Content-Type': 'text/html; charset=utf-8' }));
+      res.end(html);
+    } else if (req.method === 'GET' && pathname.startsWith('/files/')) {
+      const fileName = path.basename(pathname.slice(7));
+      const filePath = path.join(CONTENT_DIR, fileName);
+      // Reject empty/dotfile names and anything that isn't a regular file —
+      // `/files/` would otherwise resolve to CONTENT_DIR and crash readFileSync (EISDIR).
+      if (!fileName || fileName.startsWith('.') || !isRegularFileInsideContentDir(filePath)) {
+        res.writeHead(404, securityHeaders());
+        res.end('Not found');
+        return;
+      }
+      const ext = path.extname(filePath).toLowerCase();
+      const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+      const content = fs.readFileSync(filePath);
+      res.writeHead(200, securityHeaders({ 'Content-Type': contentType }));
+      res.end(content);
     } else {
-      html += helperInjection;
-    }
-
-    res.writeHead(200, securityHeaders({ 'Content-Type': 'text/html; charset=utf-8' }));
-    res.end(html);
-  } else if (req.method === 'GET' && pathname.startsWith('/files/')) {
-    const fileName = path.basename(pathname.slice(7));
-    const filePath = path.join(CONTENT_DIR, fileName);
-    // Reject empty/dotfile names and anything that isn't a regular file —
-    // `/files/` would otherwise resolve to CONTENT_DIR and crash readFileSync (EISDIR).
-    if (!fileName || fileName.startsWith('.') || !isRegularFileInsideContentDir(filePath)) {
       res.writeHead(404, securityHeaders());
       res.end('Not found');
-      return;
     }
-    const ext = path.extname(filePath).toLowerCase();
-    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
-    res.writeHead(200, securityHeaders({ 'Content-Type': contentType }));
-    res.end(fs.readFileSync(filePath));
-  } else {
-    res.writeHead(404, securityHeaders());
-    res.end('Not found');
+  } catch (e) {
+    console.error('Request failed:', e.message);
+    if (!res.headersSent) {
+      res.writeHead(500, securityHeaders({ 'Content-Type': 'text/plain; charset=utf-8' }));
+      res.end('Internal server error');
+    } else if (!res.writableEnded) {
+      res.end();
+    }
   }
 }
 
@@ -512,7 +523,11 @@ function handleMessage(text) {
   console.log(JSON.stringify({ source: 'user-event', ...event }));
   if (event && event.choice) {
     const eventsFile = path.join(STATE_DIR, 'events');
-    fs.appendFileSync(eventsFile, JSON.stringify(event) + '\n');
+    try {
+      fs.appendFileSync(eventsFile, JSON.stringify(event) + '\n');
+    } catch (e) {
+      console.error('Failed to record event:', e.message);
+    }
   }
 }
 
@@ -601,7 +616,11 @@ function startServer() {
       if (!knownFiles.has(filename)) {
         knownFiles.add(filename);
         const eventsFile = path.join(STATE_DIR, 'events');
-        if (fs.existsSync(eventsFile)) fs.unlinkSync(eventsFile);
+        try {
+          if (fs.existsSync(eventsFile)) fs.unlinkSync(eventsFile);
+        } catch (e) {
+          if (e.code !== 'ENOENT') console.error('Failed to clear events:', e.message);
+        }
         console.log(JSON.stringify({ type: 'screen-added', file: filePath }));
         maybeOpenBrowser();
       } else {

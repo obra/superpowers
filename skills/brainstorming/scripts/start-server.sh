@@ -19,9 +19,23 @@
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
+json_escape() {
+  local s="$1"
+  s="${s//\\/\\\\}"
+  s="${s//\"/\\\"}"
+  s="${s//$'\n'/\\n}"
+  s="${s//$'\r'/\\r}"
+  s="${s//$'\t'/\\t}"
+  printf '%s' "$s"
+}
+
+emit_json_error() {
+  printf '{"error": "%s"}\n' "$(json_escape "$1")"
+}
+
 require_flag_value() {
   if [[ $# -lt 2 || -z "${2:-}" || "${2:-}" == --* ]]; then
-    echo "{\"error\": \"Missing value for $1\"}"
+    emit_json_error "Missing value for $1"
     exit 1
   fi
 }
@@ -68,7 +82,7 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     *)
-      echo "{\"error\": \"Unknown argument: $1\"}"
+      emit_json_error "Unknown argument: $1"
       exit 1
       ;;
   esac
@@ -230,7 +244,7 @@ for _ in {1..50}; do
       sleep 0.1
     done
     if [[ "$alive" != "true" ]]; then
-      echo "{\"error\": \"Server started but was killed. Retry in a persistent terminal with: $SCRIPT_DIR/start-server.sh${PROJECT_DIR:+ --project-dir $PROJECT_DIR} --host $BIND_HOST --url-host $URL_HOST --foreground\"}"
+      emit_json_error "Server started but was killed. Retry in a persistent terminal with: $SCRIPT_DIR/start-server.sh${PROJECT_DIR:+ --project-dir $PROJECT_DIR} --host $BIND_HOST --url-host $URL_HOST --foreground"
       exit 1
     fi
     grep "server-started" "$LOG_FILE" | head -1

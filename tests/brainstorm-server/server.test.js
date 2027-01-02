@@ -602,6 +602,63 @@ async function runTests() {
       await waitFor(() => stdoutAccum.includes('screen-updated'), 'Should log screen-updated');
     });
 
+    await test('survives unreadable screen and /files asset with HTTP 500', async () => {
+      if (process.platform === 'win32' || (typeof process.getuid === 'function' && process.getuid() === 0)) {
+        skip('chmod 000 is not enforced on Windows or as root');
+      }
+      const badScreen = path.join(CONTENT_DIR, 'zz-unreadable.html');
+      const badAsset = path.join(CONTENT_DIR, 'zz-unreadable.txt');
+      fs.writeFileSync(badScreen, '<h2>Locked</h2>');
+      fs.writeFileSync(badAsset, 'secret');
+      // Ensure badScreen is strictly newest so GET / picks it.
+      const future = new Date(Date.now() + 60_000);
+      fs.utimesSync(badScreen, future, future);
+      fs.chmodSync(badScreen, 0o000);
+      fs.chmodSync(badAsset, 0o000);
+      try {
+        const assetRes = await fetch(`http://localhost:${TEST_PORT}/files/zz-unreadable.txt`);
+        assert.strictEqual(assetRes.status, 500, 'Unreadable /files asset should return 500');
+
+        const screenRes = await fetch(`http://localhost:${TEST_PORT}/`);
+        assert.strictEqual(screenRes.status, 500, 'Unreadable newest screen should return 500');
+      } finally {
+        fs.chmodSync(badScreen, 0o644);
+        fs.chmodSync(badAsset, 0o644);
+        fs.unlinkSync(badScreen);
+        fs.unlinkSync(badAsset);
+      }
+      // Server must still be alive and serving subsequent screens.
+      const goodScreen = path.join(CONTENT_DIR, 'zz-recovery.html');
+      fs.writeFileSync(goodScreen, '<h2>Recovered</h2>');
+      const future2 = new Date(Date.now() + 120_000);
+      fs.utimesSync(goodScreen, future2, future2);
+      const okRes = await fetch(`http://localhost:${TEST_PORT}/`);
+      assert.strictEqual(okRes.status, 200, 'Server should remain alive after a 500 error');
+      assert(okRes.body.includes('Recovered'), 'Server should serve subsequent screens');
+      await waitFor(() => screenLogged('screen-added', goodScreen), 'Watcher should finish processing recovery screen');
+    });
+
+    await test('survives unwritable state/events on WebSocket choice event', async () => {
+      if (process.platform === 'win32' || (typeof process.getuid === 'function' && process.getuid() === 0)) {
+        skip('chmod 444 is not enforced on Windows or as root');
+      }
+      await settleWatcher();
+      const eventsFile = path.join(STATE_DIR, 'events');
+      fs.writeFileSync(eventsFile, '');
+      fs.chmodSync(eventsFile, 0o444);
+      const ws = new WebSocket(`ws://localhost:${TEST_PORT}/?key=${TOKEN}`);
+      await new Promise(resolve => ws.on('open', resolve));
+      try {
+        ws.send(JSON.stringify({ type: 'click', choice: 'a' }));
+        await sleep(150);
+        const res = await fetch(`http://localhost:${TEST_PORT}/`);
+        assert.strictEqual(res.status, 200, 'Server should stay alive when state/events append fails');
+      } finally {
+        ws.close();
+        if (fs.existsSync(eventsFile)) fs.chmodSync(eventsFile, 0o644);
+      }
+    });
+
     // ========== Helper.js Content ==========
     console.log('\n--- Helper.js Verification ---');
 

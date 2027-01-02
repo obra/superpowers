@@ -251,6 +251,29 @@ else
 fi
 
 echo ""
+echo "--- start-server.sh JSON escaping ---"
+
+rc=0
+captured=$(run_bounded bash "$START_SCRIPT" 'foo"bar\baz' 2>&1) || rc=$?
+if [[ "$rc" -eq 1 ]] && node -e 'const o = JSON.parse(process.argv[1]); if (o.error !== "Unknown argument: foo\"bar\\baz") process.exit(1);' "$captured"; then
+  pass "escapes quotes and backslashes in Unknown argument JSON error"
+else
+  fail "escapes quotes and backslashes in Unknown argument JSON error" "got rc=$rc output: $captured"
+fi
+
+QUOTED_PROJECT_DIR="$TEST_DIR/proj\"with\\chars"
+mkdir -p "$QUOTED_PROJECT_DIR"
+QUOTED_PROJECT_DIR_ABS="$(CDPATH='' cd -- "$QUOTED_PROJECT_DIR" && pwd)"
+rc=0
+captured=$(CODEX_CI="" CURSOR_AGENT="" CURSOR_EXTENSION_HOST_ROLE="" CURSOR_PLUGIN_ROOT="" MSYSTEM="" OSTYPE=linux-gnu \
+  PATH="$TEST_DIR/nonwin-bin:$PATH" run_bounded bash "$START_SCRIPT" --project-dir "$QUOTED_PROJECT_DIR" 2>&1) || rc=$?
+if [[ "$rc" -eq 1 ]] && node -e 'const o = JSON.parse(process.argv[1]); if (!o.error.includes("Server started but was killed") || !o.error.includes(process.argv[2])) process.exit(1);' "$captured" "$QUOTED_PROJECT_DIR_ABS"; then
+  pass "escapes quotes and backslashes in killed-server JSON error"
+else
+  fail "escapes quotes and backslashes in killed-server JSON error" "got rc=$rc output: $captured"
+fi
+
+echo ""
 echo "--- Results: $passed passed, $failed failed ---"
 if [[ $failed -gt 0 ]]; then
   exit 1
